@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Reusable Footer Layout
  * Closes the main body wrapper, displays the footer, and loads Bootstrap 5 JS.
@@ -19,5 +19,7 @@
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"
     ></script>
+    <!-- Project JavaScript -->
+    <script src="assets/js/main.js"></script>
 </body>
 </html>

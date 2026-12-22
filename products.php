@@ -10,8 +10,13 @@ session_start();
 
 require_once __DIR__ . '/config/db.php';
 
-$page_title  = 'Products List â€” Clothing Stock Manager';
+$page_title  = 'Products List — Clothing Stock Manager';
 $active_page = 'products';
+
+// Create a CSRF security token for destructive actions (such as deleting a product)
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 
 // Read and clear any one-time flash messages (after editing or deleting a product)
 $success_message = '';
@@ -20,6 +25,11 @@ if (!empty($_SESSION['flash_success'])) {
     unset($_SESSION['flash_success']);
 }
 
+$error_message = '';
+if (!empty($_SESSION['flash_error'])) {
+    $error_message = (string) $_SESSION['flash_error'];
+    unset($_SESSION['flash_error']);
+}
 
 // Read and trim optional search text from the URL (?search=...)
 $search = trim((string) ($_GET['search'] ?? ''));
@@ -113,6 +123,14 @@ include __DIR__ . '/includes/sidebar.php';
                 <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
                 <?= htmlspecialchars($success_message, ENT_QUOTES, 'UTF-8') ?>
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close message"></button>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($error_message !== ''): ?>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-octagon-fill me-2" aria-hidden="true"></i>
+                <?= htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8') ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close error message"></button>
             </div>
         <?php endif; ?>
 
@@ -226,7 +244,7 @@ include __DIR__ . '/includes/sidebar.php';
                                         $status = getStockStatus($qty);
                                         $added  = !empty($product['created_at'])
                                             ? date('d M Y', strtotime((string) $product['created_at']))
-                                            : 'â€”';
+                                            : '—';
                                     ?>
                                     <tr>
                                         <td class="text-muted stat-value"><?= (int) $product['id'] ?></td>
@@ -259,6 +277,18 @@ include __DIR__ . '/includes/sidebar.php';
                                                 >
                                                     <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit
                                                 </a>
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteConfirmModal"
+                                                    data-product-id="<?= (int) $product['id'] ?>"
+                                                    data-product-name="<?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                    data-product-details="<?= htmlspecialchars($product['size'] . ', ' . $product['color'], ENT_QUOTES, 'UTF-8') ?>"
+                                                    aria-label="Delete <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                >
+                                                    <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -267,6 +297,48 @@ include __DIR__ . '/includes/sidebar.php';
                         </table>
                     </div>
                 <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal (Bootstrap 5) -->
+    <div
+        class="modal fade"
+        id="deleteConfirmModal"
+        tabindex="-1"
+        aria-labelledby="deleteConfirmModalLabel"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5 fw-bold text-danger mb-0" id="deleteConfirmModalLabel">
+                        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+                        Confirm Delete
+                    </h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close dialog"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">
+                        Are you sure you want to permanently delete
+                        <strong id="delete-product-summary">this product</strong>?
+                    </p>
+                    <p class="text-muted small mb-0">This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="delete-cancel-btn" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+                    <form method="POST" action="delete_product.php" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="id" id="delete-product-id" value="">
+                        <input type="hidden" name="search" value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i>
+                            Yes, Delete Product
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
