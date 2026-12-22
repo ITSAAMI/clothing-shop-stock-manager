@@ -421,83 +421,64 @@ $range_end   = min($total_matched, $page_num * $per_page);
                     data-bs-pause="hover"
                 >
                     <div class="carousel-inner rounded-4">
-                        <!-- Slide 1: Vivid Red & Yellow Blinking Urdu 11.11 Offer Banner (iPhone Urdu Fonts) -->
+                        <!-- Slide 1: Clean, Uncluttered Vivid Red & Yellow Blinking Urdu 11.11 Sale Banner -->
                         <div class="carousel-item active">
-                            <div class="hero-banner hero-banner--urdu11 p-4 p-lg-5">
-                                <div class="row align-items-center g-4 px-md-4">
-                                    <div class="col-12 col-lg-7 text-end" dir="rtl">
-                                        <div class="d-inline-flex flex-wrap align-items-center gap-2 mb-3">
-                                            <span class="sale-blink-pill sale-blink-pill--lg">11.11 لائیو آفر</span>
-                                            <span class="urdu-ios-text small text-white fw-semibold">محدود مدت کی خصوصی سیل</span>
+                            <div class="hero-banner hero-banner--urdu11">
+                                <div class="row align-items-center g-4">
+                                    <div class="col-12 col-lg-6 text-end" dir="rtl">
+                                        <div class="mb-3">
+                                            <span class="sale-blink-pill sale-blink-pill--lg">11.11 لائیو سیل</span>
                                         </div>
 
                                         <h1 class="urdu-ios-display mb-2">
-                                            11.11 میگا سیل — 30% تک فلیٹ رعایت!
+                                            11.11 میگا سیل
                                         </h1>
 
-                                        <p class="urdu-ios-text hero-urdu-sub mb-3">
-                                            شادی سیزن کے برائیڈل لہنگے، فارمل ڈریسز، تھری پیس لان اور مردانہ شیروانی پر
-                                            پاکستانی روپے (Rs.) میں شاندار بچت حاصل کریں۔
+                                        <p class="urdu-ios-text hero-urdu-sub mb-4">
+                                            برائیڈل، فارمل، لان اور مردانہ کلیکشن پر 30% تک فلیٹ رعایت۔
                                         </p>
 
-                                        <div class="d-flex flex-wrap gap-2 mb-4">
-                                            <span class="urdu-offer-chip urdu-ios-text">برائیڈل جوڑے · 25%–30% OFF</span>
-                                            <span class="urdu-offer-chip urdu-ios-text">فارمل اور شیروانی · 20% OFF</span>
-                                            <span class="urdu-offer-chip urdu-ios-text">لان اور کرتا · 15% OFF</span>
-                                        </div>
-
-                                        <div class="d-flex flex-wrap gap-2">
+                                        <div class="d-flex flex-wrap align-items-center gap-3">
                                             <a href="store.php?availability=on_sale&amp;sort=discount_desc#catalog" class="btn btn-sale-yellow urdu-ios-text px-4 py-2">
-                                                تمام 11.11 آفرز دیکھیں
+                                                تمام آفرز دیکھیں
                                                 <i class="bi bi-arrow-left ms-1" aria-hidden="true"></i>
                                             </a>
-                                            <a href="store.php?category=Bridal+Dresses#catalog" class="btn btn-hero-outline urdu-ios-text px-4 py-2">
-                                                دلہن کے جوڑے دیکھیں
-                                            </a>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-12 col-lg-5">
-                                        <div class="sale-banner-visual text-center">
-                                            <img
-                                                src="assets/images/sale_11_11_banner.svg"
-                                                alt="11.11 Mega Sale — 30% OFF"
-                                                class="img-fluid rounded-4 shadow-sm mb-3"
-                                                style="max-height: 185px;"
-                                            >
-                                            <div class="d-flex justify-content-center align-items-center gap-2" id="sale-countdown" aria-label="11.11 sale countdown">
+                                            <div class="d-inline-flex align-items-center gap-1" id="sale-countdown" dir="ltr" aria-label="11.11 sale countdown">
                                                 <span class="sale-cd-chip stat-value"><strong id="cd-hours">11</strong>h</span>
                                                 <span class="text-warning fw-bold">:</span>
                                                 <span class="sale-cd-chip stat-value"><strong id="cd-mins">11</strong>m</span>
                                                 <span class="text-warning fw-bold">:</span>
                                                 <span class="sale-cd-chip stat-value"><strong id="cd-secs">00</strong>s</span>
-                                                <span class="small text-warning fw-semibold ms-1 stat-value">&middot; <?= number_format($on_sale_count) ?> Deals</span>
                                             </div>
                                         </div>
+                                    </div>
+
+                                    <div class="col-12 col-lg-6">
+                                        <a href="store.php?availability=on_sale&amp;sort=discount_desc#catalog" class="hero-banner-visual d-block">
+                                            <img
+                                                src="assets/images/sale_11_11_banner.svg"
+                                                alt="11.11 Mega Sale — Flat Up to 30% OFF"
+                                                class="hero-banner-svg"
+                                            >
+                                        </a>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Slide 2: Clean Royal Cobalt + Crimson Bridal & Festive Collection -->
+                        <!-- Slide 2: Clean Editorial Bridal & Luxury Wear Banner Showcase -->
                         <div class="carousel-item">
-                            <div class="hero-banner p-4 p-lg-5">
-                                <div class="row align-items-center g-4 px-md-4">
-                                    <div class="col-12 col-lg-7">
+                            <div class="hero-banner">
+                                <div class="row align-items-center g-4">
+                                    <div class="col-12 col-lg-6">
                                         <span class="hero-eyebrow mb-3">
                                             <i class="bi bi-bag" aria-hidden="true"></i>
                                             Wedding &amp; Festive 2026
                                         </span>
-                                        <h2 class="hero-title mb-2">Pakistani Bridal &amp; Luxury Apparel</h2>
-                                        <p class="hero-subtitle mb-3">
-                                            Hand-worked Barat &amp; Walima lehengas, embroidered formals, and tailored menswear —
-                                            try in Liberty Market, Lahore or order with nationwide Cash on Delivery.
+                                        <h2 class="hero-title mb-2">Pakistani Bridal &amp; Luxury Wear</h2>
+                                        <p class="hero-subtitle mb-4">
+                                            Hand-worked Barat &amp; Walima lehengas, embroidered formals, and tailored sherwanis with nationwide COD.
                                         </p>
-                                        <div class="d-flex flex-wrap gap-2 mb-4">
-                                            <span class="hero-feature-chip">Barat &amp; Walima Bridal</span>
-                                            <span class="hero-feature-chip">3-Piece Lawn &amp; Pret</span>
-                                            <span class="hero-feature-chip">Nationwide COD</span>
-                                        </div>
                                         <div class="d-flex flex-wrap gap-2">
                                             <a href="store.php?category=Bridal+Dresses#catalog" class="btn btn-hero-crimson d-inline-flex align-items-center gap-2">
                                                 <span>Explore Bridal Collection</span>
@@ -507,42 +488,25 @@ $range_end   = min($total_matched, $page_num * $per_page);
                                         </div>
                                     </div>
 
-                                    <?php if ($featured_bridal): ?>
-                                        <?php
-                                            $fb_img  = productImageExists($featured_bridal['image_path'] ?? null);
-                                            $fb_disc = (int) ($featured_bridal['discount_percent'] ?? 0);
-                                            $fb_orig = (float) $featured_bridal['selling_price'];
-                                            $fb_net  = getDiscountedPrice($fb_orig, $fb_disc);
-                                        ?>
-                                        <div class="col-12 col-lg-5">
-                                            <a href="product.php?id=<?= (int) $featured_bridal['id'] ?>" class="hero-featured-card d-block text-decoration-none">
-                                                <div class="d-flex align-items-center gap-3">
-                                                    <div class="hero-featured-thumb">
-                                                        <?php if ($fb_img): ?>
-                                                            <img src="<?= htmlspecialchars((string) $featured_bridal['image_path'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($featured_bridal['product_name'], ENT_QUOTES, 'UTF-8') ?>">
-                                                        <?php endif; ?>
-                                                    </div>
-                                                    <div class="min-w-0 flex-grow-1">
-                                                        <?php if ($fb_disc > 0): ?>
-                                                            <span class="badge bg-danger mb-1"><?= $fb_disc ?>% OFF</span>
-                                                        <?php endif; ?>
-                                                        <h3 class="h6 fw-bold text-dark mb-1 text-truncate">
-                                                            <?= htmlspecialchars($featured_bridal['product_name'], ENT_QUOTES, 'UTF-8') ?>
-                                                        </h3>
-                                                        <p class="small text-muted mb-1">
-                                                            <?= htmlspecialchars($featured_bridal['category'] . ' · Size ' . $featured_bridal['size'], ENT_QUOTES, 'UTF-8') ?>
-                                                        </p>
-                                                        <div class="d-flex align-items-baseline gap-2">
-                                                            <span class="fs-5 fw-bold text-danger stat-value"><?= htmlspecialchars(formatPKR($fb_net), ENT_QUOTES, 'UTF-8') ?></span>
-                                                            <?php if ($fb_disc > 0): ?>
-                                                                <del class="small text-muted stat-value"><?= htmlspecialchars(formatPKR($fb_orig), ENT_QUOTES, 'UTF-8') ?></del>
-                                                            <?php endif; ?>
-                                                        </div>
-                                                    </div>
+                                    <div class="col-12 col-lg-6">
+                                        <a href="store.php?category=Bridal+Dresses#catalog" class="hero-banner-showcase text-decoration-none" aria-label="Explore Pakistani Bridal and Luxury Collection">
+                                            <div class="hero-showcase-grid">
+                                                <div class="hero-showcase-frame hero-showcase-frame--main">
+                                                    <img src="uploads/products/sample_bridal_lehenga_antique.jpg" alt="Crimson Zardozi Bridal Lehenga">
                                                 </div>
-                                            </a>
-                                        </div>
-                                    <?php endif; ?>
+                                                <div class="hero-showcase-frame">
+                                                    <img src="uploads/products/sample_bridal_designer.jpg" alt="Ivory Pearl Walima Bridal Dress">
+                                                </div>
+                                                <div class="hero-showcase-frame">
+                                                    <img src="uploads/products/sample_sherwani_royal.jpg" alt="Embroidered Pakistani Groom Sherwani">
+                                                </div>
+                                            </div>
+                                            <span class="hero-showcase-caption">
+                                                <span class="badge bg-danger me-1">Up to 30% OFF</span>
+                                                Bridal, Formal &amp; Groom Wear
+                                            </span>
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
