@@ -323,8 +323,8 @@ $range_end   = min($total_matched, $page_num * $per_page);
                 <nav class="d-none d-lg-flex align-items-center gap-1" aria-label="Main store navigation">
                     <a href="store.php" class="store-nav-link<?= !$has_filters ? ' active' : '' ?>">Home</a>
                     <a href="store.php?category=Bridal+Dresses#catalog" class="store-nav-link<?= $category === 'Bridal Dresses' ? ' active' : '' ?>">Bridal</a>
+                    <a href="store.php?category=Women%27s+Handbags#catalog" class="store-nav-link<?= $category === "Women's Handbags" ? ' active' : '' ?>">Handbags</a>
                     <a href="store.php?category=Lawn+%26+Pret#catalog" class="store-nav-link<?= $category === 'Lawn & Pret' ? ' active' : '' ?>">Lawn</a>
-                    <a href="store.php?category=Shalwar+Kameez#catalog" class="store-nav-link<?= $category === 'Shalwar Kameez' ? ' active' : '' ?>">Men</a>
                     <a href="store.php?availability=on_sale&amp;sort=discount_desc#catalog" class="store-nav-link store-nav-link--sale<?= $availability === 'on_sale' ? ' active' : '' ?>">
                         11.11 Sale
                     </a>
@@ -495,10 +495,10 @@ $range_end   = min($total_matched, $page_num * $per_page);
                                                     <img src="uploads/products/sample_bridal_lehenga_antique.jpg" alt="Crimson Zardozi Bridal Lehenga">
                                                 </div>
                                                 <div class="hero-showcase-frame">
-                                                    <img src="uploads/products/sample_bridal_designer.jpg" alt="Ivory Pearl Walima Bridal Dress">
+                                                    <img src="uploads/products/sample_ym_617_0.webp" alt="Black Embroidered Organza 3-Piece Suit">
                                                 </div>
                                                 <div class="hero-showcase-frame">
-                                                    <img src="uploads/products/sample_sherwani_royal.jpg" alt="Embroidered Pakistani Groom Sherwani">
+                                                    <img src="uploads/products/sample_ym_616_0.webp" alt="Katan Silk Embroidered 3-Piece Suit">
                                                 </div>
                                             </div>
                                             <span class="hero-showcase-caption">

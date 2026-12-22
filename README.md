@@ -60,7 +60,8 @@ clothing-shop-stock-manager/
 │   └── db.php                 # Reusable MySQLi connection, formatPKR(), getDiscountedPrice() & shared DB helpers
 ├── database/
 │   ├── database.sql           # Complete schema (7 tables: products, product_images, stock_transactions, settings, product_categories, sales, users)
-│   └── seed_sample_data.sql   # Idempotent Pakistan catalog (35 products incl. 8 bridal dresses, 48 gallery rows & PKR sales)
+│   ├── seed_sample_data.sql   # Idempotent Pakistan catalog (35 products incl. 8 bridal dresses, 48 gallery rows & PKR sales)
+│   └── seed_yourmart_women.sql # Idempotent YourMart women's dropshipping catalog (68 products, wholesale cost + profit pricing, 227 extra gallery rows)
 ├── includes/
 │   ├── auth.php               # Reusable shopkeeper session authentication & redirect guard
 │   ├── header.php             # Clean single-row sticky shopkeeper navbar with search, alert bell & sign-out
@@ -121,7 +122,7 @@ Database name: **`clothing_shop_db`** (`utf8mb4_unicode_ci`, `InnoDB`)
    - Open `http://localhost/phpmyadmin/`.
    - Click **Import**, choose `database/database.sql`, and click **Import**.
    - This safely creates `clothing_shop_db` and all 7 tables (`products`, `product_images`, `stock_transactions`, `settings`, `product_categories`, `sales`, `users`).
-   - *(Optional)* Import `database/seed_sample_data.sql` to populate 35 Pakistani clothing products (including 8 Female Bridal Dresses), 48 extra multi-image gallery entries, initial stock logs, and sample PKR sales.
+   - *(Optional)* Import `database/seed_sample_data.sql` (35 Pakistani bridal/apparel products) and `database/seed_yourmart_women.sql` (68 YourMart women's dropshipping products with wholesale cost, retail profit margin & multi-angle `.webp` galleries — 103 total products).
 4. **Check Credentials:** Verify `config/db.php` matches your XAMPP MySQL settings (default: `localhost`, user `root`, empty password `''`).
 5. **Verify & Open:**
    - Public Customer Storefront: `http://localhost/<folder-name>/store.php`
