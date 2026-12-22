@@ -2,7 +2,7 @@
 
 A clean, beginner-friendly full-stack **Clothing Shop Stock Management System** built with **Core PHP (MySQLi prepared statements)**, **MySQL**, **HTML5**, **CSS3**, **Bootstrap 5**, and **JavaScript** for **XAMPP**.
 
-Built incrementally across **Phase 1 (Core Product CRUD)** and **Phase 2 (Stock Management)** so shopkeepers can track garments, dynamic categories, sizes, colors, purchase/selling prices, real-time stock additions & reductions, configurable low-stock alerts, and full inventory history.
+Built incrementally across **Phase 1 (Core Product CRUD)**, **Phase 2 (Stock Management)**, and **Phase 3 (Retail UI/UX, Product Photos & Sales Analytics)** so shopkeepers can track garments, dynamic categories, product images, sizes, colors, purchase/selling prices, real-time stock additions & reductions, customer sales & profit analytics, printable receipts, configurable low-stock alerts, and full inventory history.
 
 ---
 
@@ -22,9 +22,10 @@ Built incrementally across **Phase 1 (Core Product CRUD)** and **Phase 2 (Stock 
 - **Product Categories (`categories.php`):** Dynamic `product_categories` table with Add, Edit (atomically renames category across all assigned products), and safe Delete (blocks deleting any category currently in use). Loaded live in both `add_product.php` and `edit_product.php`.
 - **Inventory History (`stock_history.php`):** Complete chronological log of all `IN` and `OUT` stock transactions with dynamic MySQLi prepared-statement filters by **Product** and **Transaction Type**, plus live summary totals.
 
-### Phase 3 — Retail UI/UX Upgrade & Visual Catalog
+### Phase 3 — Retail UI/UX Upgrade, Visual Catalog & Sales Analytics
 - **Modern Retail Design System (`assets/css/style.css`, `includes/header.php`, `includes/footer.php`):** Clean white surfaces, royal cobalt & crimson retail accents, global header search bar with live low-stock notification bell badge, clickable Shop Categories tiles, frosted workflow panel, and deep-navy footer with scroll-to-top.
 - **Product Image Uploads & Visual Cards (`includes/upload_helper.php`, `products.php`, `index.php`):** Secure JPG/PNG/WebP photo upload (real MIME/image validation, 2 MB limit, random filenames, Apache execution block in `uploads/.htaccess`, automatic old-file cleanup), instant upload preview, Table/Card view switcher in `products.php`, and visual product cards on the Dashboard.
+- **Sales Recording, Profit Analytics & Printable Receipts (`sales.php`, `sale_receipt.php`):** Record customer sales inside a single atomic MySQL transaction that locks the product, verifies stock, deducts `products.quantity`, snapshots purchase/selling price & net profit into `sales`, and logs a synchronized `OUT` movement in `stock_transactions`. Includes All Time / Today / Last 7 Days / Last 30 Days filters, Revenue/Profit/Margin KPI cards, live sale total calculator, Top Selling Clothing Items ranking, and print-ready receipts (`@media print`).
 
 ---
 
@@ -45,13 +46,13 @@ Built incrementally across **Phase 1 (Core Product CRUD)** and **Phase 2 (Stock 
 clothing-shop-stock-manager/
 ├── assets/
 │   ├── css/
-│   │   └── style.css          # Custom layout & form styling on top of Bootstrap 5
+│   │   └── style.css          # Phase 3 retail design system, visual cards & print receipt styles
 │   └── js/
-│       └── main.js            # Product & category delete confirmation modals
+│       └── main.js            # Delete modals, image previews, live sale calculator & print handler
 ├── config/
 │   └── db.php                 # Reusable MySQLi connection + shared DB helpers
 ├── database/
-│   └── database.sql           # Complete schema (products, stock_transactions, settings, product_categories)
+│   └── database.sql           # Complete schema (products, stock_transactions, settings, product_categories, sales)
 ├── includes/
 │   ├── header.php             # Reusable HTML head, top bar & global search header
 │   ├── sidebar.php            # Reusable desktop sidebar + mobile offcanvas navigation
@@ -60,15 +61,17 @@ clothing-shop-stock-manager/
 ├── uploads/
 │   ├── .htaccess              # Disables script execution inside uploads/
 │   └── products/              # Stored clothing product photos
-├── add_product.php            # Phase 1: Create new clothing product
+├── add_product.php            # Phase 1: Create new clothing product (with optional photo upload)
 ├── add_stock.php              # Phase 2: Record incoming stock (IN)
 ├── categories.php             # Phase 2: Manage dynamic product categories
-├── delete_product.php         # Phase 1: Secure POST delete handler
-├── edit_product.php           # Phase 1: Edit an existing product
+├── delete_product.php         # Phase 1: Secure POST delete handler (cascades + removes photo)
+├── edit_product.php           # Phase 1: Edit an existing product (with photo replace/remove)
 ├── index.php                  # Live inventory dashboard & low-stock warning banner
 ├── low_stock.php              # Phase 2: Configurable low-stock alerts & restock view
-├── products.php               # View, search & manage clothing products
+├── products.php               # View, search & manage clothing products (Table & Cards views)
 ├── reduce_stock.php           # Phase 2: Record outgoing stock (OUT) with negative-stock guard
+├── sales.php                  # Phase 3: Record customer sales & revenue/profit analytics
+├── sale_receipt.php           # Phase 3: Printable customer sales receipt
 ├── stock_history.php          # Phase 2: Filterable inventory transaction history
 ├── test_connection.php        # MySQLi connection verification page
 ├── .gitignore
@@ -81,10 +84,11 @@ clothing-shop-stock-manager/
 
 Database name: **`clothing_shop_db`** (`utf8mb4_unicode_ci`, `InnoDB`)
 
-1. **`products`** — Clothing inventory catalog (`id`, `product_name`, `category`, `size`, `color`, `purchase_price`, `selling_price`, `quantity`, `created_at`).
+1. **`products`** — Clothing inventory catalog (`id`, `product_name`, `category`, `size`, `color`, `purchase_price`, `selling_price`, `quantity`, `image_path`, `created_at`).
 2. **`stock_transactions`** — Atomic stock movement ledger (`id`, `product_id` FK → `products.id ON DELETE CASCADE`, `transaction_type ENUM('IN','OUT')`, `quantity`, `description`, `created_at`).
 3. **`settings`** — Configurable key-value store (`setting_key`, `setting_value`, `updated_at`), storing `low_stock_threshold` (default `5`).
 4. **`product_categories`** — Manageable clothing categories (`id`, `name UNIQUE`, `created_at`), seeded with standard apparel categories.
+5. **`sales`** — Customer sales & profit ledger (`id`, `product_id` FK → `products.id ON DELETE CASCADE`, `customer_name`, `quantity_sold`, `unit_purchase_price`, `unit_selling_price`, `total_amount`, `total_profit`, `notes`, `sold_at`), snapshotting prices at sale time so later product price edits never alter historical reports.
 
 ---
 
@@ -98,7 +102,7 @@ Database name: **`clothing_shop_db`** (`utf8mb4_unicode_ci`, `InnoDB`)
 3. **Import the Database:**
    - Open `http://localhost/phpmyadmin/`.
    - Click **Import**, choose `database/database.sql`, and click **Import**.
-   - This safely creates `clothing_shop_db` and all 4 tables (`products`, `stock_transactions`, `settings`, `product_categories`).
+   - This safely creates `clothing_shop_db` and all 5 tables (`products`, `stock_transactions`, `settings`, `product_categories`, `sales`).
 4. **Check Credentials:** Verify `config/db.php` matches your XAMPP MySQL settings (default: `localhost`, user `root`, empty password `''`).
 5. **Verify & Open:**
    - Test connection: `http://localhost/<folder-name>/test_connection.php`
@@ -109,7 +113,7 @@ Database name: **`clothing_shop_db`** (`utf8mb4_unicode_ci`, `InnoDB`)
 ## Security & Data Integrity Practices
 
 - **SQL Injection Prevention:** Every query (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) uses MySQLi prepared statements with bound parameters.
-- **Database Transactions:** Stock additions, stock reductions, category renames, and category deletions run inside InnoDB transactions (`begin_transaction`, `FOR UPDATE`, `commit`, `rollback`) to keep related tables consistent.
+- **Database Transactions:** Stock additions, stock reductions, customer sales (stock deduction + sale snapshot + `OUT` ledger entry), category renames, and category deletions run inside InnoDB transactions (`begin_transaction`, `FOR UPDATE`, `commit`, `rollback`) to keep related tables consistent.
 - **Negative-Stock Prevention:** Enforced at three layers—transactional PHP check, conditional SQL `WHERE quantity >= ?`, and `INT UNSIGNED` schema constraint.
 - **CSRF & XSS Protection:** Every mutating `POST` form verifies a session CSRF token via `hash_equals()`, PHP output is escaped with `htmlspecialchars()`, and JavaScript populates modals with `textContent`.
 - **PRG Pattern:** Form submissions redirect after processing to prevent duplicate records on browser refresh.
@@ -134,6 +138,7 @@ Database name: **`clothing_shop_db`** (`utf8mb4_unicode_ci`, `InnoDB`)
 11. **Step 11:** Product Categories (`categories.php`) with `product_categories` table, dynamic product form dropdowns, atomic category rename sync, and in-use delete protection.
 12. **Step 12:** Inventory History (`stock_history.php`) displaying all stock transactions with dynamic product and transaction-type filtering.
 
-### Phase 3 — Retail UI/UX & Visual Catalog
+### Phase 3 — Retail UI/UX, Visual Catalog & Sales Analytics
 13. **Step 13:** Modern retail design system, white global-search header with live alert badge, hero banner, spotlight action cards, clickable category tiles, and deep-navy footer.
 14. **Step 14:** Secure product image uploads (`uploads/products/`, `upload_helper.php`), instant upload previews, Table/Cards catalog switcher, and visual product cards.
+15. **Step 15:** Sales recording & profit/revenue analytics (`sales.php`), `sales` table with price snapshotting, automatic atomic stock deduction + `OUT` history logging, period filters, Top Selling items, and printable customer receipts (`sale_receipt.php`).
