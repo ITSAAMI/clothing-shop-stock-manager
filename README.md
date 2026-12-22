@@ -2,38 +2,25 @@
 
 A clean, beginner-friendly full-stack **Clothing Shop Stock Management System** built with **Core PHP (MySQLi prepared statements)**, **MySQL**, **HTML5**, **CSS3**, **Bootstrap 5**, and **JavaScript** for **XAMPP**.
 
-Designed to help clothing shopkeepers track garments, categories, sizes, colors, purchase/selling prices, and real-time stock quantities with clear low-stock and out-of-stock indicators.
+Built incrementally across **Phase 1 (Core Product CRUD)** and **Phase 2 (Stock Management)** so shopkeepers can track garments, dynamic categories, sizes, colors, purchase/selling prices, real-time stock additions & reductions, configurable low-stock alerts, and full inventory history.
 
 ---
 
 ## Features
 
-- **Live Inventory Dashboard (`index.php`)**
-  - Real-time KPI summary cards: Total Products, Available Units, Low Stock Items (`<= 5`), and Total Stock Value.
-  - Stock Health breakdown (Healthy, Low Stock, and Out of Stock counts).
-  - Recently added clothing items table updated automatically from MySQL.
-- **Add Product (`add_product.php`)**
-  - Responsive Bootstrap 5 form for Product Name, Category, Size, Color, Purchase Price, Selling Price, and Stock Quantity.
-  - Complete server-side input validation with sticky form fields so valid entries are preserved on error.
-  - Secure `INSERT` using MySQLi prepared statements, CSRF protection, and Post/Redirect/Get (PRG) to prevent duplicate submissions on refresh.
-- **View & Search Products (`products.php`)**
-  - Responsive Bootstrap 5 table listing all clothing products with formatted prices, quantities, and dates.
-  - Safe `GET` search across product name, category, color, and size using parameterized `LIKE` queries.
-  - Clear stock status indicators combining color and icons:
-    - **In Stock** (`> 5` units)
-    - **Low Stock** (`1–5` units)
-    - **Out of Stock** (`0` units)
-- **Edit Product (`edit_product.php`)**
-  - Retrieves the selected product by validated ID and pre-populates the form.
-  - Validates changes on the server and updates MySQL securely using `UPDATE ... WHERE id = ?`.
-  - Gracefully handles missing or invalid product IDs.
-- **Delete Product (`delete_product.php`)**
-  - Bootstrap 5 confirmation modal displaying the exact item name, size, and color before deletion.
-  - Enforces `POST`-only deletion with CSRF token verification and MySQLi prepared `DELETE` statements.
-  - Displays clear one-time success or error flash messages.
-- **Reusable Layout & Responsive UI**
-  - Shared `includes/header.php`, `includes/sidebar.php`, and `includes/footer.php` templates.
-  - Desktop left sidebar that adapts into a Bootstrap 5 mobile offcanvas drawer on tablets and phones.
+### Phase 1 — Core Product Catalog & Dashboard
+- **Live Inventory Dashboard (`index.php`):** Real-time KPI summary cards (Total Products, Available Units, Low Stock Items, Total Stock Value), Stock Health breakdown, recently added clothing items, and live low-stock warning banner.
+- **Add Product (`add_product.php`):** Responsive Bootstrap 5 form with server-side validation, sticky form inputs, CSRF protection, PRG redirect, and MySQLi prepared `INSERT`.
+- **View & Search Products (`products.php`):** Responsive Bootstrap 5 table with parameterized `LIKE` search across product name, category, color, and size, icon + color stock status indicators, and quick row actions (`+ Stock`, `- Stock`, `Edit`, `Delete`).
+- **Edit Product (`edit_product.php`):** Loads the selected product by ID, validates edits on the server, and updates MySQL securely with `UPDATE ... WHERE id = ?`.
+- **Delete Product (`delete_product.php`):** Bootstrap 5 confirmation modal with `POST`-only CSRF-verified deletion and safe cascading cleanup.
+
+### Phase 2 — Stock Management
+- **Add Stock (`add_stock.php`):** Add incoming inventory units to existing products inside an atomic **MySQL database transaction** (`SELECT ... FOR UPDATE`, `UPDATE products`, and `INSERT INTO stock_transactions` with type `IN`), displaying recent additions with timestamps.
+- **Reduce Stock (`reduce_stock.php`):** Deduct outgoing/sold stock with three layers of negative-stock protection (live transactional balance check, SQL `WHERE id = ? AND quantity >= ?` guard, and `INT UNSIGNED` schema constraint), logging every reduction with type `OUT`.
+- **Low Stock Alerts (`low_stock.php`):** Configurable minimum stock threshold persisted in MySQL `settings`, dedicated restock alerts table with one-click **+ Restock** links, live Dashboard warning banner, and `table-warning` / `table-danger` row highlights in `products.php`.
+- **Product Categories (`categories.php`):** Dynamic `product_categories` table with Add, Edit (atomically renames category across all assigned products), and safe Delete (blocks deleting any category currently in use). Loaded live in both `add_product.php` and `edit_product.php`.
+- **Inventory History (`stock_history.php`):** Complete chronological log of all `IN` and `OUT` stock transactions with dynamic MySQLi prepared-statement filters by **Product** and **Transaction Type**, plus live summary totals.
 
 ---
 
@@ -41,8 +28,8 @@ Designed to help clothing shopkeepers track garments, categories, sizes, colors,
 
 | Layer | Technology |
 | :--- | :--- |
-| Backend | Core PHP 8+ (MySQLi with prepared statements) |
-| Database | MySQL / MariaDB (`utf8mb4`) |
+| Backend | Core PHP 8+ (MySQLi with prepared statements & InnoDB transactions) |
+| Database | MySQL / MariaDB (`utf8mb4`, `InnoDB`) |
 | Frontend | HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons, Vanilla JavaScript |
 | Local Server | XAMPP (Apache + MySQL) |
 
@@ -56,21 +43,26 @@ clothing-shop-stock-manager/
 │   ├── css/
 │   │   └── style.css          # Custom layout & form styling on top of Bootstrap 5
 │   └── js/
-│       └── main.js            # Delete confirmation modal behavior
+│       └── main.js            # Product & category delete confirmation modals
 ├── config/
-│   └── db.php                 # Reusable MySQLi database connection
+│   └── db.php                 # Reusable MySQLi connection + shared DB helpers
 ├── database/
-│   └── database.sql           # SQL script to create clothing_shop_db and products table
+│   └── database.sql           # Complete schema (products, stock_transactions, settings, product_categories)
 ├── includes/
 │   ├── header.php             # Reusable HTML head & top navbar
 │   ├── sidebar.php            # Reusable desktop sidebar + mobile offcanvas navigation
 │   └── footer.php             # Reusable footer & Bootstrap 5 / project scripts
-├── add_product.php            # Create new clothing product
-├── delete_product.php         # Secure POST handler to delete a product
-├── edit_product.php           # Retrieve & update an existing product
-├── index.php                  # Live inventory dashboard
-├── products.php               # View & search products table with stock status badges
-├── test_connection.php        # MySQLi connection verification tool
+├── add_product.php            # Phase 1: Create new clothing product
+├── add_stock.php              # Phase 2: Record incoming stock (IN)
+├── categories.php             # Phase 2: Manage dynamic product categories
+├── delete_product.php         # Phase 1: Secure POST delete handler
+├── edit_product.php           # Phase 1: Edit an existing product
+├── index.php                  # Live inventory dashboard & low-stock warning banner
+├── low_stock.php              # Phase 2: Configurable low-stock alerts & restock view
+├── products.php               # View, search & manage clothing products
+├── reduce_stock.php           # Phase 2: Record outgoing stock (OUT) with negative-stock guard
+├── stock_history.php          # Phase 2: Filterable inventory transaction history
+├── test_connection.php        # MySQLi connection verification page
 ├── .gitignore
 └── README.md
 ```
@@ -79,61 +71,57 @@ clothing-shop-stock-manager/
 
 ## Database Schema
 
-Database name: **`clothing_shop_db`**  
-Table: **`products`**
+Database name: **`clothing_shop_db`** (`utf8mb4_unicode_ci`, `InnoDB`)
 
-| Column | Type | Description |
-| :--- | :--- | :--- |
-| `id` | `INT UNSIGNED AUTO_INCREMENT PRIMARY KEY` | Unique identifier for each product |
-| `product_name` | `VARCHAR(150) NOT NULL` | Name of the clothing item |
-| `category` | `VARCHAR(80) NOT NULL` | Apparel category (T-Shirts, Jeans, Jackets, etc.) |
-| `size` | `VARCHAR(20) NOT NULL` | Garment size (`XS`–`XXL`, waist sizes, `Free Size`) |
-| `color` | `VARCHAR(50) NOT NULL` | Color name |
-| `purchase_price` | `DECIMAL(10, 2) NOT NULL DEFAULT 0.00` | Supplier cost price |
-| `selling_price` | `DECIMAL(10, 2) NOT NULL DEFAULT 0.00` | Customer retail price |
-| `quantity` | `INT UNSIGNED NOT NULL DEFAULT 0` | Available units in stock |
-| `created_at` | `TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP` | Date and time when the product was added |
+1. **`products`** — Clothing inventory catalog (`id`, `product_name`, `category`, `size`, `color`, `purchase_price`, `selling_price`, `quantity`, `created_at`).
+2. **`stock_transactions`** — Atomic stock movement ledger (`id`, `product_id` FK → `products.id ON DELETE CASCADE`, `transaction_type ENUM('IN','OUT')`, `quantity`, `description`, `created_at`).
+3. **`settings`** — Configurable key-value store (`setting_key`, `setting_value`, `updated_at`), storing `low_stock_threshold` (default `5`).
+4. **`product_categories`** — Manageable clothing categories (`id`, `name UNIQUE`, `created_at`), seeded with standard apparel categories.
 
 ---
 
 ## Local Setup Instructions (XAMPP)
 
-1. **Install & Start XAMPP**
-   - Open **XAMPP Control Panel** and start **Apache** and **MySQL**.
-2. **Place the Project in `htdocs`**
-   - Clone or copy this repository into your XAMPP `htdocs` folder, for example:
-     ```bash
-     git clone https://github.com/ITSAAMI/clothing-shop-stock-manager.git
-     ```
-     *(Or place the files in `xampp/htdocs/CMS/`.)*
-3. **Create the Database & Table**
+1. **Install & Start XAMPP:** Open **XAMPP Control Panel** and start **Apache** and **MySQL**.
+2. **Clone into `htdocs`:**
+   ```bash
+   git clone https://github.com/ITSAAMI/clothing-shop-stock-manager.git
+   ```
+3. **Import the Database:**
    - Open `http://localhost/phpmyadmin/`.
-   - Click the **Import** tab, select `database/database.sql`, and click **Import**.
-   - This creates `clothing_shop_db` and the `products` table automatically.
-4. **Verify Database Credentials**
-   - Check `config/db.php` (defaults match standard XAMPP settings: host `localhost`, user `root`, empty password `''`, database `clothing_shop_db`).
-5. **Test & Launch**
-   - Verify the connection at `http://localhost/<folder-name>/test_connection.php`.
-   - Open the dashboard at `http://localhost/<folder-name>/index.php`.
+   - Click **Import**, choose `database/database.sql`, and click **Import**.
+   - This safely creates `clothing_shop_db` and all 4 tables (`products`, `stock_transactions`, `settings`, `product_categories`).
+4. **Check Credentials:** Verify `config/db.php` matches your XAMPP MySQL settings (default: `localhost`, user `root`, empty password `''`).
+5. **Verify & Open:**
+   - Test connection: `http://localhost/<folder-name>/test_connection.php`
+   - Open app: `http://localhost/<folder-name>/index.php`
 
 ---
 
-## Security Practices Applied
+## Security & Data Integrity Practices
 
-- **SQL Injection Protection:** Every database query (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) uses MySQLi prepared statements (`prepare`, `bind_param`, `execute`).
-- **XSS Protection:** All dynamic values rendered in HTML are escaped with `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')`, and JavaScript uses `textContent` rather than `innerHTML`.
-- **CSRF Protection:** All state-changing `POST` forms (Add, Edit, Delete) include and verify a per-session CSRF token via `hash_equals()`.
-- **Safe Destructive Actions:** Product deletion requires an explicit confirmation modal and rejects HTTP `GET` requests.
-- **Duplicate-Submit Prevention:** Add, Edit, and Delete actions follow the Post/Redirect/Get (PRG) pattern with one-time session flash messages.
+- **SQL Injection Prevention:** Every query (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) uses MySQLi prepared statements with bound parameters.
+- **Database Transactions:** Stock additions, stock reductions, category renames, and category deletions run inside InnoDB transactions (`begin_transaction`, `FOR UPDATE`, `commit`, `rollback`) to keep related tables consistent.
+- **Negative-Stock Prevention:** Enforced at three layers—transactional PHP check, conditional SQL `WHERE quantity >= ?`, and `INT UNSIGNED` schema constraint.
+- **CSRF & XSS Protection:** Every mutating `POST` form verifies a session CSRF token via `hash_equals()`, PHP output is escaped with `htmlspecialchars()`, and JavaScript populates modals with `textContent`.
+- **PRG Pattern:** Form submissions redirect after processing to prevent duplicate records on browser refresh.
 
 ---
 
 ## Step-by-Step Development Timeline
 
+### Phase 1 — Core Product Management
 1. **Step 1:** Project folder architecture, MySQL database setup (`clothing_shop_db`), reusable MySQLi connection (`config/db.php`), and connection test page (`test_connection.php`).
 2. **Step 2:** Clothing shop database design and `products` table creation (`database/database.sql`).
 3. **Step 3:** Responsive Bootstrap 5 layout (`header.php`, `sidebar.php`, `footer.php`, `style.css`) and live Dashboard (`index.php`).
 4. **Step 4:** Add Product page (`add_product.php`) with validation, CSRF token, PRG pattern, and MySQLi `INSERT`.
 5. **Step 5:** View Products page (`products.php`) with responsive table, search (`LIKE` prepared statement), and stock status indicators.
 6. **Step 6:** Edit Product page (`edit_product.php`) with record retrieval, pre-filled validation, and secure MySQLi `UPDATE`.
-7. **Step 7:** Delete Product functionality (`delete_product.php`, `assets/js/main.js`) with Bootstrap 5 confirmation modal, `POST`-only CSRF protection, and flash feedback, plus complete project documentation.
+7. **Step 7:** Delete Product functionality (`delete_product.php`, `assets/js/main.js`) with Bootstrap 5 confirmation modal, `POST`-only CSRF protection, and flash feedback.
+
+### Phase 2 — Stock Management
+8. **Step 8:** Add Stock (`add_stock.php`) with transactional inventory updates and `stock_transactions` (`IN`) logging.
+9. **Step 9:** Reduce Stock (`reduce_stock.php`) with live available-stock validation, negative-stock prevention, and `OUT` history logging.
+10. **Step 10:** Low Stock Alerts (`low_stock.php`) with MySQL `settings` threshold, Dashboard warning banner, and `products.php` row highlighting.
+11. **Step 11:** Product Categories (`categories.php`) with `product_categories` table, dynamic product form dropdowns, atomic category rename sync, and in-use delete protection.
+12. **Step 12:** Inventory History (`stock_history.php`) displaying all stock transactions with dynamic product and transaction-type filtering.
