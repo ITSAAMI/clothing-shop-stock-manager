@@ -31,10 +31,13 @@ if (!empty($_SESSION['flash_error'])) {
     unset($_SESSION['flash_error']);
 }
 
-// Read and trim optional search text from the URL (?search=...)
-$search = trim((string) ($_GET['search'] ?? ''));
+// Read and trim optional search and category filter values from the URL
+$search          = trim((string) ($_GET['search'] ?? ''));
+$filter_category = trim((string) ($_GET['category'] ?? ''));
+$has_filters     = ($search !== '' || $filter_category !== '');
 
 $products            = [];
+$categories_list     = getProductCategories($conn);
 $query_error         = $db_error;
 $low_stock_threshold = getLowStockThreshold($conn);
 
@@ -72,30 +75,38 @@ function getStockStatus(int $quantity, int $threshold): array
 
 if ($conn instanceof mysqli) {
     try {
+        $conditions  = [];
+        $bind_types  = '';
+        $bind_params = [];
+
         if ($search !== '') {
-            // Search across product name, category, color, and size safely with LIKE + prepared statement
             $like = '%' . $search . '%';
-            $sql = "
-                SELECT id, product_name, category, size, color, purchase_price, selling_price, quantity, created_at
-                FROM products
-                WHERE product_name LIKE ?
-                   OR category LIKE ?
-                   OR color LIKE ?
-                   OR size LIKE ?
-                ORDER BY created_at DESC, id DESC
-            ";
-            $stmt = $conn->prepare($sql);
-            $stmt->bind_param('ssss', $like, $like, $like, $like);
-        } else {
-            // Fetch all clothing products, newest first
-            $sql = "
-                SELECT id, product_name, category, size, color, purchase_price, selling_price, quantity, created_at
-                FROM products
-                ORDER BY created_at DESC, id DESC
-            ";
-            $stmt = $conn->prepare($sql);
+            $conditions[]  = '(product_name LIKE ? OR category LIKE ? OR color LIKE ? OR size LIKE ?)';
+            $bind_types   .= 'ssss';
+            $bind_params[] = $like;
+            $bind_params[] = $like;
+            $bind_params[] = $like;
+            $bind_params[] = $like;
         }
 
+        if ($filter_category !== '') {
+            $conditions[]  = 'category = ?';
+            $bind_types   .= 's';
+            $bind_params[] = $filter_category;
+        }
+
+        $where_sql = count($conditions) > 0 ? 'WHERE ' . implode(' AND ', $conditions) : '';
+        $sql = "
+            SELECT id, product_name, category, size, color, purchase_price, selling_price, quantity, created_at
+            FROM products
+            {$where_sql}
+            ORDER BY created_at DESC, id DESC
+        ";
+
+        $stmt = $conn->prepare($sql);
+        if ($bind_types !== '') {
+            $stmt->bind_param($bind_types, ...$bind_params);
+        }
         $stmt->execute();
         $products = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         $stmt->close();
@@ -145,12 +156,12 @@ include __DIR__ . '/includes/sidebar.php';
             </div>
         <?php endif; ?>
 
-        <!-- Search Bar Card -->
-        <div class="card shadow-sm border-0 mb-4">
+        <!-- Search & Category Filter Card -->
+        <div class="card mb-4">
             <div class="card-body">
                 <search>
                     <form method="GET" action="products.php" class="row g-2 align-items-end">
-                        <div class="col-12 col-md-8 col-lg-6">
+                        <div class="col-12 col-md-5 col-lg-5">
                             <label for="search" class="form-label fw-semibold mb-1">Search Products</label>
                             <input
                                 type="search"
@@ -164,13 +175,27 @@ include __DIR__ . '/includes/sidebar.php';
                                 enterkeyhint="search"
                             >
                         </div>
-                        <div class="col-12 col-md-4 col-lg-auto d-flex gap-2">
+                        <div class="col-12 col-md-4 col-lg-3">
+                            <label for="category" class="form-label fw-semibold mb-1">Category</label>
+                            <select id="category" name="category" class="form-select">
+                                <option value="">All Categories</option>
+                                <?php foreach ($categories_list as $cat_opt): ?>
+                                    <option
+                                        value="<?= htmlspecialchars($cat_opt, ENT_QUOTES, 'UTF-8') ?>"
+                                        <?= $filter_category === $cat_opt ? 'selected' : '' ?>
+                                    >
+                                        <?= htmlspecialchars($cat_opt, ENT_QUOTES, 'UTF-8') ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3 col-lg-auto d-flex gap-2">
                             <button type="submit" class="btn btn-primary px-4">
                                 <i class="bi bi-search me-1" aria-hidden="true"></i>
-                                Search
+                                Filter
                             </button>
-                            <?php if ($search !== ''): ?>
-                                <a href="products.php" class="btn btn-outline-secondary">Clear</a>
+                            <?php if ($has_filters): ?>
+                                <a href="products.php" class="btn btn-outline-secondary">Reset</a>
                             <?php endif; ?>
                         </div>
                     </form>
@@ -179,10 +204,14 @@ include __DIR__ . '/includes/sidebar.php';
         </div>
 
         <!-- Products Table Card -->
-        <div class="card shadow-sm border-0">
+        <div class="card">
             <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <h2 class="h6 fw-bold mb-0">
-                    <?php if ($search !== ''): ?>
+                    <?php if ($filter_category !== '' && $search !== ''): ?>
+                        <?= htmlspecialchars($filter_category, ENT_QUOTES, 'UTF-8') ?> matching &ldquo;<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>&rdquo;
+                    <?php elseif ($filter_category !== ''): ?>
+                        Category: <?= htmlspecialchars($filter_category, ENT_QUOTES, 'UTF-8') ?>
+                    <?php elseif ($search !== ''): ?>
                         Search Results for &ldquo;<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>&rdquo;
                     <?php else: ?>
                         All Clothing Products
@@ -206,11 +235,10 @@ include __DIR__ . '/includes/sidebar.php';
                 <?php if (count($products) === 0): ?>
                     <div class="text-center py-5 px-3">
                         <i class="bi bi-box-seam fs-1 text-secondary d-block mb-2" aria-hidden="true"></i>
-                        <?php if ($search !== ''): ?>
+                        <?php if ($has_filters): ?>
                             <h3 class="h6 fw-semibold mb-1">No matching products found</h3>
                             <p class="text-muted small mb-3">
-                                No items matched &ldquo;<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>&rdquo;.
-                                Try a different keyword or clear the search filter.
+                                Try adjusting your search keyword or selected category filter.
                             </p>
                             <a href="products.php" class="btn btn-outline-primary btn-sm">Show All Products</a>
                         <?php else: ?>

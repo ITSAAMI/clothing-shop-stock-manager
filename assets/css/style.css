@@ -1,86 +1,566 @@
 /*
- * Custom Stylesheet — Clothing Shop Stock Management System
- * Lightweight enhancements on top of Bootstrap 5.
+ * Phase 3 Design System — Clothing Shop Stock Management System
+ * Retail-inspired modern visual language: crisp white surfaces, royal cobalt blue,
+ * crimson accent highlights, pastel promo spotlights, soft ice-blue cards, and deep-navy footer.
+ * Built with WCAG AA contrast, 44px+ touch targets, and reduced-motion / forced-colors support.
  */
 
 :root {
-    --sidebar-width: 250px;
+    --sidebar-width: 256px;
+
+    /* Core Retail Palette */
+    --bg-page: #f4f7fb;
+    --bg-surface: #ffffff;
+    --bg-utility: #f8fafc;
+    --bg-ice: #e8f1fb;
+
+    --brand-blue: #0a58ca;
+    --brand-blue-dark: #084298;
+    --brand-blue-soft: #e7f0ff;
+    --brand-crimson: #dc2626;
+    --brand-crimson-dark: #b91c1c;
+    --brand-navy: #0b1b34;
+    --brand-charcoal: #111827;
+
+    /* Spotlight Card Surfaces */
+    --spotlight-dark: #182132;
+    --spotlight-amber: #fff1cc;
+    --spotlight-amber-ink: #78350f;
+    --spotlight-peach: #ffe7dc;
+    --spotlight-peach-ink: #7c2d12;
+
+    /* Typography & Borders (WCAG AA compliant) */
+    --ink-primary: #0f172a;
+    --ink-secondary: #475569;
+    --ink-muted: #5b6b82;
+    --border-soft: #e2e8f0;
+    --border-input: #94a3b8;
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
+    --shadow-hover: 0 12px 28px rgba(11, 27, 52, 0.09);
+
+    --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 body {
-    background-color: #f8f9fa;
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
 }
 
-/* Top Navbar */
-.app-navbar {
+/* =========================================================================
+ * Header: Utility Top Bar + Crisp White Main Header + Global Search
+ * ========================================================================= */
+.top-utility-bar {
+    background-color: var(--bg-utility);
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+}
+
+.top-utility-link {
+    color: var(--ink-secondary);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.top-utility-link:hover {
+    color: var(--brand-blue);
+    text-decoration: underline;
+}
+
+.store-status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #16a34a;
+}
+
+.app-header {
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-soft);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
     z-index: 1030;
 }
 
-/* Desktop Sidebar */
+.brand-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: var(--ink-primary);
+}
+
+.brand-icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--brand-blue) 0%, #1d70e8 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.brand-title-main {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--brand-blue-dark);
+}
+
+.brand-title-accent {
+    color: var(--brand-crimson);
+}
+
+.brand-tagline {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    letter-spacing: 0.02em;
+}
+
+/* Retail Header Global Search */
+.header-search-form {
+    max-width: 520px;
+    width: 100%;
+}
+
+.header-search-group {
+    display: flex;
+    align-items: stretch;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.header-search-group:focus-within {
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 0 3px rgba(10, 88, 202, 0.14);
+}
+
+.header-search-icon {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 0.85rem 0.35rem;
+    color: var(--ink-muted);
+    pointer-events: none;
+}
+
+.header-search-input {
+    border: 0 !important;
+    box-shadow: none !important;
+    min-height: 44px;
+    font-size: 0.94rem;
+    padding-inline: 0.35rem 0.75rem;
+    background: transparent !important;
+}
+
+.header-search-btn {
+    background-color: var(--brand-charcoal);
+    color: #ffffff;
+    border: 0;
+    padding-inline: 1.25rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    min-height: 44px;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+}
+
+.header-search-btn:hover {
+    background-color: #1f2937;
+    color: #ffffff;
+}
+
+.header-alert-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-utility);
+    color: var(--ink-primary);
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.header-alert-btn:hover {
+    background: var(--brand-blue-soft);
+    border-color: #bfd6fb;
+    color: var(--brand-blue-dark);
+}
+
+.header-alert-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background-color: var(--brand-crimson);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+}
+
+/* =========================================================================
+ * Desktop Sidebar & Navigation
+ * ========================================================================= */
 .app-sidebar {
     width: var(--sidebar-width);
     min-width: var(--sidebar-width);
-    background-color: #ffffff;
-    border-right: 1px solid #dee2e6;
+    background-color: var(--bg-surface);
+    border-right: 1px solid var(--border-soft);
 }
 
-/* Sidebar Navigation Links */
 .sidebar-nav .nav-link {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
-    padding: 0.65rem 0.9rem;
-    border-radius: 0.5rem;
-    color: #343a40;
-    font-weight: 500;
+    gap: 0.7rem;
+    padding: 0.65rem 0.95rem;
+    border-radius: 10px;
+    color: var(--ink-secondary);
+    font-weight: 600;
+    font-size: 0.92rem;
     min-height: 44px;
+    border-left: 3px solid transparent;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .sidebar-nav .nav-link:hover:not(.disabled):not(.active) {
-    background-color: #f1f3f5;
-    color: #0d6efd;
+    background-color: var(--bg-page);
+    color: var(--brand-blue);
 }
 
+.sidebar-nav .nav-link[aria-current="page"],
 .sidebar-nav .nav-link.active {
-    background-color: #0d6efd;
-    color: #ffffff;
+    background-color: var(--brand-blue-soft);
+    color: var(--brand-blue-dark);
+    border-left-color: var(--brand-blue);
+    font-weight: 700;
 }
 
 .sidebar-nav .nav-link.disabled {
-    color: #6c757d;
-    opacity: 0.7;
+    color: var(--ink-muted);
+    opacity: 0.65;
 }
 
 .sidebar-section-title {
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #6c757d;
-    padding: 0.25rem 0.9rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    padding: 0.25rem 0.95rem;
 }
 
-/* Main Content Area */
 .app-main {
     min-width: 0;
 }
 
-/* Dashboard Summary Cards */
+/* =========================================================================
+ * Hero Banner (Royal Cobalt + Crimson Diagonal Accent from Design Language)
+ * ========================================================================= */
+.hero-banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(125deg, #084499 0%, #0d62d6 64%, #dc2626 64.2%, #c81e1e 100%);
+    color: #ffffff;
+    box-shadow: 0 12px 32px rgba(8, 68, 153, 0.18);
+}
+
+@media (max-width: 991.98px) {
+    .hero-banner {
+        background: linear-gradient(145deg, #084499 0%, #0d62d6 100%);
+    }
+}
+
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+.hero-title {
+    font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+}
+
+.hero-subtitle {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.96rem;
+    max-width: 52ch;
+}
+
+.btn-hero-crimson {
+    background-color: var(--brand-crimson);
+    border-color: var(--brand-crimson);
+    color: #ffffff;
+    font-weight: 700;
+    min-height: 44px;
+    padding-inline: 1.35rem;
+    border-radius: 10px;
+}
+
+.btn-hero-crimson:hover {
+    background-color: var(--brand-crimson-dark);
+    border-color: var(--brand-crimson-dark);
+    color: #ffffff;
+}
+
+.btn-hero-outline {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1.5px solid rgba(255, 255, 255, 0.6);
+    color: #ffffff;
+    font-weight: 600;
+    min-height: 44px;
+    padding-inline: 1.25rem;
+    border-radius: 10px;
+}
+
+.btn-hero-outline:hover {
+    background: #ffffff;
+    color: var(--brand-blue-dark);
+}
+
+.hero-health-panel {
+    background: rgba(11, 27, 52, 0.32);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-md);
+    padding: 1.15rem 1.25rem;
+}
+
+/* =========================================================================
+ * Spotlight Quick-Action Cards (3-Column Pastel & Dark Row)
+ * ========================================================================= */
+.spotlight-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem 1.3rem;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    height: 100%;
+}
+
+.spotlight-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+}
+
+.spotlight-card--dark {
+    background: linear-gradient(135deg, #161f2e 0%, #243146 100%);
+    color: #ffffff;
+}
+
+.spotlight-card--amber {
+    background: linear-gradient(135deg, #fff5d6 0%, #ffe6a3 100%);
+    color: var(--spotlight-amber-ink);
+    border-color: #f6d580;
+}
+
+.spotlight-card--peach {
+    background: linear-gradient(135deg, #ffece4 0%, #ffd8c7 100%);
+    color: var(--spotlight-peach-ink);
+    border-color: #f6c4ae;
+}
+
+.spotlight-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    margin-bottom: 0.45rem;
+}
+
+.spotlight-card--dark .spotlight-tag {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+.spotlight-card--amber .spotlight-tag {
+    background: rgba(120, 53, 15, 0.12);
+    color: var(--spotlight-amber-ink);
+}
+
+.spotlight-card--peach .spotlight-tag {
+    background: rgba(124, 45, 18, 0.12);
+    color: var(--spotlight-peach-ink);
+}
+
+.spotlight-icon-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+    flex-shrink: 0;
+}
+
+.spotlight-card--dark .spotlight-icon-circle {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+.spotlight-card--amber .spotlight-icon-circle {
+    background: rgba(255, 255, 255, 0.7);
+    color: #b45309;
+}
+
+.spotlight-card--peach .spotlight-icon-circle {
+    background: rgba(255, 255, 255, 0.7);
+    color: #c2410c;
+}
+
+/* =========================================================================
+ * Category Tiles Row (Inspired by "Top Seller" White Square Tiles)
+ * ========================================================================= */
+.section-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.85rem;
+}
+
+.section-title {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+    letter-spacing: -0.015em;
+    margin: 0;
+}
+
+.section-view-all {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--brand-blue);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.section-view-all:hover {
+    text-decoration: underline;
+    color: var(--brand-blue-dark);
+}
+
+.category-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.45rem;
+    padding: 1rem 0.75rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    text-decoration: none;
+    color: var(--ink-primary);
+    height: 100%;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.category-tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--brand-blue);
+    box-shadow: var(--shadow-hover);
+    color: var(--brand-blue-dark);
+}
+
+.category-tile-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--bg-ice);
+    color: var(--brand-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+}
+
+.category-tile-name {
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.category-tile-count {
+    font-size: 0.75rem;
+    color: var(--ink-secondary);
+}
+
+/* =========================================================================
+ * Cards, KPI Metrics & Ice-Blue Workflow Panel
+ * ========================================================================= */
+.card {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-card);
+}
+
+.card-header {
+    border-bottom-color: var(--border-soft);
+    border-top-left-radius: var(--radius-md) !important;
+    border-top-right-radius: var(--radius-md) !important;
+}
+
 .stat-card {
-    border: 1px solid #e9ecef;
-    border-radius: 0.75rem;
-    transition: box-shadow 0.15s ease;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .stat-card:hover {
-    box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-1px);
 }
 
 .stat-icon {
     width: 48px;
     height: 48px;
-    border-radius: 0.65rem;
+    border-radius: 12px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -92,22 +572,132 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
-/* Form Controls & Post-Interaction Validation */
+/* Frosted Ice-Blue Workflow Panel (Inspired by "How does it work?" panel) */
+.ice-panel {
+    background: linear-gradient(180deg, #eaf2fb 0%, #f3f8fe 100%);
+    border: 1px solid #d4e4f7;
+    border-radius: var(--radius-md);
+}
+
+.step-badge-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--brand-blue);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* =========================================================================
+ * Tables & Form Controls (WCAG AA + Modern Web Guidance)
+ * ========================================================================= */
+.table > :not(caption) > * > * {
+    padding-block: 0.8rem;
+}
+
 .form-control,
 .form-select {
     font-size: max(1rem, 1em);
     min-height: 44px;
+    border-color: var(--border-input);
+    border-radius: var(--radius-sm);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 0 3px rgba(10, 88, 202, 0.16);
 }
 
 .form-control:user-invalid,
 .form-select:user-invalid {
-    border-color: #dc3545;
+    border-color: var(--brand-crimson);
 }
 
-/* Accessible focus ring */
+.btn {
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+}
+
+.btn-primary {
+    background-color: var(--brand-blue);
+    border-color: var(--brand-blue);
+}
+
+.btn-primary:hover {
+    background-color: var(--brand-blue-dark);
+    border-color: var(--brand-blue-dark);
+}
+
+/* =========================================================================
+ * Deep Navy Retail Footer (Inspired by Reference Footer)
+ * ========================================================================= */
+.app-footer {
+    background-color: var(--brand-navy);
+    color: #cbd5e1;
+}
+
+.app-footer-heading {
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}
+
+.app-footer-link {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.86rem;
+    display: inline-block;
+    padding-block: 0.2rem;
+}
+
+.app-footer-link:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.app-footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    color: #94a3b8;
+    font-size: 0.82rem;
+}
+
+.scroll-top-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background-color: var(--brand-blue);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.scroll-top-btn:hover {
+    background-color: #1d70e8;
+    transform: translateY(-2px);
+}
+
+/* =========================================================================
+ * Accessibility: Focus Visible, Reduced Motion & Forced Colors
+ * ========================================================================= */
 :focus-visible {
-    outline: 3px solid #0b57d0;
+    outline: 3px solid var(--brand-blue);
     outline-offset: 2px;
+}
+
+.app-footer :focus-visible,
+.hero-banner :focus-visible {
+    outline-color: #93c5fd;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -116,5 +706,22 @@ body {
     *::after {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .hero-banner,
+    .spotlight-card,
+    .category-tile,
+    .stat-card,
+    .ice-panel,
+    .app-footer {
+        border: 1px solid CanvasText;
+    }
+
+    .sidebar-nav .nav-link[aria-current="page"],
+    .sidebar-nav .nav-link.active {
+        border: 2px solid Highlight;
     }
 }

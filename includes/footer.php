@@ -1,15 +1,65 @@
 <?php
 /**
- * Reusable Footer Layout
- * Closes the main body wrapper, displays the footer, and loads Bootstrap 5 JS.
+ * Reusable Footer Layout (Phase 3 Deep-Navy Retail Footer)
+ * Closes the main body wrapper, displays structured navigation links and scroll-to-top button,
+ * and loads Bootstrap 5 JS + project scripts.
  */
 ?>
     </div><!-- /.app-body -->
 
-    <footer class="bg-white border-top py-3 px-4 mt-auto">
-        <div class="container-fluid d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
-            <span>&copy; <?= htmlspecialchars(date('Y'), ENT_QUOTES, 'UTF-8') ?> Clothing Shop Stock Management System</span>
-            <span>Built with Core PHP, MySQLi &amp; Bootstrap 5</span>
+    <footer class="app-footer mt-auto pt-4 pb-3 px-4">
+        <div class="container-fluid px-0">
+            <div class="row g-4 pb-4">
+                <div class="col-12 col-md-4">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="brand-icon-box" style="width: 34px; height: 34px; font-size: 1rem;" aria-hidden="true">
+                            <i class="bi bi-bag-check-fill"></i>
+                        </span>
+                        <span class="fs-5 fw-bold text-white">
+                            Style<span style="color: #f87171;">Stock</span>
+                        </span>
+                    </div>
+                    <p class="small mb-0" style="color: #cbd5e1; max-width: 36ch;">
+                        Core PHP &amp; MySQLi Clothing Shop Stock Management System built for reliable everyday retail inventory tracking.
+                    </p>
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <h2 class="app-footer-heading">Catalog</h2>
+                    <ul class="list-unstyled mb-0">
+                        <li><a class="app-footer-link" href="index.php">Dashboard</a></li>
+                        <li><a class="app-footer-link" href="products.php">Products List</a></li>
+                        <li><a class="app-footer-link" href="add_product.php">Add Product</a></li>
+                        <li><a class="app-footer-link" href="categories.php">Categories</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <h2 class="app-footer-heading">Stock Control</h2>
+                    <ul class="list-unstyled mb-0">
+                        <li><a class="app-footer-link" href="add_stock.php">Add Stock (IN)</a></li>
+                        <li><a class="app-footer-link" href="reduce_stock.php">Reduce Stock (OUT)</a></li>
+                        <li><a class="app-footer-link" href="low_stock.php">Low Stock Alerts</a></li>
+                        <li><a class="app-footer-link" href="stock_history.php">Inventory History</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="app-footer-bottom pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+                <span>&copy; <?= htmlspecialchars(date('Y'), ENT_QUOTES, 'UTF-8') ?> StyleStock &mdash; Clothing Shop Stock Management System</span>
+                <div class="d-flex align-items-center gap-3">
+                    <span>Core PHP &middot; MySQLi &middot; Bootstrap 5</span>
+                    <button
+                        type="button"
+                        id="scrollTopBtn"
+                        class="scroll-top-btn"
+                        aria-label="Scroll back to top"
+                        title="Back to top"
+                    >
+                        <i class="bi bi-chevron-up" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
         </div>
     </footer>
 

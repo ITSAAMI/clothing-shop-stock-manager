@@ -99,3 +99,44 @@ function getProductCategories(?mysqli $conn): array
         return $fallback;
     }
 }
+
+/**
+ * Returns live low-stock and out-of-stock alert counts for header/sidebar badges.
+ */
+function getAlertSummaryCounts(?mysqli $conn): array
+{
+    $threshold = getLowStockThreshold($conn);
+    $result = [
+        'threshold'    => $threshold,
+        'low_count'    => 0,
+        'out_count'    => 0,
+        'total_alerts' => 0,
+    ];
+
+    if (!($conn instanceof mysqli)) {
+        return $result;
+    }
+
+    try {
+        $stmt = $conn->prepare("
+            SELECT
+                COALESCE(SUM(CASE WHEN quantity > 0 AND quantity <= ? THEN 1 ELSE 0 END), 0) AS low_count,
+                COALESCE(SUM(CASE WHEN quantity = 0 THEN 1 ELSE 0 END), 0) AS out_count
+            FROM products
+        ");
+        $stmt->bind_param('i', $threshold);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if ($row) {
+            $result['low_count']    = (int) $row['low_count'];
+            $result['out_count']    = (int) $row['out_count'];
+            $result['total_alerts'] = $result['low_count'] + $result['out_count'];
+        }
+    } catch (mysqli_sql_exception $e) {
+        // Return safe zero defaults if query cannot run
+    }
+
+    return $result;
+}
