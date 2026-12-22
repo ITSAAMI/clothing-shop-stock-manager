@@ -28,6 +28,7 @@ Built incrementally across **Phase 1 (Core Product CRUD)**, **Phase 2 (Stock Man
 - **Sales Recording, Profit Analytics & Printable Receipts (`sales.php`, `sale_receipt.php`):** Record customer sales inside a single atomic MySQL transaction that locks the product, verifies stock, deducts `products.quantity`, snapshots purchase/selling price & net profit into `sales`, and logs a synchronized `OUT` movement in `stock_transactions`. Includes All Time / Today / Last 7 Days / Last 30 Days filters, Revenue/Profit/Margin KPI cards, live sale total calculator, Top Selling Clothing Items ranking, and print-ready receipts (`@media print`).
 - **Public Customer Storefront (`store.php`) & Sample Catalog (`database/seed_sample_data.sql`):** Dedicated customer-facing storefront without admin controls or cost prices — featuring a royal-cobalt & crimson hero banner with live featured arrival, spotlight collections, category browse tiles, live search, size/category/price/availability filters, real-time stock badges, and a Quick View modal. Includes 8 studio-photographed placeholder clothing items (`uploads/products/sample_*.jpg`) and clean shopkeeper-focused language across the admin panel.
 - **Shopkeeper Login & Session Authentication (`includes/auth.php`, `login.php`, `logout.php`, `change_password.php`):** Protects all shopkeeper management pages behind secure PHP session authentication (`users` table with bcrypt `password_hash()` / `password_verify()`, `HttpOnly` + `SameSite=Lax` cookies, `session_regenerate_id(true)` on login, open-redirect protection, CSRF-protected `POST` sign-out, and an Account Security password change page) while keeping `store.php` publicly accessible to customers.
+- **Printable & CSV Inventory/Sales Reports (`reports.php`, `export_csv.php`):** Executive valuation by category, period sales/profit summaries, low-stock supplier restock checklists, one-click print formatting (`@media print`), and 3 spreadsheet-ready UTF-8 CSV exports (Inventory Valuation, Sales & Profit, and Low Stock Restock List) with Excel/Sheets formula-injection neutralization.
 
 ---
 
@@ -71,12 +72,14 @@ clothing-shop-stock-manager/
 ├── change_password.php        # Phase 3: Shopkeeper account security / password update page
 ├── delete_product.php         # Phase 1: Secure POST delete handler (cascades + removes photo)
 ├── edit_product.php           # Phase 1: Edit an existing product (with photo replace/remove)
+├── export_csv.php             # Phase 3: Auth-protected CSV exporter (Inventory, Sales, Low Stock)
 ├── index.php                  # Live inventory dashboard & low-stock warning banner (auth protected)
 ├── login.php                  # Phase 3: Shopkeeper sign-in page (bcrypt password_verify)
 ├── logout.php                 # Phase 3: Secure POST-only CSRF-verified sign-out handler
 ├── low_stock.php              # Phase 2: Configurable low-stock alerts & restock view
 ├── products.php               # View, search & manage clothing products (Table & Cards views)
 ├── reduce_stock.php           # Phase 2: Record outgoing stock (OUT) with negative-stock guard
+├── reports.php                # Phase 3: Printable valuation/sales reports & CSV download center
 ├── sales.php                  # Phase 3: Record customer sales & revenue/profit analytics
 ├── sale_receipt.php           # Phase 3: Printable customer sales receipt
 ├── stock_history.php          # Phase 2: Filterable inventory transaction history
@@ -126,7 +129,7 @@ Database name: **`clothing_shop_db`** (`utf8mb4_unicode_ci`, `InnoDB`)
 - **Database Transactions:** Stock additions, stock reductions, customer sales (stock deduction + sale snapshot + `OUT` ledger entry), category renames, and category deletions run inside InnoDB transactions (`begin_transaction`, `FOR UPDATE`, `commit`, `rollback`) to keep related tables consistent.
 - **Negative-Stock Prevention:** Enforced at three layers—transactional PHP check, conditional SQL `WHERE quantity >= ?`, and `INT UNSIGNED` schema constraint.
 - **Session Authentication & Password Security:** Shopkeeper pages enforce `requireShopkeeperAuth()` (`HttpOnly` + `SameSite=Lax` cookies, `session_regenerate_id(true)` on login, bcrypt `password_hash()` / `password_verify()`, whitelisted `next` redirect validation, and CSRF-verified `POST` logout) while keeping `store.php` publicly viewable without cost/profit data.
-- **CSRF & XSS Protection:** Every mutating `POST` form verifies a session CSRF token via `hash_equals()`, PHP output is escaped with `htmlspecialchars()`, and JavaScript populates modals with `textContent`.
+- **CSRF, XSS & CSV Injection Protection:** Every mutating `POST` form verifies a session CSRF token via `hash_equals()`, PHP output is escaped with `htmlspecialchars()`, JavaScript populates modals with `textContent`, and CSV exports neutralize leading formula characters (`=`, `+`, `-`, `@`) before streaming UTF-8 downloads.
 - **PRG Pattern:** Form submissions redirect after processing to prevent duplicate records on browser refresh.
 
 ---
@@ -154,3 +157,4 @@ Database name: **`clothing_shop_db`** (`utf8mb4_unicode_ci`, `InnoDB`)
 14. **Step 14:** Secure product image uploads (`uploads/products/`, `upload_helper.php`), instant upload previews, Table/Cards catalog switcher, and visual product cards.
 15. **Step 15:** Sales recording & profit/revenue analytics (`sales.php`), `sales` table with price snapshotting, automatic atomic stock deduction + `OUT` history logging, period filters, Top Selling items, and printable customer receipts (`sale_receipt.php`).
 16. **Step 16:** Shopkeeper login & session authentication (`users` table, `includes/auth.php`, `login.php`, `logout.php`, `change_password.php`), protecting all shopkeeper management routes while keeping the public customer storefront (`store.php`) open.
+17. **Step 17:** Printable & CSV inventory/sales reports (`reports.php`, `export_csv.php`) with category valuation summaries, supplier restock checklists, UTF-8 CSV exports, formula-injection neutralization, and clean print layout.
