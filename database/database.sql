@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS `product_categories` (
 INSERT IGNORE INTO `product_categories` (`name`) VALUES
     ('Accessories'),
     ('Activewear'),
+    ('Beauty & Fragrances'),
     ('Bridal Dresses'),
     ('Dresses'),
     ('Formal Wear'),
@@ -81,7 +82,10 @@ INSERT IGNORE INTO `product_categories` (`name`) VALUES
     ('Sherwani & Waistcoats'),
     ('Shirts'),
     ('T-Shirts'),
-    ('Trousers');
+    ('Trousers'),
+    ('Women''s Handbags'),
+    ('Women''s Lingerie & Nightwear'),
+    ('Women''s Winter Wear');
 
 INSERT IGNORE INTO `product_categories` (`name`)
 SELECT DISTINCT `category` FROM `products` WHERE `category` <> '';
