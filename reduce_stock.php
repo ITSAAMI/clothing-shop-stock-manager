@@ -135,10 +135,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $conn->commit();
 
                                 $remaining = $available_qty - (int) $quantity_int;
+                                $low_stock_threshold = getLowStockThreshold($conn);
                                 $status_note = '';
                                 if ($remaining === 0) {
                                     $status_note = ' (Now Out of Stock)';
-                                } elseif ($remaining <= 5) {
+                                } elseif ($remaining <= $low_stock_threshold) {
                                     $status_note = ' (Low Stock)';
                                 }
 

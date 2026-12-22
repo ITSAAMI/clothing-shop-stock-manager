@@ -26,3 +26,35 @@ try {
     // Store the real error message instead of crashing with an uncaught fatal error
     $db_error = $e->getMessage();
 }
+
+/**
+ * Reads the configurable minimum stock level from the `settings` table.
+ * Falls back safely to 5 if the setting or table is not available.
+ */
+function getLowStockThreshold(?mysqli $conn): int
+{
+    $default = 5;
+    if (!($conn instanceof mysqli)) {
+        return $default;
+    }
+
+    try {
+        $stmt = $conn->prepare('SELECT setting_value FROM settings WHERE setting_key = ?');
+        $key = 'low_stock_threshold';
+        $stmt->bind_param('s', $key);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if ($row && isset($row['setting_value'])) {
+            $val = filter_var($row['setting_value'], FILTER_VALIDATE_INT);
+            if ($val !== false && $val >= 1) {
+                return (int) $val;
+            }
+        }
+    } catch (mysqli_sql_exception $e) {
+        // Fallback cleanly to default threshold
+    }
+
+    return $default;
+}

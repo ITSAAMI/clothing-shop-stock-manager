@@ -34,35 +34,39 @@ if (!empty($_SESSION['flash_error'])) {
 // Read and trim optional search text from the URL (?search=...)
 $search = trim((string) ($_GET['search'] ?? ''));
 
-$products    = [];
-$query_error = $db_error;
+$products            = [];
+$query_error         = $db_error;
+$low_stock_threshold = getLowStockThreshold($conn);
 
 /**
- * Returns the label, Bootstrap badge color, and icon for a stock quantity.
- * Using both an icon and text ensures status is clear without relying on color alone.
+ * Returns the label, Bootstrap badge color, row highlight class, and icon for a stock quantity.
+ * Uses the shop's configurable minimum stock level from the `settings` table.
  */
-function getStockStatus(int $quantity): array
+function getStockStatus(int $quantity, int $threshold): array
 {
     if ($quantity <= 0) {
         return [
-            'label' => 'Out of Stock',
-            'class' => 'text-bg-danger',
-            'icon'  => 'bi-x-circle-fill',
+            'label'     => 'Out of Stock',
+            'class'     => 'text-bg-danger',
+            'row_class' => 'table-danger',
+            'icon'      => 'bi-x-circle-fill',
         ];
     }
 
-    if ($quantity <= 5) {
+    if ($quantity <= $threshold) {
         return [
-            'label' => 'Low Stock',
-            'class' => 'text-bg-warning',
-            'icon'  => 'bi-exclamation-triangle-fill',
+            'label'     => 'Low Stock',
+            'class'     => 'text-bg-warning',
+            'row_class' => 'table-warning',
+            'icon'      => 'bi-exclamation-triangle-fill',
         ];
     }
 
     return [
-        'label' => 'In Stock',
-        'class' => 'text-bg-success',
-        'icon'  => 'bi-check-circle-fill',
+        'label'     => 'In Stock',
+        'class'     => 'text-bg-success',
+        'row_class' => '',
+        'icon'      => 'bi-check-circle-fill',
     ];
 }
 
@@ -184,9 +188,18 @@ include __DIR__ . '/includes/sidebar.php';
                         All Clothing Products
                     <?php endif; ?>
                 </h2>
-                <span class="badge text-bg-light border stat-value">
-                    <?= number_format(count($products)) ?> item<?= count($products) === 1 ? '' : 's' ?>
-                </span>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <a
+                        href="low_stock.php"
+                        class="badge text-bg-warning text-decoration-none"
+                        title="Click to configure minimum stock level"
+                    >
+                        Low Stock Alert: &le; <?= number_format($low_stock_threshold) ?>
+                    </a>
+                    <span class="badge text-bg-light border stat-value">
+                        <?= number_format(count($products)) ?> item<?= count($products) === 1 ? '' : 's' ?>
+                    </span>
+                </div>
             </div>
 
             <div class="card-body p-0">
@@ -241,12 +254,12 @@ include __DIR__ . '/includes/sidebar.php';
                                 <?php foreach ($products as $product): ?>
                                     <?php
                                         $qty    = (int) $product['quantity'];
-                                        $status = getStockStatus($qty);
+                                        $status = getStockStatus($qty, $low_stock_threshold);
                                         $added  = !empty($product['created_at'])
                                             ? date('d M Y', strtotime((string) $product['created_at']))
                                             : '—';
                                     ?>
-                                    <tr>
+                                    <tr<?= $status['row_class'] !== '' ? ' class="' . $status['row_class'] . '"' : '' ?>>
                                         <td class="text-muted stat-value"><?= (int) $product['id'] ?></td>
                                         <th scope="row" class="fw-semibold">
                                             <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>

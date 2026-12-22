@@ -41,3 +41,15 @@ CREATE TABLE IF NOT EXISTS `stock_transactions` (
         ON UPDATE CASCADE
         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Step 10: Create settings table for configurable minimum stock level
+
+CREATE TABLE IF NOT EXISTS `settings` (
+    `setting_key`   VARCHAR(50) NOT NULL,
+    `setting_value` VARCHAR(100) NOT NULL,
+    `updated_at`    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`setting_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO `settings` (`setting_key`, `setting_value`)
+VALUES ('low_stock_threshold', '5');

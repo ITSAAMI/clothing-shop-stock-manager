@@ -46,10 +46,9 @@ $nav_items = [
     [
         'key'      => 'low_stock',
         'label'    => 'Low Stock Alerts',
-        'href'     => '#',
+        'href'     => 'low_stock.php',
         'icon'     => 'bi-exclamation-triangle',
-        'disabled' => true,
-        'badge'    => 'Soon',
+        'disabled' => false,
     ],
 ];
 
