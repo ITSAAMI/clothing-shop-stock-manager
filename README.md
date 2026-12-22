@@ -26,6 +26,7 @@ Built incrementally across **Phase 1 (Core Product CRUD)**, **Phase 2 (Stock Man
 - **Modern Retail Design System (`assets/css/style.css`, `includes/header.php`, `includes/footer.php`):** Clean white surfaces, royal cobalt & crimson retail accents, global header search bar with live low-stock notification bell badge, clickable Shop Categories tiles, frosted workflow panel, and deep-navy footer with scroll-to-top.
 - **Product Image Uploads & Visual Cards (`includes/upload_helper.php`, `products.php`, `index.php`):** Secure JPG/PNG/WebP photo upload (real MIME/image validation, 2 MB limit, random filenames, Apache execution block in `uploads/.htaccess`, automatic old-file cleanup), instant upload preview, Table/Card view switcher in `products.php`, and visual product cards on the Dashboard.
 - **Sales Recording, Profit Analytics & Printable Receipts (`sales.php`, `sale_receipt.php`):** Record customer sales inside a single atomic MySQL transaction that locks the product, verifies stock, deducts `products.quantity`, snapshots purchase/selling price & net profit into `sales`, and logs a synchronized `OUT` movement in `stock_transactions`. Includes All Time / Today / Last 7 Days / Last 30 Days filters, Revenue/Profit/Margin KPI cards, live sale total calculator, Top Selling Clothing Items ranking, and print-ready receipts (`@media print`).
+- **Public Customer Storefront (`store.php`) & Sample Catalog (`database/seed_sample_data.sql`):** Dedicated customer-facing storefront without admin controls or cost prices — featuring a royal-cobalt & crimson hero banner with live featured arrival, spotlight collections, category browse tiles, live search, size/category/price/availability filters, real-time stock badges, and a Quick View modal. Includes 8 studio-photographed placeholder clothing items (`uploads/products/sample_*.jpg`) and clean shopkeeper-focused language across the admin panel.
 
 ---
 
@@ -52,7 +53,8 @@ clothing-shop-stock-manager/
 ├── config/
 │   └── db.php                 # Reusable MySQLi connection + shared DB helpers
 ├── database/
-│   └── database.sql           # Complete schema (products, stock_transactions, settings, product_categories, sales)
+│   ├── database.sql           # Complete schema (products, stock_transactions, settings, product_categories, sales)
+│   └── seed_sample_data.sql   # Optional idempotent placeholder products, photos, stock logs & sample sales
 ├── includes/
 │   ├── header.php             # Reusable HTML head, top bar & global search header
 │   ├── sidebar.php            # Reusable desktop sidebar + mobile offcanvas navigation
@@ -73,6 +75,7 @@ clothing-shop-stock-manager/
 ├── sales.php                  # Phase 3: Record customer sales & revenue/profit analytics
 ├── sale_receipt.php           # Phase 3: Printable customer sales receipt
 ├── stock_history.php          # Phase 2: Filterable inventory transaction history
+├── store.php                  # Phase 3: Public customer-facing clothing storefront
 ├── test_connection.php        # MySQLi connection verification page
 ├── .gitignore
 └── README.md

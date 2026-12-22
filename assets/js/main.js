@@ -198,4 +198,61 @@ document.addEventListener('DOMContentLoaded', () => {
             window.print();
         });
     }
+
+    const quickViewModal = document.getElementById('quickViewModal');
+    if (quickViewModal) {
+        const qvImage = document.getElementById('qv-image');
+        const qvPlaceholder = document.getElementById('qv-placeholder');
+        const qvCategory = document.getElementById('qv-category');
+        const qvName = document.getElementById('qv-name');
+        const qvPrice = document.getElementById('qv-price');
+        const qvStatus = document.getElementById('qv-status');
+        const qvSize = document.getElementById('qv-size');
+        const qvColor = document.getElementById('qv-color');
+        const qvStock = document.getElementById('qv-stock');
+
+        quickViewModal.addEventListener('show.bs.modal', (event) => {
+            const btn = event.relatedTarget;
+            if (!btn) {
+                return;
+            }
+
+            const name = btn.getAttribute('data-name') || 'Clothing Item';
+            const category = btn.getAttribute('data-category') || '';
+            const size = btn.getAttribute('data-size') || '—';
+            const color = btn.getAttribute('data-color') || '—';
+            const price = btn.getAttribute('data-price') || '$0.00';
+            const stock = parseInt(btn.getAttribute('data-stock') || '0', 10);
+            const statusLabel = btn.getAttribute('data-status-label') || 'In Stock';
+            const statusClass = btn.getAttribute('data-status-class') || 'text-bg-success';
+            const imagePath = btn.getAttribute('data-image') || '';
+
+            if (qvCategory) qvCategory.textContent = category;
+            if (qvName) qvName.textContent = name;
+            if (qvPrice) qvPrice.textContent = price;
+            if (qvSize) qvSize.textContent = size;
+            if (qvColor) qvColor.textContent = color;
+            if (qvStock) {
+                qvStock.textContent = stock > 0 ? `${stock} unit${stock === 1 ? '' : 's'} available` : 'Currently out of stock';
+            }
+            if (qvStatus) {
+                qvStatus.textContent = statusLabel;
+                qvStatus.className = 'badge ' + statusClass;
+            }
+
+            if (qvImage && qvPlaceholder) {
+                if (imagePath && imagePath.startsWith('uploads/products/')) {
+                    qvImage.src = imagePath;
+                    qvImage.alt = name;
+                    qvImage.hidden = false;
+                    qvPlaceholder.hidden = true;
+                } else {
+                    qvImage.src = '';
+                    qvImage.alt = '';
+                    qvImage.hidden = true;
+                    qvPlaceholder.hidden = false;
+                }
+            }
+        });
+    }
 });
