@@ -26,10 +26,9 @@ $nav_items = [
     [
         'key'      => 'add_product',
         'label'    => 'Add Product',
-        'href'     => '#',
+        'href'     => 'add_product.php',
         'icon'     => 'bi-plus-circle',
-        'disabled' => true,
-        'badge'    => 'Soon',
+        'disabled' => false,
     ],
     [
         'key'      => 'low_stock',

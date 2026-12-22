@@ -1,0 +1,435 @@
+<?php
+/**
+ * Step 4: Add Product Page
+ * Allows shopkeepers to add a new clothing item into the `products` table
+ * with server-side validation and MySQLi prepared statements.
+ */
+
+session_start();
+
+require_once __DIR__ . '/config/db.php';
+
+$page_title  = 'Add Product — Clothing Stock Manager';
+$active_page = 'add_product';
+
+// Allowed dropdown options for clothing categories and sizes
+$categories = [
+    'T-Shirts',
+    'Shirts',
+    'Jeans',
+    'Trousers',
+    'Jackets',
+    'Hoodies',
+    'Dresses',
+    'Activewear',
+    'Accessories',
+    'Other',
+];
+
+$sizes = [
+    'XS',
+    'S',
+    'M',
+    'L',
+    'XL',
+    'XXL',
+    '28',
+    '30',
+    '32',
+    '34',
+    '36',
+    'Free Size',
+];
+
+// Create a CSRF security token for this session if one does not exist yet
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+// Read and clear any one-time success message saved before redirecting (PRG pattern)
+$success_message = '';
+if (!empty($_SESSION['flash_success'])) {
+    $success_message = (string) $_SESSION['flash_success'];
+    unset($_SESSION['flash_success']);
+}
+
+// Default (sticky) form values so valid inputs are preserved if validation fails
+$form = [
+    'product_name'   => '',
+    'category'       => '',
+    'size'           => '',
+    'color'          => '',
+    'purchase_price' => '',
+    'selling_price'  => '',
+    'quantity'       => '',
+];
+
+$errors = [];
+$general_error = $db_error;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // 1. Verify CSRF token to protect against cross-site form submissions
+    $submitted_token = (string) ($_POST['csrf_token'] ?? '');
+    if (!hash_equals($_SESSION['csrf_token'], $submitted_token)) {
+        $general_error = 'Invalid form session token. Please reload the page and try again.';
+    } else {
+        // 2. Collect and trim user input
+        $form['product_name']   = trim((string) ($_POST['product_name'] ?? ''));
+        $form['category']       = trim((string) ($_POST['category'] ?? ''));
+        $form['size']           = trim((string) ($_POST['size'] ?? ''));
+        $form['color']          = trim((string) ($_POST['color'] ?? ''));
+        $form['purchase_price'] = trim((string) ($_POST['purchase_price'] ?? ''));
+        $form['selling_price']  = trim((string) ($_POST['selling_price'] ?? ''));
+        $form['quantity']       = trim((string) ($_POST['quantity'] ?? ''));
+
+        // 3. Validate each field on the server
+        if ($form['product_name'] === '') {
+            $errors['product_name'] = 'Please enter a product name.';
+        } elseif (mb_strlen($form['product_name']) > 150) {
+            $errors['product_name'] = 'Product name cannot exceed 150 characters.';
+        }
+
+        if ($form['category'] === '' || !in_array($form['category'], $categories, true)) {
+            $errors['category'] = 'Please select a valid clothing category.';
+        }
+
+        if ($form['size'] === '' || !in_array($form['size'], $sizes, true)) {
+            $errors['size'] = 'Please select a valid size.';
+        }
+
+        if ($form['color'] === '') {
+            $errors['color'] = 'Please enter a color (e.g., Black, Navy Blue).';
+        } elseif (mb_strlen($form['color']) > 50) {
+            $errors['color'] = 'Color name cannot exceed 50 characters.';
+        }
+
+        if ($form['purchase_price'] === '' || !is_numeric($form['purchase_price'])) {
+            $errors['purchase_price'] = 'Please enter a valid purchase price.';
+        } elseif ((float) $form['purchase_price'] < 0 || (float) $form['purchase_price'] > 99999999.99) {
+            $errors['purchase_price'] = 'Purchase price must be between 0.00 and 99,999,999.99.';
+        }
+
+        if ($form['selling_price'] === '' || !is_numeric($form['selling_price'])) {
+            $errors['selling_price'] = 'Please enter a valid selling price.';
+        } elseif ((float) $form['selling_price'] < 0 || (float) $form['selling_price'] > 99999999.99) {
+            $errors['selling_price'] = 'Selling price must be between 0.00 and 99,999,999.99.';
+        }
+
+        $quantity_int = filter_var($form['quantity'], FILTER_VALIDATE_INT);
+        if ($form['quantity'] === '' || $quantity_int === false || $quantity_int < 0) {
+            $errors['quantity'] = 'Quantity must be a whole number of 0 or more.';
+        }
+
+        // 4. Insert into MySQL using a prepared statement when there are no errors
+        if (empty($errors) && $general_error === '') {
+            if (!($conn instanceof mysqli)) {
+                $general_error = 'Database connection is unavailable. Please check MySQL in XAMPP.';
+            } else {
+                try {
+                    $purchase_price_val = round((float) $form['purchase_price'], 2);
+                    $selling_price_val  = round((float) $form['selling_price'], 2);
+                    $quantity_val       = (int) $quantity_int;
+
+                    $sql = "
+                        INSERT INTO products
+                            (product_name, category, size, color, purchase_price, selling_price, quantity)
+                        VALUES
+                            (?, ?, ?, ?, ?, ?, ?)
+                    ";
+                    $stmt = $conn->prepare($sql);
+                    // Type string: s = string, d = double/decimal, i = integer
+                    $stmt->bind_param(
+                        'ssssddi',
+                        $form['product_name'],
+                        $form['category'],
+                        $form['size'],
+                        $form['color'],
+                        $purchase_price_val,
+                        $selling_price_val,
+                        $quantity_val
+                    );
+                    $stmt->execute();
+                    $inserted_id = $stmt->insert_id;
+                    $stmt->close();
+
+                    // Save success message and redirect to avoid duplicate submission on refresh
+                    $_SESSION['flash_success'] = sprintf(
+                        'Product "%s" (%s, %s) was saved successfully (ID #%d).',
+                        $form['product_name'],
+                        $form['size'],
+                        $form['color'],
+                        $inserted_id
+                    );
+                    header('Location: add_product.php');
+                    exit;
+                } catch (mysqli_sql_exception $e) {
+                    $general_error = 'Could not save product to the database: ' . $e->getMessage();
+                }
+            }
+        }
+    }
+}
+
+include __DIR__ . '/includes/header.php';
+include __DIR__ . '/includes/sidebar.php';
+?>
+
+<main id="main-content" class="app-main flex-grow-1 p-3 p-md-4">
+    <div class="container-fluid px-0">
+        <!-- Page Heading -->
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Add New Clothing Product</h1>
+                <p class="text-muted mb-0">Enter the product details below to add a new item to shop stock.</p>
+            </div>
+            <a href="index.php" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                Back to Dashboard
+            </a>
+        </div>
+
+        <div class="row">
+            <div class="col-12 col-xl-9">
+                <?php if ($success_message !== ''): ?>
+                    <div class="alert alert-success alert-dismissible fade show" role="status">
+                        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+                        <?= htmlspecialchars($success_message, ENT_QUOTES, 'UTF-8') ?>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close message"></button>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($general_error !== ''): ?>
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-octagon-fill me-2" aria-hidden="true"></i>
+                        <?= htmlspecialchars($general_error, ENT_QUOTES, 'UTF-8') ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (!empty($errors)): ?>
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Please fix the highlighted fields below before saving.</strong>
+                    </div>
+                <?php endif; ?>
+
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white py-3">
+                        <h2 class="h6 fw-bold mb-0">Product Details</h2>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="POST" action="add_product.php" novalidate>
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+
+                            <div class="row g-3">
+                                <!-- Product Name -->
+                                <div class="col-12 col-md-8">
+                                    <label for="product_name" class="form-label fw-semibold">
+                                        Product Name <span class="text-danger" aria-hidden="true">*</span>
+                                    </label>
+                                    <div id="product_name_hint" class="form-text mt-0 mb-1">
+                                        Example: Classic Cotton T-Shirt or Slim Fit Denim Jeans
+                                    </div>
+                                    <input
+                                        type="text"
+                                        id="product_name"
+                                        name="product_name"
+                                        maxlength="150"
+                                        required
+                                        class="form-control<?= isset($errors['product_name']) ? ' is-invalid' : '' ?>"
+                                        value="<?= htmlspecialchars($form['product_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                        aria-invalid="<?= isset($errors['product_name']) ? 'true' : 'false' ?>"
+                                        aria-describedby="product_name_hint<?= isset($errors['product_name']) ? ' product_name_error' : '' ?>"
+                                    >
+                                    <?php if (isset($errors['product_name'])): ?>
+                                        <div id="product_name_error" class="invalid-feedback">
+                                            <?= htmlspecialchars($errors['product_name'], ENT_QUOTES, 'UTF-8') ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+
+                                <!-- Category -->
+                                <div class="col-12 col-md-4">
+                                    <label for="category" class="form-label fw-semibold">
+                                        Category <span class="text-danger" aria-hidden="true">*</span>
+                                    </label>
+                                    <div id="category_hint" class="form-text mt-0 mb-1">Clothing type</div>
+                                    <select
+                                        id="category"
+                                        name="category"
+                                        required
+                                        class="form-select<?= isset($errors['category']) ? ' is-invalid' : '' ?>"
+                                        aria-invalid="<?= isset($errors['category']) ? 'true' : 'false' ?>"
+                                        aria-describedby="category_hint<?= isset($errors['category']) ? ' category_error' : '' ?>"
+                                    >
+                                        <option value="">Choose category&hellip;</option>
+                                        <?php foreach ($categories as $cat): ?>
+                                            <option
+                                                value="<?= htmlspecialchars($cat, ENT_QUOTES, 'UTF-8') ?>"
+                                                <?= $form['category'] === $cat ? 'selected' : '' ?>
+                                            >
+                                                <?= htmlspecialchars($cat, ENT_QUOTES, 'UTF-8') ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <?php if (isset($errors['category'])): ?>
+                                        <div id="category_error" class="invalid-feedback">
+                                            <?= htmlspecialchars($errors['category'], ENT_QUOTES, 'UTF-8') ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+
+                                <!-- Size -->
+                                <div class="col-12 col-md-6">
+                                    <label for="size" class="form-label fw-semibold">
+                                        Size <span class="text-danger" aria-hidden="true">*</span>
+                                    </label>
+                                    <select
+                                        id="size"
+                                        name="size"
+                                        required
+                                        class="form-select<?= isset($errors['size']) ? ' is-invalid' : '' ?>"
+                                        aria-invalid="<?= isset($errors['size']) ? 'true' : 'false' ?>"
+                                        <?= isset($errors['size']) ? 'aria-describedby="size_error"' : '' ?>
+                                    >
+                                        <option value="">Choose size&hellip;</option>
+                                        <?php foreach ($sizes as $sz): ?>
+                                            <option
+                                                value="<?= htmlspecialchars($sz, ENT_QUOTES, 'UTF-8') ?>"
+                                                <?= $form['size'] === $sz ? 'selected' : '' ?>
+                                            >
+                                                <?= htmlspecialchars($sz, ENT_QUOTES, 'UTF-8') ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <?php if (isset($errors['size'])): ?>
+                                        <div id="size_error" class="invalid-feedback">
+                                            <?= htmlspecialchars($errors['size'], ENT_QUOTES, 'UTF-8') ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+
+                                <!-- Color -->
+                                <div class="col-12 col-md-6">
+                                    <label for="color" class="form-label fw-semibold">
+                                        Color <span class="text-danger" aria-hidden="true">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        id="color"
+                                        name="color"
+                                        maxlength="50"
+                                        required
+                                        placeholder="e.g., Black, Navy Blue, Olive"
+                                        class="form-control<?= isset($errors['color']) ? ' is-invalid' : '' ?>"
+                                        value="<?= htmlspecialchars($form['color'], ENT_QUOTES, 'UTF-8') ?>"
+                                        aria-invalid="<?= isset($errors['color']) ? 'true' : 'false' ?>"
+                                        <?= isset($errors['color']) ? 'aria-describedby="color_error"' : '' ?>
+                                    >
+                                    <?php if (isset($errors['color'])): ?>
+                                        <div id="color_error" class="invalid-feedback">
+                                            <?= htmlspecialchars($errors['color'], ENT_QUOTES, 'UTF-8') ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+
+                                <!-- Purchase Price -->
+                                <div class="col-12 col-md-4">
+                                    <label for="purchase_price" class="form-label fw-semibold">
+                                        Purchase Price ($) <span class="text-danger" aria-hidden="true">*</span>
+                                    </label>
+                                    <div id="purchase_price_hint" class="form-text mt-0 mb-1">Supplier cost per item</div>
+                                    <input
+                                        type="number"
+                                        id="purchase_price"
+                                        name="purchase_price"
+                                        min="0"
+                                        max="99999999.99"
+                                        step="0.01"
+                                        inputmode="decimal"
+                                        required
+                                        placeholder="0.00"
+                                        class="form-control<?= isset($errors['purchase_price']) ? ' is-invalid' : '' ?>"
+                                        value="<?= htmlspecialchars($form['purchase_price'], ENT_QUOTES, 'UTF-8') ?>"
+                                        aria-invalid="<?= isset($errors['purchase_price']) ? 'true' : 'false' ?>"
+                                        aria-describedby="purchase_price_hint<?= isset($errors['purchase_price']) ? ' purchase_price_error' : '' ?>"
+                                    >
+                                    <?php if (isset($errors['purchase_price'])): ?>
+                                        <div id="purchase_price_error" class="invalid-feedback">
+                                            <?= htmlspecialchars($errors['purchase_price'], ENT_QUOTES, 'UTF-8') ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+
+                                <!-- Selling Price -->
+                                <div class="col-12 col-md-4">
+                                    <label for="selling_price" class="form-label fw-semibold">
+                                        Selling Price ($) <span class="text-danger" aria-hidden="true">*</span>
+                                    </label>
+                                    <div id="selling_price_hint" class="form-text mt-0 mb-1">Retail price for customers</div>
+                                    <input
+                                        type="number"
+                                        id="selling_price"
+                                        name="selling_price"
+                                        min="0"
+                                        max="99999999.99"
+                                        step="0.01"
+                                        inputmode="decimal"
+                                        required
+                                        placeholder="0.00"
+                                        class="form-control<?= isset($errors['selling_price']) ? ' is-invalid' : '' ?>"
+                                        value="<?= htmlspecialchars($form['selling_price'], ENT_QUOTES, 'UTF-8') ?>"
+                                        aria-invalid="<?= isset($errors['selling_price']) ? 'true' : 'false' ?>"
+                                        aria-describedby="selling_price_hint<?= isset($errors['selling_price']) ? ' selling_price_error' : '' ?>"
+                                    >
+                                    <?php if (isset($errors['selling_price'])): ?>
+                                        <div id="selling_price_error" class="invalid-feedback">
+                                            <?= htmlspecialchars($errors['selling_price'], ENT_QUOTES, 'UTF-8') ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+
+                                <!-- Quantity -->
+                                <div class="col-12 col-md-4">
+                                    <label for="quantity" class="form-label fw-semibold">
+                                        Stock Quantity <span class="text-danger" aria-hidden="true">*</span>
+                                    </label>
+                                    <div id="quantity_hint" class="form-text mt-0 mb-1">Whole units available</div>
+                                    <input
+                                        type="number"
+                                        id="quantity"
+                                        name="quantity"
+                                        min="0"
+                                        step="1"
+                                        inputmode="numeric"
+                                        required
+                                        placeholder="0"
+                                        class="form-control<?= isset($errors['quantity']) ? ' is-invalid' : '' ?>"
+                                        value="<?= htmlspecialchars($form['quantity'], ENT_QUOTES, 'UTF-8') ?>"
+                                        aria-invalid="<?= isset($errors['quantity']) ? 'true' : 'false' ?>"
+                                        aria-describedby="quantity_hint<?= isset($errors['quantity']) ? ' quantity_error' : '' ?>"
+                                    >
+                                    <?php if (isset($errors['quantity'])): ?>
+                                        <div id="quantity_error" class="invalid-feedback">
+                                            <?= htmlspecialchars($errors['quantity'], ENT_QUOTES, 'UTF-8') ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+                                    Save Product
+                                </button>
+                                <button type="reset" class="btn btn-outline-secondary">Clear Form</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<?php include __DIR__ . '/includes/footer.php'; ?>

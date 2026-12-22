@@ -1,5 +1,5 @@
-﻿/*
- * Custom Stylesheet â€” Clothing Shop Stock Management System
+/*
+ * Custom Stylesheet — Clothing Shop Stock Management System
  * Lightweight enhancements on top of Bootstrap 5.
  */
 
@@ -90,6 +90,18 @@ body {
 
 .stat-value {
     font-variant-numeric: tabular-nums;
+}
+
+/* Form Controls & Post-Interaction Validation */
+.form-control,
+.form-select {
+    font-size: max(1rem, 1em);
+    min-height: 44px;
+}
+
+.form-control:user-invalid,
+.form-select:user-invalid {
+    border-color: #dc3545;
 }
 
 /* Accessible focus ring */
