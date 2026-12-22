@@ -447,23 +447,42 @@ include __DIR__ . '/includes/sidebar.php';
                                                     <?= htmlspecialchars($product['color'], ENT_QUOTES, 'UTF-8') ?>
                                                     &middot; <strong class="text-dark stat-value"><?= number_format($p_qty) ?></strong> units
                                                 </p>
-                                                <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+                                                <div class="mt-auto pt-2 border-top">
                                                     <?php
                                                         $disc_pct = (int) ($product['discount_percent'] ?? 0);
                                                         $orig_p   = (float) $product['selling_price'];
                                                         $net_p    = getDiscountedPrice($orig_p, $disc_pct);
                                                     ?>
-                                                    <div>
-                                                        <span class="product-card-price<?= $disc_pct > 0 ? ' text-danger' : '' ?>">
-                                                            <?= htmlspecialchars(formatPKR($net_p), ENT_QUOTES, 'UTF-8') ?>
-                                                        </span>
+                                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                                        <div class="d-flex align-items-baseline flex-wrap gap-1">
+                                                            <span class="product-card-price<?= $disc_pct > 0 ? ' text-danger' : '' ?>">
+                                                                <?= htmlspecialchars(formatPKR($net_p), ENT_QUOTES, 'UTF-8') ?>
+                                                            </span>
+                                                            <?php if ($disc_pct > 0): ?>
+                                                                <del class="small text-muted stat-value"><?= htmlspecialchars(formatPKR($orig_p), ENT_QUOTES, 'UTF-8') ?></del>
+                                                            <?php endif; ?>
+                                                        </div>
                                                         <?php if ($disc_pct > 0): ?>
-                                                            <span class="badge bg-danger ms-1"><?= $disc_pct ?>% OFF</span>
+                                                            <span class="badge bg-danger text-nowrap"><?= $disc_pct ?>% OFF</span>
                                                         <?php endif; ?>
                                                     </div>
-                                                    <div class="d-inline-flex gap-1">
-                                                        <a href="add_stock.php?product_id=<?= (int) $product['id'] ?>" class="btn btn-sm btn-outline-success" aria-label="Add stock for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>">+ Stock</a>
-                                                        <a href="edit_product.php?id=<?= (int) $product['id'] ?>" class="btn btn-sm btn-outline-primary" aria-label="Edit <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>">Edit</a>
+                                                    <div class="d-flex gap-2">
+                                                        <a
+                                                            href="add_stock.php?product_id=<?= (int) $product['id'] ?>"
+                                                            class="btn btn-sm btn-outline-success flex-fill d-inline-flex align-items-center justify-content-center gap-1 text-nowrap"
+                                                            aria-label="Add stock for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                        >
+                                                            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                                                            <span>Stock</span>
+                                                        </a>
+                                                        <a
+                                                            href="edit_product.php?id=<?= (int) $product['id'] ?>"
+                                                            class="btn btn-sm btn-outline-primary flex-fill d-inline-flex align-items-center justify-content-center gap-1 text-nowrap"
+                                                            aria-label="Edit <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                        >
+                                                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                                            <span>Edit</span>
+                                                        </a>
                                                     </div>
                                                 </div>
                                             </div>

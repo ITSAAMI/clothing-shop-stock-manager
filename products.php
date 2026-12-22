@@ -529,10 +529,10 @@ include __DIR__ . '/includes/sidebar.php';
                                                 </span>
                                             </div>
 
-                                            <div class="d-flex flex-wrap gap-1 mt-3">
+                                            <div class="d-flex flex-wrap align-items-center gap-1 mt-3">
                                                 <a
                                                     href="product.php?id=<?= $pid ?>"
-                                                    class="btn btn-sm btn-outline-secondary"
+                                                    class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center"
                                                     title="View Public Product Page"
                                                     aria-label="View public page for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
                                                 >
@@ -540,7 +540,7 @@ include __DIR__ . '/includes/sidebar.php';
                                                 </a>
                                                 <a
                                                     href="add_stock.php?product_id=<?= $pid ?>"
-                                                    class="btn btn-sm btn-outline-success flex-grow-1"
+                                                    class="btn btn-sm btn-outline-success flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1 text-nowrap"
                                                     aria-label="Add stock for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
                                                 >
                                                     <i class="bi bi-plus-lg" aria-hidden="true"></i> Stock
@@ -548,26 +548,26 @@ include __DIR__ . '/includes/sidebar.php';
                                                 <?php if ($qty > 0): ?>
                                                     <a
                                                         href="reduce_stock.php?product_id=<?= $pid ?>"
-                                                        class="btn btn-sm btn-outline-warning text-dark flex-grow-1"
+                                                        class="btn btn-sm btn-outline-warning text-dark flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1 text-nowrap"
                                                         aria-label="Reduce stock for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
                                                     >
                                                         <i class="bi bi-dash-lg" aria-hidden="true"></i> Stock
                                                     </a>
                                                 <?php else: ?>
-                                                    <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" disabled title="Out of stock">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1 text-nowrap" disabled title="Out of stock">
                                                         <i class="bi bi-dash-lg" aria-hidden="true"></i> Stock
                                                     </button>
                                                 <?php endif; ?>
                                                 <a
                                                     href="edit_product.php?id=<?= $pid ?>"
-                                                    class="btn btn-sm btn-outline-primary"
+                                                    class="btn btn-sm btn-outline-primary d-inline-flex align-items-center justify-content-center"
                                                     aria-label="Edit <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
                                                 >
                                                     <i class="bi bi-pencil-square" aria-hidden="true"></i>
                                                 </a>
                                                 <button
                                                     type="button"
-                                                    class="btn btn-sm btn-outline-danger"
+                                                    class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center"
                                                     data-bs-toggle="modal"
                                                     data-bs-target="#deleteConfirmModal"
                                                     data-product-id="<?= $pid ?>"
