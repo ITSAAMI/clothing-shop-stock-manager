@@ -22,6 +22,10 @@ Built incrementally across **Phase 1 (Core Product CRUD)** and **Phase 2 (Stock 
 - **Product Categories (`categories.php`):** Dynamic `product_categories` table with Add, Edit (atomically renames category across all assigned products), and safe Delete (blocks deleting any category currently in use). Loaded live in both `add_product.php` and `edit_product.php`.
 - **Inventory History (`stock_history.php`):** Complete chronological log of all `IN` and `OUT` stock transactions with dynamic MySQLi prepared-statement filters by **Product** and **Transaction Type**, plus live summary totals.
 
+### Phase 3 — Retail UI/UX Upgrade & Visual Catalog
+- **Modern Retail Design System (`assets/css/style.css`, `includes/header.php`, `includes/footer.php`):** Clean white surfaces, royal cobalt & crimson retail accents, global header search bar with live low-stock notification bell badge, clickable Shop Categories tiles, frosted workflow panel, and deep-navy footer with scroll-to-top.
+- **Product Image Uploads & Visual Cards (`includes/upload_helper.php`, `products.php`, `index.php`):** Secure JPG/PNG/WebP photo upload (real MIME/image validation, 2 MB limit, random filenames, Apache execution block in `uploads/.htaccess`, automatic old-file cleanup), instant upload preview, Table/Card view switcher in `products.php`, and visual product cards on the Dashboard.
+
 ---
 
 ## Technology Stack
@@ -49,9 +53,13 @@ clothing-shop-stock-manager/
 ├── database/
 │   └── database.sql           # Complete schema (products, stock_transactions, settings, product_categories)
 ├── includes/
-│   ├── header.php             # Reusable HTML head & top navbar
+│   ├── header.php             # Reusable HTML head, top bar & global search header
 │   ├── sidebar.php            # Reusable desktop sidebar + mobile offcanvas navigation
-│   └── footer.php             # Reusable footer & Bootstrap 5 / project scripts
+│   ├── footer.php             # Reusable deep-navy footer & scripts
+│   └── upload_helper.php      # Secure image upload validation & cleanup helper
+├── uploads/
+│   ├── .htaccess              # Disables script execution inside uploads/
+│   └── products/              # Stored clothing product photos
 ├── add_product.php            # Phase 1: Create new clothing product
 ├── add_stock.php              # Phase 2: Record incoming stock (IN)
 ├── categories.php             # Phase 2: Manage dynamic product categories
@@ -125,3 +133,7 @@ Database name: **`clothing_shop_db`** (`utf8mb4_unicode_ci`, `InnoDB`)
 10. **Step 10:** Low Stock Alerts (`low_stock.php`) with MySQL `settings` threshold, Dashboard warning banner, and `products.php` row highlighting.
 11. **Step 11:** Product Categories (`categories.php`) with `product_categories` table, dynamic product form dropdowns, atomic category rename sync, and in-use delete protection.
 12. **Step 12:** Inventory History (`stock_history.php`) displaying all stock transactions with dynamic product and transaction-type filtering.
+
+### Phase 3 — Retail UI/UX & Visual Catalog
+13. **Step 13:** Modern retail design system, white global-search header with live alert badge, hero banner, spotlight action cards, clickable category tiles, and deep-navy footer.
+14. **Step 14:** Secure product image uploads (`uploads/products/`, `upload_helper.php`), instant upload previews, Table/Cards catalog switcher, and visual product cards.
