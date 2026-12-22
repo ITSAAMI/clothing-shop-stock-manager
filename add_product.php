@@ -8,6 +8,7 @@
 session_start();
 
 require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/includes/upload_helper.php';
 
 $page_title  = 'Add Product — Clothing Stock Manager';
 $active_page = 'add_product';
@@ -109,50 +110,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors['quantity'] = 'Quantity must be a whole number of 0 or more.';
         }
 
-        // 4. Insert into MySQL using a prepared statement when there are no errors
+        // 4. Validate optional product photo and insert into MySQL using a prepared statement
         if (empty($errors) && $general_error === '') {
-            if (!($conn instanceof mysqli)) {
-                $general_error = 'Database connection is unavailable. Please check MySQL in XAMPP.';
+            $upload = handleProductImageUpload('product_image');
+            if ($upload['error'] !== '') {
+                $errors['product_image'] = $upload['error'];
             } else {
-                try {
-                    $purchase_price_val = round((float) $form['purchase_price'], 2);
-                    $selling_price_val  = round((float) $form['selling_price'], 2);
-                    $quantity_val       = (int) $quantity_int;
+                $uploaded_image_path = $upload['path'];
 
-                    $sql = "
-                        INSERT INTO products
-                            (product_name, category, size, color, purchase_price, selling_price, quantity)
-                        VALUES
-                            (?, ?, ?, ?, ?, ?, ?)
-                    ";
-                    $stmt = $conn->prepare($sql);
-                    // Type string: s = string, d = double/decimal, i = integer
-                    $stmt->bind_param(
-                        'ssssddi',
-                        $form['product_name'],
-                        $form['category'],
-                        $form['size'],
-                        $form['color'],
-                        $purchase_price_val,
-                        $selling_price_val,
-                        $quantity_val
-                    );
-                    $stmt->execute();
-                    $inserted_id = $stmt->insert_id;
-                    $stmt->close();
+                if (!($conn instanceof mysqli)) {
+                    deleteProductImage($uploaded_image_path);
+                    $general_error = 'Database connection is unavailable. Please check MySQL in XAMPP.';
+                } else {
+                    try {
+                        $purchase_price_val = round((float) $form['purchase_price'], 2);
+                        $selling_price_val  = round((float) $form['selling_price'], 2);
+                        $quantity_val       = (int) $quantity_int;
 
-                    // Save success message and redirect to avoid duplicate submission on refresh
-                    $_SESSION['flash_success'] = sprintf(
-                        'Product "%s" (%s, %s) was saved successfully (ID #%d).',
-                        $form['product_name'],
-                        $form['size'],
-                        $form['color'],
-                        $inserted_id
-                    );
-                    header('Location: add_product.php');
-                    exit;
-                } catch (mysqli_sql_exception $e) {
-                    $general_error = 'Could not save product to the database: ' . $e->getMessage();
+                        $sql = "
+                            INSERT INTO products
+                                (product_name, category, size, color, purchase_price, selling_price, quantity, image_path)
+                            VALUES
+                                (?, ?, ?, ?, ?, ?, ?, ?)
+                        ";
+                        $stmt = $conn->prepare($sql);
+                        // Type string: s = string, d = double/decimal, i = integer, s = image_path (or NULL)
+                        $stmt->bind_param(
+                            'ssssddis',
+                            $form['product_name'],
+                            $form['category'],
+                            $form['size'],
+                            $form['color'],
+                            $purchase_price_val,
+                            $selling_price_val,
+                            $quantity_val,
+                            $uploaded_image_path
+                        );
+                        $stmt->execute();
+                        $inserted_id = $stmt->insert_id;
+                        $stmt->close();
+
+                        // Save success message and redirect to avoid duplicate submission on refresh
+                        $_SESSION['flash_success'] = sprintf(
+                            'Product "%s" (%s, %s) was saved successfully (ID #%d).',
+                            $form['product_name'],
+                            $form['size'],
+                            $form['color'],
+                            $inserted_id
+                        );
+                        header('Location: add_product.php');
+                        exit;
+                    } catch (mysqli_sql_exception $e) {
+                        deleteProductImage($uploaded_image_path);
+                        $general_error = 'Could not save product to the database: ' . $e->getMessage();
+                    }
                 }
             }
         }
@@ -205,7 +216,7 @@ include __DIR__ . '/includes/sidebar.php';
                         <h2 class="h6 fw-bold mb-0">Product Details</h2>
                     </div>
                     <div class="card-body p-4">
-                        <form method="POST" action="add_product.php" novalidate>
+                        <form method="POST" action="add_product.php" enctype="multipart/form-data" novalidate>
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
 
                             <div class="row g-3">
@@ -403,6 +414,39 @@ include __DIR__ . '/includes/sidebar.php';
                                             <?= htmlspecialchars($errors['quantity'], ENT_QUOTES, 'UTF-8') ?>
                                         </div>
                                     <?php endif; ?>
+                                </div>
+
+                                <!-- Optional Product Image Upload -->
+                                <div class="col-12">
+                                    <label for="product_image" class="form-label fw-semibold">
+                                        Product Photo <span class="text-muted fw-normal">(Optional)</span>
+                                    </label>
+                                    <div id="product_image_hint" class="form-text mt-0 mb-2">
+                                        JPG, PNG, or WebP format &middot; Maximum size 2 MB
+                                    </div>
+                                    <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                                        <div class="upload-preview-box" id="image-preview-wrap" hidden>
+                                            <img id="image-preview-img" src="" alt="Selected product photo preview" class="upload-preview-img">
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <input
+                                                type="file"
+                                                id="product_image"
+                                                name="product_image"
+                                                accept="image/jpeg,image/png,image/webp"
+                                                class="form-control<?= isset($errors['product_image']) ? ' is-invalid' : '' ?>"
+                                                aria-invalid="<?= isset($errors['product_image']) ? 'true' : 'false' ?>"
+                                                aria-describedby="product_image_hint<?= isset($errors['product_image']) ? ' product_image_error' : '' ?>"
+                                                data-preview-target="image-preview-img"
+                                                data-preview-wrap="image-preview-wrap"
+                                            >
+                                            <?php if (isset($errors['product_image'])): ?>
+                                                <div id="product_image_error" class="invalid-feedback">
+                                                    <?= htmlspecialchars($errors['product_image'], ENT_QUOTES, 'UTF-8') ?>
+                                                </div>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 

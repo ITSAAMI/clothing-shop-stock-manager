@@ -92,3 +92,53 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+    const fileInputs = document.querySelectorAll('input[type="file"][data-preview-target]');
+    fileInputs.forEach((input) => {
+        let activeObjectUrl = null;
+        const imgEl = document.getElementById(input.dataset.previewTarget);
+        const wrapEl = document.getElementById(input.dataset.previewWrap);
+
+        if (!imgEl || !wrapEl) {
+            return;
+        }
+
+        const initialSrc = imgEl.getAttribute('src') || '';
+        const initiallyHidden = wrapEl.hidden;
+
+        input.addEventListener('change', () => {
+            if (activeObjectUrl) {
+                URL.revokeObjectURL(activeObjectUrl);
+                activeObjectUrl = null;
+            }
+
+            const file = input.files && input.files[0];
+            if (!file) {
+                imgEl.src = initialSrc;
+                wrapEl.hidden = initiallyHidden;
+                return;
+            }
+
+            if (!file.type.startsWith('image/')) {
+                return;
+            }
+
+            activeObjectUrl = URL.createObjectURL(file);
+            imgEl.src = activeObjectUrl;
+            wrapEl.hidden = false;
+        });
+
+        const parentForm = input.closest('form');
+        if (parentForm) {
+            parentForm.addEventListener('reset', () => {
+                if (activeObjectUrl) {
+                    URL.revokeObjectURL(activeObjectUrl);
+                    activeObjectUrl = null;
+                }
+                imgEl.src = initialSrc;
+                wrapEl.hidden = initiallyHidden;
+            });
+        }
+    });
+});

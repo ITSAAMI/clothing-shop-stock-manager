@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/includes/upload_helper.php';
 
 $page_title  = 'Dashboard — StyleStock Clothing Manager';
 $active_page = 'dashboard';
@@ -115,12 +116,12 @@ if ($conn instanceof mysqli) {
         $stats['total_categories'] = (int) $cat_cnt_stmt->get_result()->fetch_assoc()['total_categories'];
         $cat_cnt_stmt->close();
 
-        // 4. Fetch the 5 most recently added products
+        // 4. Fetch the 4 most recently added products (with thumbnails) for visual showcase
         $recent_sql = "
-            SELECT id, product_name, category, size, color, selling_price, quantity, created_at
+            SELECT id, product_name, category, size, color, purchase_price, selling_price, quantity, image_path, created_at
             FROM products
             ORDER BY created_at DESC, id DESC
-            LIMIT 5
+            LIMIT 4
         ";
         $recent_stmt = $conn->prepare($recent_sql);
         $recent_stmt->execute();
@@ -383,72 +384,90 @@ include __DIR__ . '/includes/sidebar.php';
             </div>
         </section>
 
-        <!-- Bottom Dual Section: Recent Items Table + Frosted Ice-Blue Workflow Guide -->
+        <!-- Bottom Dual Section: Latest Visual Product Cards + Frosted Ice-Blue Workflow Guide -->
         <section class="row g-4" aria-label="Inventory details">
-            <!-- Recently Added Products Table -->
+            <!-- Latest Clothing Stock Visual Cards (Matching Retail Design Language) -->
             <div class="col-12 col-xl-8">
                 <div class="card h-100">
                     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                        <h2 class="h6 fw-bold mb-0">Recently Added Clothing Items</h2>
-                        <a href="products.php" class="section-view-all">
+                        <h2 class="h6 fw-bold mb-0">Latest Clothing Products</h2>
+                        <a href="products.php?view=cards" class="section-view-all">
                             View all <i class="bi bi-chevron-right" aria-hidden="true"></i>
                         </a>
                     </div>
-                    <div class="card-body p-0">
+                    <div class="card-body">
                         <?php if (count($recent_products) === 0): ?>
                             <div class="text-center py-5 px-3">
                                 <i class="bi bi-inbox fs-1 text-secondary d-block mb-2" aria-hidden="true"></i>
                                 <h3 class="h6 fw-semibold mb-1">No clothing products added yet</h3>
                                 <p class="text-muted small mb-3">
-                                    Start building your shop inventory by adding your first clothing item.
+                                    Start building your shop inventory by adding your first clothing item with a photo.
                                 </p>
                                 <a href="add_product.php" class="btn btn-primary btn-sm">
                                     <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add Product
                                 </a>
                             </div>
                         <?php else: ?>
-                            <div class="table-responsive" tabindex="0" role="region" aria-labelledby="recent-items-caption">
-                                <table class="table table-hover align-middle mb-0">
-                                    <caption id="recent-items-caption" class="visually-hidden">
-                                        Five most recently added clothing items
-                                    </caption>
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th scope="col">Product</th>
-                                            <th scope="col">Category</th>
-                                            <th scope="col">Size / Color</th>
-                                            <th scope="col" class="text-end">Price</th>
-                                            <th scope="col" class="text-end">Stock</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($recent_products as $product): ?>
-                                            <?php
-                                                $p_qty = (int) $product['quantity'];
-                                                $p_row_class = '';
-                                                if ($p_qty <= 0) {
-                                                    $p_row_class = 'table-danger';
-                                                } elseif ($p_qty <= $low_stock_threshold) {
-                                                    $p_row_class = 'table-warning';
-                                                }
-                                            ?>
-                                            <tr<?= $p_row_class !== '' ? ' class="' . $p_row_class . '"' : '' ?>>
-                                                <th scope="row" class="fw-semibold">
+                            <div class="row g-3">
+                                <?php foreach ($recent_products as $product): ?>
+                                    <?php
+                                        $p_qty   = (int) $product['quantity'];
+                                        $has_img = productImageExists($product['image_path'] ?? null);
+                                        if ($p_qty <= 0) {
+                                            $badge_cls = 'text-bg-danger';
+                                            $badge_txt = 'Out of Stock';
+                                        } elseif ($p_qty <= $low_stock_threshold) {
+                                            $badge_cls = 'text-bg-warning';
+                                            $badge_txt = 'Low Stock';
+                                        } else {
+                                            $badge_cls = 'text-bg-success';
+                                            $badge_txt = 'In Stock';
+                                        }
+                                    ?>
+                                    <div class="col-12 col-sm-6">
+                                        <article class="product-grid-card">
+                                            <div class="product-card-media">
+                                                <?php if ($has_img): ?>
+                                                    <img
+                                                        src="<?= htmlspecialchars((string) $product['image_path'], ENT_QUOTES, 'UTF-8') ?>"
+                                                        alt="<?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                        loading="lazy"
+                                                    >
+                                                <?php else: ?>
+                                                    <div class="product-card-media-placeholder" aria-hidden="true">
+                                                        <i class="bi bi-image"></i>
+                                                        <span>No photo uploaded</span>
+                                                    </div>
+                                                <?php endif; ?>
+                                                <span class="badge <?= $badge_cls ?> product-card-status-badge">
+                                                    <?= htmlspecialchars($badge_txt, ENT_QUOTES, 'UTF-8') ?>
+                                                </span>
+                                                <span class="product-card-size-badge">
+                                                    <?= htmlspecialchars($product['size'], ENT_QUOTES, 'UTF-8') ?>
+                                                </span>
+                                            </div>
+                                            <div class="p-3 d-flex flex-column flex-grow-1">
+                                                <span class="small text-primary fw-semibold mb-1">
+                                                    <?= htmlspecialchars($product['category'], ENT_QUOTES, 'UTF-8') ?>
+                                                </span>
+                                                <h3 class="h6 fw-bold mb-1">
                                                     <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>
-                                                </th>
-                                                <td><?= htmlspecialchars($product['category'], ENT_QUOTES, 'UTF-8') ?></td>
-                                                <td>
-                                                    <span class="badge text-bg-light border">
-                                                        <?= htmlspecialchars($product['size'], ENT_QUOTES, 'UTF-8') ?>
-                                                    </span>
-                                                    <span class="ms-1"><?= htmlspecialchars($product['color'], ENT_QUOTES, 'UTF-8') ?></span>
-                                                </td>
-                                                <td class="text-end stat-value">$<?= number_format((float) $product['selling_price'], 2) ?></td>
-                                                <td class="text-end stat-value fw-semibold"><?= number_format($p_qty) ?></td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
+                                                </h3>
+                                                <p class="small text-muted mb-2">
+                                                    <?= htmlspecialchars($product['color'], ENT_QUOTES, 'UTF-8') ?>
+                                                    &middot; <strong class="text-dark stat-value"><?= number_format($p_qty) ?></strong> units
+                                                </p>
+                                                <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+                                                    <span class="product-card-price">$<?= number_format((float) $product['selling_price'], 2) ?></span>
+                                                    <div class="d-inline-flex gap-1">
+                                                        <a href="add_stock.php?product_id=<?= (int) $product['id'] ?>" class="btn btn-sm btn-outline-success" aria-label="Add stock for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>">+ Stock</a>
+                                                        <a href="edit_product.php?id=<?= (int) $product['id'] ?>" class="btn btn-sm btn-outline-primary" aria-label="Edit <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>">Edit</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </article>
+                                    </div>
+                                <?php endforeach; ?>
                             </div>
                         <?php endif; ?>
                     </div>

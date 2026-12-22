@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS `products` (
     `purchase_price` DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     `selling_price`  DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     `quantity`       INT UNSIGNED NOT NULL DEFAULT 0,
+    `image_path`     VARCHAR(255) NULL DEFAULT NULL,
     `created_at`     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     INDEX `idx_products_name` (`product_name`),

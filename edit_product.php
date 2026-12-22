@@ -8,6 +8,7 @@
 session_start();
 
 require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/includes/upload_helper.php';
 
 $page_title  = 'Edit Product — Clothing Stock Manager';
 $active_page = 'products';
@@ -60,7 +61,7 @@ if ($product_id === false || $product_id <= 0) {
 } elseif ($conn instanceof mysqli) {
     try {
         $select_sql = "
-            SELECT id, product_name, category, size, color, purchase_price, selling_price, quantity, created_at
+            SELECT id, product_name, category, size, color, purchase_price, selling_price, quantity, image_path, created_at
             FROM products
             WHERE id = ?
         ";
@@ -150,50 +151,74 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$not_found) {
 
         // Update MySQL using a prepared statement when validation passes
         if (empty($errors) && $general_error === '') {
-            if (!($conn instanceof mysqli)) {
-                $general_error = 'Database connection is unavailable. Please check MySQL in XAMPP.';
+            $upload = handleProductImageUpload('product_image');
+            if ($upload['error'] !== '') {
+                $errors['product_image'] = $upload['error'];
             } else {
-                try {
-                    $purchase_price_val = round((float) $form['purchase_price'], 2);
-                    $selling_price_val  = round((float) $form['selling_price'], 2);
-                    $quantity_val       = (int) $quantity_int;
+                $old_image_path = isset($product['image_path']) ? (string) $product['image_path'] : null;
+                $remove_image   = isset($_POST['remove_image']) && $_POST['remove_image'] === '1';
+                $new_image_path = $old_image_path;
 
-                    $update_sql = "
-                        UPDATE products
-                        SET product_name   = ?,
-                            category       = ?,
-                            size           = ?,
-                            color          = ?,
-                            purchase_price = ?,
-                            selling_price  = ?,
-                            quantity       = ?
-                        WHERE id = ?
-                    ";
-                    $stmt = $conn->prepare($update_sql);
-                    // Type string: 4 strings (ssss), 2 decimals (dd), 2 integers (ii: quantity & id)
-                    $stmt->bind_param(
-                        'ssssddii',
-                        $form['product_name'],
-                        $form['category'],
-                        $form['size'],
-                        $form['color'],
-                        $purchase_price_val,
-                        $selling_price_val,
-                        $quantity_val,
-                        $product_id
-                    );
-                    $stmt->execute();
-                    $stmt->close();
+                if ($upload['path'] !== null) {
+                    $new_image_path = $upload['path'];
+                } elseif ($remove_image) {
+                    $new_image_path = null;
+                }
 
-                    $_SESSION['flash_success'] = sprintf(
-                        'Product "%s" (ID #%d) was updated successfully.',
-                        $form['product_name'],
-                        $product_id
-                    );
-                    header('Location: products.php');
-                    exit;
-                } catch (mysqli_sql_exception $e) {
-                    $general_error = 'Could not update product in the database: ' . $e->getMessage();
+                if (!($conn instanceof mysqli)) {
+                    deleteProductImage($upload['path']);
+                    $general_error = 'Database connection is unavailable. Please check MySQL in XAMPP.';
+                } else {
+                    try {
+                        $purchase_price_val = round((float) $form['purchase_price'], 2);
+                        $selling_price_val  = round((float) $form['selling_price'], 2);
+                        $quantity_val       = (int) $quantity_int;
+
+                        $update_sql = "
+                            UPDATE products
+                            SET product_name   = ?,
+                                category       = ?,
+                                size           = ?,
+                                color          = ?,
+                                purchase_price = ?,
+                                selling_price  = ?,
+                                quantity       = ?,
+                                image_path     = ?
+                            WHERE id = ?
+                        ";
+                        $stmt = $conn->prepare($update_sql);
+                        // Type string: 4 strings (ssss), 2 decimals (dd), int qty (i), image_path (s), int id (i)
+                        $stmt->bind_param(
+                            'ssssddisi',
+                            $form['product_name'],
+                            $form['category'],
+                            $form['size'],
+                            $form['color'],
+                            $purchase_price_val,
+                            $selling_price_val,
+                            $quantity_val,
+                            $new_image_path,
+                            $product_id
+                        );
+                        $stmt->execute();
+                        $stmt->close();
+
+                        // Clean up the replaced or removed old image file from disk
+                        if ($old_image_path !== null && $old_image_path !== '' && $old_image_path !== $new_image_path) {
+                            deleteProductImage($old_image_path);
+                        }
+
+                        $_SESSION['flash_success'] = sprintf(
+                            'Product "%s" (ID #%d) was updated successfully.',
+                            $form['product_name'],
+                            $product_id
+                        );
+                        header('Location: products.php');
+                        exit;
+                    } catch (mysqli_sql_exception $e) {
+                        deleteProductImage($upload['path']);
+                        $general_error = 'Could not update product in the database: ' . $e->getMessage();
+                    }
                 }
             }
         }
@@ -259,7 +284,7 @@ include __DIR__ . '/includes/sidebar.php';
                             </span>
                         </div>
                         <div class="card-body p-4">
-                            <form method="POST" action="edit_product.php?id=<?= (int) $product['id'] ?>" novalidate>
+                            <form method="POST" action="edit_product.php?id=<?= (int) $product['id'] ?>" enctype="multipart/form-data" novalidate>
                                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                                 <input type="hidden" name="id" value="<?= (int) $product['id'] ?>">
 
@@ -445,6 +470,56 @@ include __DIR__ . '/includes/sidebar.php';
                                                 <?= htmlspecialchars($errors['quantity'], ENT_QUOTES, 'UTF-8') ?>
                                             </div>
                                         <?php endif; ?>
+                                    </div>
+
+                                    <!-- Product Photo Upload / Replace / Remove -->
+                                    <div class="col-12">
+                                        <label for="product_image" class="form-label fw-semibold">
+                                            Product Photo <span class="text-muted fw-normal">(Optional)</span>
+                                        </label>
+                                        <div id="product_image_hint" class="form-text mt-0 mb-2">
+                                            Upload a new JPG, PNG, or WebP photo (max 2 MB) to replace the current image.
+                                        </div>
+
+                                        <?php $has_existing_img = productImageExists($product['image_path'] ?? null); ?>
+                                        <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                                            <div class="upload-preview-box" id="image-preview-wrap"<?= $has_existing_img ? '' : ' hidden' ?>>
+                                                <img
+                                                    id="image-preview-img"
+                                                    src="<?= $has_existing_img ? htmlspecialchars((string) $product['image_path'], ENT_QUOTES, 'UTF-8') : '' ?>"
+                                                    alt="<?= htmlspecialchars($form['product_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                    class="upload-preview-img"
+                                                >
+                                            </div>
+
+                                            <div class="flex-grow-1">
+                                                <input
+                                                    type="file"
+                                                    id="product_image"
+                                                    name="product_image"
+                                                    accept="image/jpeg,image/png,image/webp"
+                                                    class="form-control<?= isset($errors['product_image']) ? ' is-invalid' : '' ?>"
+                                                    aria-invalid="<?= isset($errors['product_image']) ? 'true' : 'false' ?>"
+                                                    aria-describedby="product_image_hint<?= isset($errors['product_image']) ? ' product_image_error' : '' ?>"
+                                                    data-preview-target="image-preview-img"
+                                                    data-preview-wrap="image-preview-wrap"
+                                                >
+                                                <?php if (isset($errors['product_image'])): ?>
+                                                    <div id="product_image_error" class="invalid-feedback">
+                                                        <?= htmlspecialchars($errors['product_image'], ENT_QUOTES, 'UTF-8') ?>
+                                                    </div>
+                                                <?php endif; ?>
+
+                                                <?php if ($has_existing_img): ?>
+                                                    <div class="form-check mt-2">
+                                                        <input class="form-check-input" type="checkbox" id="remove_image" name="remove_image" value="1">
+                                                        <label class="form-check-label small text-danger" for="remove_image">
+                                                            Remove current product photo
+                                                        </label>
+                                                    </div>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 

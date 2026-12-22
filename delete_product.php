@@ -9,10 +9,23 @@
 session_start();
 
 require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/includes/upload_helper.php';
 
-// Preserve any active search query when redirecting back to products.php
+// Preserve any active search, category, and view mode when redirecting back to products.php
 $search       = trim((string) ($_POST['search'] ?? ''));
-$redirect_url = $search !== '' ? 'products.php?search=' . urlencode($search) : 'products.php';
+$category     = trim((string) ($_POST['category'] ?? ''));
+$view         = ($_POST['view'] ?? '') === 'cards' ? 'cards' : '';
+$redirect_qs  = [];
+if ($search !== '') {
+    $redirect_qs['search'] = $search;
+}
+if ($category !== '') {
+    $redirect_qs['category'] = $category;
+}
+if ($view === 'cards') {
+    $redirect_qs['view'] = 'cards';
+}
+$redirect_url = 'products.php' . ($redirect_qs !== [] ? '?' . http_build_query($redirect_qs) : '');
 
 // 1. Only allow POST requests for deleting database records (never GET)
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -47,8 +60,8 @@ if (!($conn instanceof mysqli)) {
 }
 
 try {
-    // 5. Look up the product first so we confirm it exists and show its real name in the confirmation message
-    $lookup_stmt = $conn->prepare('SELECT product_name, size, color FROM products WHERE id = ?');
+    // 5. Look up the product first so we confirm it exists and know its image path for cleanup
+    $lookup_stmt = $conn->prepare('SELECT product_name, size, color, image_path FROM products WHERE id = ?');
     $lookup_stmt->bind_param('i', $product_id);
     $lookup_stmt->execute();
     $product = $lookup_stmt->get_result()->fetch_assoc();
@@ -68,6 +81,9 @@ try {
     $delete_stmt->close();
 
     if ($deleted_rows > 0) {
+        // Also remove the product photo from disk if one was uploaded
+        deleteProductImage($product['image_path'] ?? null);
+
         $_SESSION['flash_success'] = sprintf(
             'Product "%s" (%s, %s) was deleted successfully.',
             $product['product_name'],
