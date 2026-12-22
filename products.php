@@ -275,8 +275,27 @@ include __DIR__ . '/includes/sidebar.php';
                                                     class="btn btn-sm btn-outline-success"
                                                     aria-label="Add stock for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
                                                 >
-                                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Stock
+                                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Stock
                                                 </a>
+                                                <?php if ($qty > 0): ?>
+                                                    <a
+                                                        href="reduce_stock.php?product_id=<?= (int) $product['id'] ?>"
+                                                        class="btn btn-sm btn-outline-warning text-dark"
+                                                        aria-label="Reduce stock for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                    >
+                                                        <i class="bi bi-dash-lg" aria-hidden="true"></i> Stock
+                                                    </a>
+                                                <?php else: ?>
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-outline-secondary"
+                                                        disabled
+                                                        title="Out of stock"
+                                                        aria-label="Cannot reduce stock for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>, out of stock"
+                                                    >
+                                                        <i class="bi bi-dash-lg" aria-hidden="true"></i> Stock
+                                                    </button>
+                                                <?php endif; ?>
                                                 <a
                                                     href="edit_product.php?id=<?= (int) $product['id'] ?>"
                                                     class="btn btn-sm btn-outline-primary"

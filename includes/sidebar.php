@@ -37,6 +37,13 @@ $nav_items = [
         'disabled' => false,
     ],
     [
+        'key'      => 'reduce_stock',
+        'label'    => 'Reduce Stock',
+        'href'     => 'reduce_stock.php',
+        'icon'     => 'bi-box-arrow-up',
+        'disabled' => false,
+    ],
+    [
         'key'      => 'low_stock',
         'label'    => 'Low Stock Alerts',
         'href'     => '#',
