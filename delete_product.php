@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // 2. Verify CSRF token
 $submitted_token = (string) ($_POST['csrf_token'] ?? '');
 if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $submitted_token)) {
-    $_SESSION['flash_error'] = 'Invalid security token. Please refresh the page and try again.';
+    $_SESSION['flash_error'] = 'Your session expired. Please refresh the page and try again.';
     header('Location: ' . $redirect_url);
     exit;
 }
@@ -52,9 +52,7 @@ if ($product_id === false || $product_id <= 0) {
 
 // 4. Verify database connection is available
 if (!($conn instanceof mysqli)) {
-    $_SESSION['flash_error'] = $db_error !== ''
-        ? 'Database error: ' . $db_error
-        : 'Database connection is unavailable. Please check MySQL in XAMPP.';
+    $_SESSION['flash_error'] = 'Store service is temporarily unavailable. Please try again in a moment.';
     header('Location: ' . $redirect_url);
     exit;
 }
@@ -94,7 +92,7 @@ try {
         $_SESSION['flash_error'] = 'Could not delete the selected product. Please try again.';
     }
 } catch (mysqli_sql_exception $e) {
-    $_SESSION['flash_error'] = 'Database error while deleting product: ' . $e->getMessage();
+    $_SESSION['flash_error'] = 'Could not delete the selected product right now. Please try again.';
 }
 
 header('Location: ' . $redirect_url);

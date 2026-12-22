@@ -100,7 +100,7 @@ if ($product_id === false || $product_id <= 0) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$not_found) {
     $submitted_token = (string) ($_POST['csrf_token'] ?? '');
     if (!hash_equals($_SESSION['csrf_token'], $submitted_token)) {
-        $general_error = 'Invalid form session token. Please reload the page and try again.';
+        $general_error = 'Your session expired. Please refresh the page and try again.';
     } else {
         // Read and trim edited values
         $form['product_name']   = trim((string) ($_POST['product_name'] ?? ''));
@@ -167,7 +167,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$not_found) {
 
                 if (!($conn instanceof mysqli)) {
                     deleteProductImage($upload['path']);
-                    $general_error = 'Database connection is unavailable. Please check MySQL in XAMPP.';
+                    $general_error = 'Store service is temporarily unavailable. Please try again in a moment.';
                 } else {
                     try {
                         $purchase_price_val = round((float) $form['purchase_price'], 2);
@@ -217,7 +217,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$not_found) {
                         exit;
                     } catch (mysqli_sql_exception $e) {
                         deleteProductImage($upload['path']);
-                        $general_error = 'Could not update product in the database: ' . $e->getMessage();
+                        $general_error = 'Could not save product changes right now. Please try again.';
                     }
                 }
             }
@@ -264,7 +264,7 @@ include __DIR__ . '/includes/sidebar.php';
                             <i class="bi bi-search fs-1 text-secondary d-block mb-2" aria-hidden="true"></i>
                             <h2 class="h5 fw-bold mb-2">Product Not Found</h2>
                             <p class="text-muted mb-4">
-                                The requested product ID is missing or no longer exists in your database.
+                                The requested product could not be found in your catalog.
                             </p>
                             <a href="products.php" class="btn btn-primary">Return to Products List</a>
                         </div>

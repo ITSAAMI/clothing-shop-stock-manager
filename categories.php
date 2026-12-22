@@ -61,9 +61,9 @@ if ($edit_id !== false && $edit_id > 0 && $conn instanceof mysqli) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $submitted_token = (string) ($_POST['csrf_token'] ?? '');
     if (!hash_equals($_SESSION['csrf_token'], $submitted_token)) {
-        $general_error = 'Invalid form session token. Please reload the page and try again.';
+        $general_error = 'Your session expired. Please refresh the page and try again.';
     } elseif (!($conn instanceof mysqli)) {
-        $general_error = 'Database connection is unavailable. Please check MySQL in XAMPP.';
+        $general_error = 'Store service is temporarily unavailable. Please try again in a moment.';
     } else {
         $action = trim((string) ($_POST['action'] ?? ''));
 

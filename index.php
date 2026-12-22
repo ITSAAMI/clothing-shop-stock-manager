@@ -157,7 +157,7 @@ include __DIR__ . '/includes/sidebar.php';
     <div class="container-fluid px-0">
         <?php if ($query_error !== ''): ?>
             <div class="alert alert-danger mb-4" role="alert">
-                <strong>Database Error:</strong>
+                <strong>Store Notice:</strong>
                 <?= htmlspecialchars($query_error, ENT_QUOTES, 'UTF-8') ?>
             </div>
         <?php endif; ?>
@@ -492,21 +492,25 @@ include __DIR__ . '/includes/sidebar.php';
                                 <span class="step-badge-circle" aria-hidden="true">2</span>
                                 <div class="small">
                                     <strong class="d-block text-dark">Track Stock In &amp; Out Safely</strong>
-                                    <span class="text-secondary">Every restock and sale updates quantities atomically without negative stock.</span>
+                                    <span class="text-secondary">Every restock and customer sale updates inventory instantly and prevents overselling.</span>
                                 </div>
                             </li>
                             <li class="d-flex align-items-start gap-3">
                                 <span class="step-badge-circle" aria-hidden="true">3</span>
                                 <div class="small">
                                     <strong class="d-block text-dark">Act on Low-Stock Alerts</strong>
-                                    <span class="text-secondary">Adjust your threshold (&le; <?= number_format($low_stock_threshold) ?>) and audit movements in Inventory History.</span>
+                                    <span class="text-secondary">Get alerted when items run low (&le; <?= number_format($low_stock_threshold) ?>) and review all movements in Inventory History.</span>
                                 </div>
                             </li>
                         </ol>
                     </div>
 
                     <div class="d-grid gap-2">
-                        <a href="stock_history.php" class="btn btn-primary btn-sm">
+                        <a href="store.php" class="btn btn-primary btn-sm">
+                            <i class="bi bi-shop me-1" aria-hidden="true"></i>
+                            View Public Storefront
+                        </a>
+                        <a href="stock_history.php" class="btn btn-outline-primary btn-sm bg-white">
                             <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
                             Open Inventory History
                         </a>

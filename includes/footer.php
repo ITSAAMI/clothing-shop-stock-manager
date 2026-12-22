@@ -20,7 +20,7 @@
                         </span>
                     </div>
                     <p class="small mb-0" style="color: #cbd5e1; max-width: 36ch;">
-                        Core PHP &amp; MySQLi Clothing Shop Stock Management System built for reliable everyday retail inventory tracking.
+                        StyleStock Clothing Store — Everyday retail inventory, sales tracking, and live customer catalog.
                     </p>
                 </div>
 
@@ -31,6 +31,7 @@
                         <li><a class="app-footer-link" href="products.php">Products List</a></li>
                         <li><a class="app-footer-link" href="add_product.php">Add Product</a></li>
                         <li><a class="app-footer-link" href="categories.php">Categories</a></li>
+                        <li><a class="app-footer-link" href="store.php">Public Storefront</a></li>
                     </ul>
                 </div>
 
@@ -49,7 +50,9 @@
             <div class="app-footer-bottom pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
                 <span>&copy; <?= htmlspecialchars(date('Y'), ENT_QUOTES, 'UTF-8') ?> StyleStock &mdash; Clothing Shop Stock Management System</span>
                 <div class="d-flex align-items-center gap-3">
-                    <span>Core PHP &middot; MySQLi &middot; Bootstrap 5</span>
+                    <a class="app-footer-link py-0" href="store.php">
+                        <i class="bi bi-shop me-1" aria-hidden="true"></i>Customer Storefront
+                    </a>
                     <button
                         type="button"
                         id="scrollTopBtn"

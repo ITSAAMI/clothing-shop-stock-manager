@@ -44,7 +44,7 @@ $recent_reduces   = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $submitted_token = (string) ($_POST['csrf_token'] ?? '');
     if (!hash_equals($_SESSION['csrf_token'], $submitted_token)) {
-        $general_error = 'Invalid form session token. Please reload the page and try again.';
+        $general_error = 'Your session expired. Please refresh the page and try again.';
     } else {
         $form['product_id']  = trim((string) ($_POST['product_id'] ?? ''));
         $form['quantity']    = trim((string) ($_POST['quantity'] ?? ''));
@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Validate live available stock and deduct atomically inside a MySQL transaction
         if (empty($errors) && $general_error === '') {
             if (!($conn instanceof mysqli)) {
-                $general_error = 'Database connection is unavailable. Please check MySQL in XAMPP.';
+                $general_error = 'Store service is temporarily unavailable. Please try again in a moment.';
             } else {
                 $reason  = $form['description'] !== '' ? $form['description'] : 'Stock reduced';
                 $tx_type = 'OUT';
@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     if (!$target_product) {
                         $conn->rollback();
-                        $errors['product_id'] = 'The selected product was not found in the database.';
+                        $errors['product_id'] = 'The selected product could not be found.';
                     } else {
                         $available_qty = (int) $target_product['quantity'];
 

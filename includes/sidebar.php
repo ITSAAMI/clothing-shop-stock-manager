@@ -112,12 +112,12 @@ function renderSidebarMenu(array $nav_items, array $stock_items, string $active_
     renderSidebarList($stock_items, $active_page);
 
     echo '<hr class="my-3">';
-    echo '<p class="sidebar-section-title mb-2">System</p>';
+    echo '<p class="sidebar-section-title mb-2">Customer View</p>';
     echo '<ul class="nav flex-column gap-1 sidebar-nav">';
     echo '<li class="nav-item">';
-    echo '<a class="nav-link" href="test_connection.php">';
-    echo '<i class="bi bi-database-check" aria-hidden="true"></i>';
-    echo '<span>DB Connection Test</span>';
+    echo '<a class="nav-link" href="store.php">';
+    echo '<i class="bi bi-shop-window" aria-hidden="true"></i>';
+    echo '<span>View Public Store</span>';
     echo '</a>';
     echo '</li>';
     echo '</ul>';

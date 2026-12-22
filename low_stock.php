@@ -33,7 +33,7 @@ $general_error       = $db_error;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $submitted_token = (string) ($_POST['csrf_token'] ?? '');
     if (!hash_equals($_SESSION['csrf_token'], $submitted_token)) {
-        $general_error = 'Invalid form session token. Please reload the page and try again.';
+        $general_error = 'Your session expired. Please refresh the page and try again.';
     } else {
         $threshold_input = trim((string) ($_POST['low_stock_threshold'] ?? ''));
         $parsed_threshold = filter_var($threshold_input, FILTER_VALIDATE_INT);
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($threshold_input === '' || $parsed_threshold === false || $parsed_threshold < 1 || $parsed_threshold > 10000) {
             $threshold_error = 'Please enter a whole number between 1 and 10,000.';
         } elseif (!($conn instanceof mysqli)) {
-            $general_error = 'Database connection is unavailable. Please check MySQL in XAMPP.';
+            $general_error = 'Store service is temporarily unavailable. Please try again in a moment.';
         } else {
             try {
                 $setting_key   = 'low_stock_threshold';

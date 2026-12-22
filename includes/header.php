@@ -51,7 +51,7 @@ $global_search = trim((string) ($_GET['search'] ?? ''));
             <div class="d-flex align-items-center gap-3">
                 <span class="d-inline-flex align-items-center gap-1">
                     <span class="store-status-dot" aria-hidden="true"></span>
-                    <span>XAMPP Store Inventory Online</span>
+                    <span>StyleStock Store Online</span>
                 </span>
                 <a href="low_stock.php" class="top-utility-link">
                     Min Stock Level: &le; <?= number_format((int) $header_alerts['threshold']) ?> units
@@ -62,7 +62,9 @@ $global_search = trim((string) ($_GET['search'] ?? ''));
                     <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
                     <?= htmlspecialchars(date('D, d M Y'), ENT_QUOTES, 'UTF-8') ?>
                 </span>
-                <a href="test_connection.php" class="top-utility-link">DB Status</a>
+                <a href="store.php" class="top-utility-link">
+                    <i class="bi bi-shop me-1" aria-hidden="true"></i>Public Storefront
+                </a>
             </div>
         </div>
     </div>

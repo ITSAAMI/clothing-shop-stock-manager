@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // 1. Verify CSRF token to protect against cross-site form submissions
     $submitted_token = (string) ($_POST['csrf_token'] ?? '');
     if (!hash_equals($_SESSION['csrf_token'], $submitted_token)) {
-        $general_error = 'Invalid form session token. Please reload the page and try again.';
+        $general_error = 'Your session expired. Please refresh the page and try again.';
     } else {
         // 2. Collect and trim user input
         $form['product_name']   = trim((string) ($_POST['product_name'] ?? ''));
@@ -120,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if (!($conn instanceof mysqli)) {
                     deleteProductImage($uploaded_image_path);
-                    $general_error = 'Database connection is unavailable. Please check MySQL in XAMPP.';
+                    $general_error = 'Store service is temporarily unavailable. Please try again in a moment.';
                 } else {
                     try {
                         $purchase_price_val = round((float) $form['purchase_price'], 2);
@@ -162,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         exit;
                     } catch (mysqli_sql_exception $e) {
                         deleteProductImage($uploaded_image_path);
-                        $general_error = 'Could not save product to the database: ' . $e->getMessage();
+                        $general_error = 'Could not save the product right now. Please try again.';
                     }
                 }
             }

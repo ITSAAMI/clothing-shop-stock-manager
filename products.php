@@ -131,7 +131,7 @@ if ($conn instanceof mysqli) {
         $products = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         $stmt->close();
     } catch (mysqli_sql_exception $e) {
-        $query_error = 'Could not load products from the database: ' . $e->getMessage();
+        $query_error = 'Could not load products right now. Please refresh and try again.';
     }
 }
 
@@ -245,14 +245,14 @@ include __DIR__ . '/includes/sidebar.php';
                         <a
                             href="<?= htmlspecialchars(buildProductsUrl($search, $filter_category, 'table'), ENT_QUOTES, 'UTF-8') ?>"
                             class="btn <?= $view_mode === 'table' ? 'btn-primary' : 'btn-outline-secondary' ?>"
-                            aria-current="<?= $view_mode === 'table' ? 'page' : 'false' ?>"
+                            <?= $view_mode === 'table' ? 'aria-current="page"' : '' ?>
                         >
                             <i class="bi bi-table me-1" aria-hidden="true"></i>Table
                         </a>
                         <a
                             href="<?= htmlspecialchars(buildProductsUrl($search, $filter_category, 'cards'), ENT_QUOTES, 'UTF-8') ?>"
                             class="btn <?= $view_mode === 'cards' ? 'btn-primary' : 'btn-outline-secondary' ?>"
-                            aria-current="<?= $view_mode === 'cards' ? 'page' : 'false' ?>"
+                            <?= $view_mode === 'cards' ? 'aria-current="page"' : '' ?>
                         >
                             <i class="bi bi-grid-3x3-gap me-1" aria-hidden="true"></i>Cards
                         </a>
