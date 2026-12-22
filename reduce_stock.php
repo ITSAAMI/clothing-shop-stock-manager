@@ -382,9 +382,12 @@ include __DIR__ . '/includes/sidebar.php';
             <!-- Recent Stock Reductions Table -->
             <div class="col-12 col-xl-7">
                 <div class="card shadow-sm border-0 h-100">
-                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center gap-2">
                         <h2 class="h6 fw-bold mb-0">Recent Stock Reductions</h2>
-                        <span class="badge text-bg-light border">Latest 10</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge text-bg-light border">Latest 10</span>
+                            <a href="stock_history.php?type=OUT" class="small text-decoration-none">Full History</a>
+                        </div>
                     </div>
                     <div class="card-body p-0">
                         <?php if (count($recent_reduces) === 0): ?>

@@ -57,6 +57,13 @@ $nav_items = [
         'icon'     => 'bi-tags',
         'disabled' => false,
     ],
+    [
+        'key'      => 'stock_history',
+        'label'    => 'Inventory History',
+        'href'     => 'stock_history.php',
+        'icon'     => 'bi-clock-history',
+        'disabled' => false,
+    ],
 ];
 
 /**
