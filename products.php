@@ -6,10 +6,20 @@
  * and shows clear stock status badges.
  */
 
+session_start();
+
 require_once __DIR__ . '/config/db.php';
 
 $page_title  = 'Products List â€” Clothing Stock Manager';
 $active_page = 'products';
+
+// Read and clear any one-time flash messages (after editing or deleting a product)
+$success_message = '';
+if (!empty($_SESSION['flash_success'])) {
+    $success_message = (string) $_SESSION['flash_success'];
+    unset($_SESSION['flash_success']);
+}
+
 
 // Read and trim optional search text from the URL (?search=...)
 $search = trim((string) ($_GET['search'] ?? ''));
@@ -97,6 +107,14 @@ include __DIR__ . '/includes/sidebar.php';
                 Add Product
             </a>
         </div>
+
+        <?php if ($success_message !== ''): ?>
+            <div class="alert alert-success alert-dismissible fade show" role="status">
+                <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+                <?= htmlspecialchars($success_message, ENT_QUOTES, 'UTF-8') ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close message"></button>
+            </div>
+        <?php endif; ?>
 
         <?php if ($query_error !== ''): ?>
             <div class="alert alert-danger" role="alert">
@@ -198,6 +216,7 @@ include __DIR__ . '/includes/sidebar.php';
                                     <th scope="col" class="text-end">Quantity</th>
                                     <th scope="col">Stock Status</th>
                                     <th scope="col">Added On</th>
+                                    <th scope="col" class="text-end">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -231,6 +250,17 @@ include __DIR__ . '/includes/sidebar.php';
                                             </span>
                                         </td>
                                         <td class="text-muted small text-nowrap"><?= htmlspecialchars($added, ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td class="text-end text-nowrap">
+                                            <div class="d-inline-flex gap-1">
+                                                <a
+                                                    href="edit_product.php?id=<?= (int) $product['id'] ?>"
+                                                    class="btn btn-sm btn-outline-primary"
+                                                    aria-label="Edit <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                >
+                                                    <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit
+                                                </a>
+                                            </div>
+                                        </td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
