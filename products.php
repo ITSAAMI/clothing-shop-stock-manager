@@ -42,7 +42,7 @@ $filter_status   = strtolower(trim((string) ($_GET['status'] ?? '')));
 $sort_by         = strtolower(trim((string) ($_GET['sort'] ?? 'newest')));
 $view_mode       = ($_GET['view'] ?? 'table') === 'cards' ? 'cards' : 'table';
 
-if (!in_array($filter_status, ['', 'in_stock', 'low_stock', 'out_of_stock', 'on_sale'], true)) {
+if (!in_array($filter_status, ['', 'in_stock', 'low_stock', 'out_of_stock', 'on_sale', 'active', 'inactive'], true)) {
     $filter_status = '';
 }
 if (!in_array($sort_by, ['newest', 'name_asc', 'price_asc', 'price_desc', 'stock_asc', 'stock_desc'], true)) {
@@ -177,6 +177,10 @@ if ($conn instanceof mysqli) {
             $bind_params[] = $low_stock_threshold;
         } elseif ($filter_status === 'on_sale') {
             $conditions[] = 'discount_percent > 0';
+        } elseif ($filter_status === 'active') {
+            $conditions[] = 'is_active = 1';
+        } elseif ($filter_status === 'inactive') {
+            $conditions[] = 'is_active = 0';
         }
 
         $where_sql = count($conditions) > 0 ? 'WHERE ' . implode(' AND ', $conditions) : '';
@@ -190,7 +194,7 @@ if ($conn instanceof mysqli) {
         };
 
         $sql = "
-            SELECT id, product_name, category, size, color, purchase_price, selling_price, discount_percent, quantity, image_path, created_at
+            SELECT id, product_name, category, size, color, purchase_price, selling_price, discount_percent, quantity, is_active, image_path, created_at
             FROM products
             {$where_sql}
             {$order_sql}
@@ -321,6 +325,8 @@ include __DIR__ . '/includes/sidebar.php';
                                 <option value="in_stock" <?= $filter_status === 'in_stock' ? 'selected' : '' ?>>In Stock</option>
                                 <option value="low_stock" <?= $filter_status === 'low_stock' ? 'selected' : '' ?>>Low Stock (&le; <?= (int) $low_stock_threshold ?>)</option>
                                 <option value="out_of_stock" <?= $filter_status === 'out_of_stock' ? 'selected' : '' ?>>Out of Stock</option>
+                                <option value="active" <?= $filter_status === 'active' ? 'selected' : '' ?>>Active (Visible)</option>
+                                <option value="inactive" <?= $filter_status === 'inactive' ? 'selected' : '' ?>>Inactive (Hidden)</option>
                             </select>
                         </div>
                         <div class="col-12 col-md-6 col-xl-2">
@@ -621,6 +627,7 @@ include __DIR__ . '/includes/sidebar.php';
                                         $orig_price = (float) $product['selling_price'];
                                         $net_price  = getDiscountedPrice($orig_price, $disc_pct);
                                         $photo_cnt  = ($has_img ? 1 : 0) + (int) ($gallery_counts[$pid] ?? 0);
+                                        $is_active  = (int) ($product['is_active'] ?? 1) === 1;
                                         $added      = !empty($product['created_at'])
                                             ? date('d M Y', strtotime((string) $product['created_at']))
                                             : '—';
@@ -678,10 +685,30 @@ include __DIR__ . '/includes/sidebar.php';
                                                 <i class="bi <?= $status['icon'] ?>" aria-hidden="true"></i>
                                                 <span><?= htmlspecialchars($status['label'], ENT_QUOTES, 'UTF-8') ?></span>
                                             </span>
+                                            <?php if (!$is_active): ?>
+                                                <span class="badge text-bg-secondary d-inline-flex align-items-center gap-1 mt-1">
+                                                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
+                                                    <span>Inactive</span>
+                                                </span>
+                                            <?php endif; ?>
                                         </td>
                                         <td class="text-muted small text-nowrap"><?= htmlspecialchars($added, ENT_QUOTES, 'UTF-8') ?></td>
                                         <td class="text-end text-nowrap">
                                             <div class="d-inline-flex gap-1">
+                                                <form method="POST" action="toggle_product_status.php" class="d-inline">
+                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                                                    <input type="hidden" name="product_id" value="<?= $pid ?>">
+                                                    <input type="hidden" name="is_active" value="<?= $is_active ? '0' : '1' ?>">
+                                                    <input type="hidden" name="return_to" value="<?= htmlspecialchars(buildProductsUrl($active_filters), ENT_QUOTES, 'UTF-8') ?>">
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-sm <?= $is_active ? 'btn-outline-secondary' : 'btn-outline-success' ?>"
+                                                        title="<?= $is_active ? 'Deactivate (hide from storefront)' : 'Activate (show on storefront)' ?>"
+                                                        aria-label="<?= $is_active ? 'Deactivate' : 'Activate' ?> <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                    >
+                                                        <i class="bi <?= $is_active ? 'bi-toggle-on' : 'bi-toggle-off' ?>" aria-hidden="true"></i>
+                                                    </button>
+                                                </form>
                                                 <a
                                                     href="product.php?id=<?= $pid ?>"
                                                     class="btn btn-sm btn-outline-secondary"

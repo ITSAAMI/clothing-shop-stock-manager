@@ -90,7 +90,7 @@ $on_sale_count    = 0;
 if ($conn instanceof mysqli) {
     try {
         // 1. On-sale item count for hero & badges
-        $sale_cnt_stmt = $conn->prepare('SELECT COUNT(*) AS cnt FROM products WHERE quantity > 0 AND discount_percent > 0');
+        $sale_cnt_stmt = $conn->prepare('SELECT COUNT(*) AS cnt FROM products WHERE is_active = 1 AND quantity > 0 AND discount_percent > 0');
         $sale_cnt_stmt->execute();
         $on_sale_count = (int) $sale_cnt_stmt->get_result()->fetch_assoc()['cnt'];
         $sale_cnt_stmt->close();
@@ -102,7 +102,7 @@ if ($conn instanceof mysqli) {
                 COUNT(p.id) AS product_count,
                 MAX(CASE WHEN p.image_path IS NOT NULL AND p.image_path <> '' THEN p.image_path ELSE NULL END) AS sample_image
             FROM product_categories c
-            INNER JOIN products p ON p.category = c.name
+            INNER JOIN products p ON p.category = c.name AND p.is_active = 1
             GROUP BY c.id, c.name
             ORDER BY (c.name = 'Bridal Dresses') DESC, product_count DESC, c.name ASC
         ");
@@ -111,14 +111,14 @@ if ($conn instanceof mysqli) {
         $cat_stmt->close();
 
         // 3. Distinct sizes & colors for Filter Drawer
-        $sz_stmt = $conn->prepare('SELECT DISTINCT size FROM products WHERE size <> "" ORDER BY size ASC');
+        $sz_stmt = $conn->prepare('SELECT DISTINCT size FROM products WHERE is_active = 1 AND size <> "" ORDER BY size ASC');
         $sz_stmt->execute();
         foreach ($sz_stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $r) {
             $sizes_list[] = (string) $r['size'];
         }
         $sz_stmt->close();
 
-        $cl_stmt = $conn->prepare('SELECT DISTINCT color FROM products WHERE color <> "" ORDER BY color ASC');
+        $cl_stmt = $conn->prepare('SELECT DISTINCT color FROM products WHERE is_active = 1 AND color <> "" ORDER BY color ASC');
         $cl_stmt->execute();
         foreach ($cl_stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $r) {
             $colors_list[] = (string) $r['color'];
@@ -129,7 +129,7 @@ if ($conn instanceof mysqli) {
         $feat_stmt = $conn->prepare("
             SELECT id, product_name, category, size, color, selling_price, discount_percent, quantity, image_path
             FROM products
-            WHERE quantity > 0
+            WHERE is_active = 1 AND quantity > 0
             ORDER BY (category = 'Bridal Dresses') DESC, (image_path IS NOT NULL AND image_path <> '') DESC, id ASC
             LIMIT 1
         ");
@@ -138,7 +138,7 @@ if ($conn instanceof mysqli) {
         $feat_stmt->close();
 
         // 5. Filtered & paginated public product query (strictly public columns — never purchase_price)
-        $conditions  = [];
+        $conditions  = ['is_active = 1'];
         $bind_types  = '';
         $bind_params = [];
 

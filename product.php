@@ -23,7 +23,7 @@ if ($product_id !== false && $product_id > 0 && $conn instanceof mysqli) {
         $stmt = $conn->prepare("
             SELECT id, product_name, category, size, color, selling_price, discount_percent, quantity, image_path, created_at
             FROM products
-            WHERE id = ?
+            WHERE id = ? AND is_active = 1
             LIMIT 1
         ");
         $stmt->bind_param('i', $product_id);
@@ -37,7 +37,7 @@ if ($product_id !== false && $product_id > 0 && $conn instanceof mysqli) {
             $rel_stmt = $conn->prepare("
                 SELECT id, product_name, category, size, color, selling_price, discount_percent, quantity, image_path
                 FROM products
-                WHERE category = ? AND id <> ? AND quantity > 0
+                WHERE category = ? AND id <> ? AND quantity > 0 AND is_active = 1
                 ORDER BY (image_path IS NOT NULL AND image_path <> '') DESC, id DESC
                 LIMIT 4
             ");

@@ -1797,3 +1797,8 @@ SELECT p.`id`, 'IN', 3, 'YourMart dropshipping sync (ID #983)'
 FROM `products` p
 WHERE p.`product_name` = 'Size 42 Women''s Beige Polka Dot Bra | Soft & Breathable Bra with Adjustable Straps'
   AND NOT EXISTS (SELECT 1 FROM `stock_transactions` st WHERE st.`product_id` = p.`id`);
+
+-- Keep Women's Lingerie & Nightwear inactive on the public storefront by default
+UPDATE `products`
+SET `is_active` = 0
+WHERE `category` = 'Women''s Lingerie & Nightwear';

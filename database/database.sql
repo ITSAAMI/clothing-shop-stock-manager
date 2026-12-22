@@ -18,11 +18,13 @@ CREATE TABLE IF NOT EXISTS `products` (
     `selling_price`    DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     `discount_percent` TINYINT UNSIGNED NOT NULL DEFAULT 0,
     `quantity`         INT UNSIGNED NOT NULL DEFAULT 0,
+    `is_active`        TINYINT(1) NOT NULL DEFAULT 1,
     `image_path`       VARCHAR(255) NULL DEFAULT NULL,
     `created_at`     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     INDEX `idx_products_name` (`product_name`),
-    INDEX `idx_products_category` (`category`)
+    INDEX `idx_products_category` (`category`),
+    INDEX `idx_products_active` (`is_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Step 8: Create the stock_transactions table to record stock additions (and future reductions)
