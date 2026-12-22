@@ -53,3 +53,28 @@ CREATE TABLE IF NOT EXISTS `settings` (
 
 INSERT IGNORE INTO `settings` (`setting_key`, `setting_value`)
 VALUES ('low_stock_threshold', '5');
+
+-- Step 11: Create the product_categories table for manageable clothing categories
+
+CREATE TABLE IF NOT EXISTS `product_categories` (
+    `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `name`       VARCHAR(80) NOT NULL,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_product_categories_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO `product_categories` (`name`) VALUES
+    ('Accessories'),
+    ('Activewear'),
+    ('Dresses'),
+    ('Hoodies'),
+    ('Jackets'),
+    ('Jeans'),
+    ('Other'),
+    ('Shirts'),
+    ('T-Shirts'),
+    ('Trousers');
+
+INSERT IGNORE INTO `product_categories` (`name`)
+SELECT DISTINCT `category` FROM `products` WHERE `category` <> '';

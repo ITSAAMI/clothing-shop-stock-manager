@@ -50,6 +50,13 @@ $nav_items = [
         'icon'     => 'bi-exclamation-triangle',
         'disabled' => false,
     ],
+    [
+        'key'      => 'categories',
+        'label'    => 'Categories',
+        'href'     => 'categories.php',
+        'icon'     => 'bi-tags',
+        'disabled' => false,
+    ],
 ];
 
 /**

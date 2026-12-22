@@ -12,19 +12,8 @@ require_once __DIR__ . '/config/db.php';
 $page_title  = 'Edit Product — Clothing Stock Manager';
 $active_page = 'products';
 
-// Allowed dropdown options (same lists as add_product.php)
-$categories = [
-    'T-Shirts',
-    'Shirts',
-    'Jeans',
-    'Trousers',
-    'Jackets',
-    'Hoodies',
-    'Dresses',
-    'Activewear',
-    'Accessories',
-    'Other',
-];
+// Load dynamic clothing categories from the `product_categories` database table
+$categories = getProductCategories($conn);
 
 $sizes = [
     'XS',

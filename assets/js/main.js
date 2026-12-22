@@ -43,3 +43,37 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+    const deleteCategoryModal = document.getElementById('deleteCategoryModal');
+    if (!deleteCategoryModal) {
+        return;
+    }
+
+    const catIdInput = document.getElementById('delete-category-id');
+    const catNameEl = document.getElementById('delete-category-name');
+    const catCancelBtn = document.getElementById('delete-category-cancel-btn');
+
+    deleteCategoryModal.addEventListener('show.bs.modal', (event) => {
+        const triggerButton = event.relatedTarget;
+        if (!triggerButton) {
+            return;
+        }
+
+        const catId = triggerButton.getAttribute('data-category-id') || '';
+        const catName = triggerButton.getAttribute('data-category-name') || 'this category';
+
+        if (catIdInput) {
+            catIdInput.value = catId;
+        }
+        if (catNameEl) {
+            catNameEl.textContent = `"${catName}"`;
+        }
+    });
+
+    deleteCategoryModal.addEventListener('shown.bs.modal', () => {
+        if (catCancelBtn) {
+            catCancelBtn.focus();
+        }
+    });
+});

@@ -12,19 +12,8 @@ require_once __DIR__ . '/config/db.php';
 $page_title  = 'Add Product — Clothing Stock Manager';
 $active_page = 'add_product';
 
-// Allowed dropdown options for clothing categories and sizes
-$categories = [
-    'T-Shirts',
-    'Shirts',
-    'Jeans',
-    'Trousers',
-    'Jackets',
-    'Hoodies',
-    'Dresses',
-    'Activewear',
-    'Accessories',
-    'Other',
-];
+// Load dynamic clothing categories from the `product_categories` database table
+$categories = getProductCategories($conn);
 
 $sizes = [
     'XS',
@@ -251,7 +240,9 @@ include __DIR__ . '/includes/sidebar.php';
                                     <label for="category" class="form-label fw-semibold">
                                         Category <span class="text-danger" aria-hidden="true">*</span>
                                     </label>
-                                    <div id="category_hint" class="form-text mt-0 mb-1">Clothing type</div>
+                                    <div id="category_hint" class="form-text mt-0 mb-1">
+                                        Clothing type &middot; <a href="categories.php">Manage categories</a>
+                                    </div>
                                     <select
                                         id="category"
                                         name="category"
