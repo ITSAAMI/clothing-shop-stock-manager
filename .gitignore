@@ -1,0 +1,13 @@
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local Environment Overrides & Logs
+.env
+config/local.php
+*.log
