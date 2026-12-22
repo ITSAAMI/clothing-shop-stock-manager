@@ -12,6 +12,7 @@ Desktop.ini
 config/local.php
 *.log
 
-# Uploaded Product Photos (keep directory & security files tracked)
+# Uploaded Product Photos (keep directory, security files, and placeholder catalog images tracked)
 uploads/products/*
 !uploads/products/index.html
+!uploads/products/sample_*
