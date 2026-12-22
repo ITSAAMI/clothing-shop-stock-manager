@@ -43,6 +43,7 @@
                         <li><a class="app-footer-link" href="reduce_stock.php">Reduce Stock (OUT)</a></li>
                         <li><a class="app-footer-link" href="low_stock.php">Low Stock Alerts</a></li>
                         <li><a class="app-footer-link" href="stock_history.php">Inventory History</a></li>
+                        <li><a class="app-footer-link" href="reports.php">Reports &amp; Exports</a></li>
                     </ul>
                 </div>
             </div>

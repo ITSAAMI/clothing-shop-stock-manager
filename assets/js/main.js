@@ -199,6 +199,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    const printReportBtn = document.getElementById('printReportBtn');
+    if (printReportBtn) {
+        printReportBtn.addEventListener('click', () => {
+            window.print();
+        });
+    }
+
     const quickViewModal = document.getElementById('quickViewModal');
     if (quickViewModal) {
         const qvImage = document.getElementById('qv-image');

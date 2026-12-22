@@ -76,6 +76,13 @@ $stock_items = [
         'icon'     => 'bi-clock-history',
         'disabled' => false,
     ],
+    [
+        'key'      => 'reports',
+        'label'    => 'Reports & Exports',
+        'href'     => 'reports.php',
+        'icon'     => 'bi-file-earmark-bar-graph',
+        'disabled' => false,
+    ],
 ];
 
 /**
