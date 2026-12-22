@@ -271,6 +271,13 @@ include __DIR__ . '/includes/sidebar.php';
                                         <td class="text-end text-nowrap">
                                             <div class="d-inline-flex gap-1">
                                                 <a
+                                                    href="add_stock.php?product_id=<?= (int) $product['id'] ?>"
+                                                    class="btn btn-sm btn-outline-success"
+                                                    aria-label="Add stock for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                >
+                                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Stock
+                                                </a>
+                                                <a
                                                     href="edit_product.php?id=<?= (int) $product['id'] ?>"
                                                     class="btn btn-sm btn-outline-primary"
                                                     aria-label="Edit <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"

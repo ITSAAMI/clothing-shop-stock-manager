@@ -22,3 +22,22 @@ CREATE TABLE IF NOT EXISTS `products` (
     INDEX `idx_products_name` (`product_name`),
     INDEX `idx_products_category` (`category`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Step 8: Create the stock_transactions table to record stock additions (and future reductions)
+
+CREATE TABLE IF NOT EXISTS `stock_transactions` (
+    `id`               INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `product_id`       INT UNSIGNED NOT NULL,
+    `transaction_type` ENUM('IN', 'OUT') NOT NULL,
+    `quantity`         INT UNSIGNED NOT NULL,
+    `description`      VARCHAR(255) NOT NULL DEFAULT '',
+    `created_at`       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    INDEX `idx_stock_tx_product` (`product_id`),
+    INDEX `idx_stock_tx_type` (`transaction_type`),
+    INDEX `idx_stock_tx_created` (`created_at`),
+    CONSTRAINT `fk_stock_tx_product`
+        FOREIGN KEY (`product_id`) REFERENCES `products` (`id`)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -30,6 +30,13 @@ $nav_items = [
         'disabled' => false,
     ],
     [
+        'key'      => 'add_stock',
+        'label'    => 'Add Stock',
+        'href'     => 'add_stock.php',
+        'icon'     => 'bi-box-arrow-in-down',
+        'disabled' => false,
+    ],
+    [
         'key'      => 'low_stock',
         'label'    => 'Low Stock Alerts',
         'href'     => '#',
