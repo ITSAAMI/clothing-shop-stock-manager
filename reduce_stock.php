@@ -7,7 +7,8 @@
  * and records every reduction in `stock_transactions` with type 'OUT'.
  */
 
-session_start();
+require_once __DIR__ . '/includes/auth.php';
+requireShopkeeperAuth();
 
 require_once __DIR__ . '/config/db.php';
 

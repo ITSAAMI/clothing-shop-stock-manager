@@ -10,6 +10,8 @@ $header_alerts = isset($conn) && function_exists('getAlertSummaryCounts')
     ? getAlertSummaryCounts($conn)
     : ['threshold' => 5, 'low_count' => 0, 'out_count' => 0, 'total_alerts' => 0];
 $global_search = trim((string) ($_GET['search'] ?? ''));
+$signed_in_user = function_exists('getCurrentShopkeeper') ? getCurrentShopkeeper() : null;
+$header_csrf    = (string) ($_SESSION['csrf_token'] ?? '');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -65,6 +67,17 @@ $global_search = trim((string) ($_GET['search'] ?? ''));
                 <a href="store.php" class="top-utility-link">
                     <i class="bi bi-shop me-1" aria-hidden="true"></i>Public Storefront
                 </a>
+                <?php if ($signed_in_user !== null): ?>
+                    <span class="text-muted">
+                        <i class="bi bi-person-circle me-1" aria-hidden="true"></i><?= htmlspecialchars($signed_in_user['full_name'], ENT_QUOTES, 'UTF-8') ?>
+                    </span>
+                    <form method="POST" action="logout.php" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($header_csrf, ENT_QUOTES, 'UTF-8') ?>">
+                        <button type="submit" class="btn btn-link p-0 top-utility-link border-0 align-baseline">
+                            <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Sign Out
+                        </button>
+                    </form>
+                <?php endif; ?>
             </div>
         </div>
     </div>

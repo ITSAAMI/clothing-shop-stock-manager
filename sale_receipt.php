@@ -5,6 +5,9 @@
  * a clean print-ready receipt.
  */
 
+require_once __DIR__ . '/includes/auth.php';
+requireShopkeeperAuth();
+
 require_once __DIR__ . '/config/db.php';
 
 $page_title  = 'Sale Receipt — StyleStock';

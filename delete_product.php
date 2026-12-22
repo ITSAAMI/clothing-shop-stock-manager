@@ -6,7 +6,8 @@
  * and redirects back to products.php with a success or error message.
  */
 
-session_start();
+require_once __DIR__ . '/includes/auth.php';
+requireShopkeeperAuth();
 
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/upload_helper.php';

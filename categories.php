@@ -5,7 +5,8 @@
  * and delete unused clothing categories stored in `product_categories`.
  */
 
-session_start();
+require_once __DIR__ . '/includes/auth.php';
+requireShopkeeperAuth();
 
 require_once __DIR__ . '/config/db.php';
 

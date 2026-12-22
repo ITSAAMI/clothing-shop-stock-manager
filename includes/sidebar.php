@@ -112,7 +112,7 @@ function renderSidebarMenu(array $nav_items, array $stock_items, string $active_
     renderSidebarList($stock_items, $active_page);
 
     echo '<hr class="my-3">';
-    echo '<p class="sidebar-section-title mb-2">Customer View</p>';
+    echo '<p class="sidebar-section-title mb-2">Storefront &amp; Account</p>';
     echo '<ul class="nav flex-column gap-1 sidebar-nav">';
     echo '<li class="nav-item">';
     echo '<a class="nav-link" href="store.php">';
@@ -120,6 +120,26 @@ function renderSidebarMenu(array $nav_items, array $stock_items, string $active_
     echo '<span>View Public Store</span>';
     echo '</a>';
     echo '</li>';
+
+    $sec_active = ($active_page === 'change_password');
+    echo '<li class="nav-item">';
+    echo '<a class="nav-link' . ($sec_active ? ' active' : '') . '" href="change_password.php"' . ($sec_active ? ' aria-current="page"' : '') . '>';
+    echo '<i class="bi bi-shield-lock" aria-hidden="true"></i>';
+    echo '<span>Account Security</span>';
+    echo '</a>';
+    echo '</li>';
+
+    if (!empty($_SESSION['shopkeeper_id']) && !empty($_SESSION['csrf_token'])) {
+        echo '<li class="nav-item mt-1">';
+        echo '<form method="POST" action="logout.php">';
+        echo '<input type="hidden" name="csrf_token" value="' . htmlspecialchars((string) $_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') . '">';
+        echo '<button type="submit" class="nav-link w-100 text-start border-0 bg-transparent text-danger">';
+        echo '<i class="bi bi-box-arrow-right" aria-hidden="true"></i>';
+        echo '<span>Sign Out</span>';
+        echo '</button>';
+        echo '</form>';
+        echo '</li>';
+    }
     echo '</ul>';
 }
 ?>

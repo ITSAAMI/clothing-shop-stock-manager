@@ -5,6 +5,9 @@
  * with dynamic MySQLi prepared-statement filtering by product and transaction type.
  */
 
+require_once __DIR__ . '/includes/auth.php';
+requireShopkeeperAuth();
+
 require_once __DIR__ . '/config/db.php';
 
 $page_title  = 'Inventory History — Clothing Stock Manager';

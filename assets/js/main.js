@@ -255,4 +255,24 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    const passwordToggles = document.querySelectorAll('[data-toggle-password]');
+    passwordToggles.forEach((toggleBtn) => {
+        toggleBtn.addEventListener('click', () => {
+            const targetId = toggleBtn.getAttribute('data-toggle-password');
+            const input = targetId ? document.getElementById(targetId) : null;
+            if (!input) {
+                return;
+            }
+            const showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            toggleBtn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+            toggleBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+
+            const icon = toggleBtn.querySelector('i');
+            if (icon) {
+                icon.className = showing ? 'bi bi-eye' : 'bi bi-eye-slash';
+            }
+        });
+    });
 });

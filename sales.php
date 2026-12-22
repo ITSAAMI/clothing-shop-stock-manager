@@ -8,7 +8,8 @@
  *   4. Logs a matching 'OUT' movement in `stock_transactions`
  */
 
-session_start();
+require_once __DIR__ . '/includes/auth.php';
+requireShopkeeperAuth();
 
 require_once __DIR__ . '/config/db.php';
 
