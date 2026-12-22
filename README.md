@@ -1,8 +1,8 @@
-# Clothing Shop Stock Management System
+# Clothing Shop Stock Management System (StyleStock Pakistan)
 
-A clean, beginner-friendly full-stack **Clothing Shop Stock Management System** built with **Core PHP (MySQLi prepared statements)**, **MySQL**, **HTML5**, **CSS3**, **Bootstrap 5**, and **JavaScript** for **XAMPP**.
+A clean, beginner-friendly full-stack **Clothing Shop Stock Management System & Customer Storefront** built for the **Pakistan retail market (PKR / `Rs.`)** using **Core PHP (MySQLi prepared statements)**, **MySQL**, **HTML5**, **CSS3**, **Bootstrap 5**, and **JavaScript** for **XAMPP**.
 
-Built incrementally across **Phase 1 (Core Product CRUD)**, **Phase 2 (Stock Management)**, and **Phase 3 (Retail UI/UX, Product Photos & Sales Analytics)** so shopkeepers can track garments, dynamic categories, product images, sizes, colors, purchase/selling prices, real-time stock additions & reductions, customer sales & profit analytics, printable receipts, configurable low-stock alerts, and full inventory history.
+Built incrementally across **Phase 1 (Core Product CRUD)**, **Phase 2 (Stock Management)**, and **Phase 3 (Pakistan Retail UI/UX, Bridal & Multi-Image Catalog, Sales Analytics & Clean Storefront)** so shopkeepers can track garments, dynamic categories, multi-photo galleries, per-product `% OFF` discounts, sizes, colors, purchase/selling prices in PKR (`Rs.`), real-time stock additions & reductions, customer sales & profit analytics, printable receipts, configurable low-stock alerts, CSV reports, and a clean customer storefront with an 11.11 Urdu promotional banner.
 
 ---
 
@@ -22,13 +22,14 @@ Built incrementally across **Phase 1 (Core Product CRUD)**, **Phase 2 (Stock Man
 - **Product Categories (`categories.php`):** Dynamic `product_categories` table with Add, Edit (atomically renames category across all assigned products), and safe Delete (blocks deleting any category currently in use). Loaded live in both `add_product.php` and `edit_product.php`.
 - **Inventory History (`stock_history.php`):** Complete chronological log of all `IN` and `OUT` stock transactions with dynamic MySQLi prepared-statement filters by **Product** and **Transaction Type**, plus live summary totals.
 
-### Phase 3 — Retail UI/UX Upgrade, Visual Catalog & Sales Analytics
-- **Modern Retail Design System (`assets/css/style.css`, `includes/header.php`, `includes/footer.php`):** Clean white surfaces, royal cobalt & crimson retail accents, global header search bar with live low-stock notification bell badge, clickable Shop Categories tiles, frosted workflow panel, and deep-navy footer with scroll-to-top.
-- **Product Image Uploads & Visual Cards (`includes/upload_helper.php`, `products.php`, `index.php`):** Secure JPG/PNG/WebP photo upload (real MIME/image validation, 2 MB limit, random filenames, Apache execution block in `uploads/.htaccess`, automatic old-file cleanup), instant upload preview, Table/Card view switcher in `products.php`, and visual product cards on the Dashboard.
-- **Sales Recording, Profit Analytics & Printable Receipts (`sales.php`, `sale_receipt.php`):** Record customer sales inside a single atomic MySQL transaction that locks the product, verifies stock, deducts `products.quantity`, snapshots purchase/selling price & net profit into `sales`, and logs a synchronized `OUT` movement in `stock_transactions`. Includes All Time / Today / Last 7 Days / Last 30 Days filters, Revenue/Profit/Margin KPI cards, live sale total calculator, Top Selling Clothing Items ranking, and print-ready receipts (`@media print`).
-- **Public Customer Storefront (`store.php`) & Sample Catalog (`database/seed_sample_data.sql`):** Dedicated customer-facing storefront without admin controls or cost prices — featuring a royal-cobalt & crimson hero banner with live featured arrival, spotlight collections, category browse tiles, live search, size/category/price/availability filters, real-time stock badges, and a Quick View modal. Includes 8 studio-photographed placeholder clothing items (`uploads/products/sample_*.jpg`) and clean shopkeeper-focused language across the admin panel.
-- **Shopkeeper Login & Session Authentication (`includes/auth.php`, `login.php`, `logout.php`, `change_password.php`):** Protects all shopkeeper management pages behind secure PHP session authentication (`users` table with bcrypt `password_hash()` / `password_verify()`, `HttpOnly` + `SameSite=Lax` cookies, `session_regenerate_id(true)` on login, open-redirect protection, CSRF-protected `POST` sign-out, and an Account Security password change page) while keeping `store.php` publicly accessible to customers.
-- **Printable & CSV Inventory/Sales Reports (`reports.php`, `export_csv.php`):** Executive valuation by category, period sales/profit summaries, low-stock supplier restock checklists, one-click print formatting (`@media print`), and 3 spreadsheet-ready UTF-8 CSV exports (Inventory Valuation, Sales & Profit, and Low Stock Restock List) with Excel/Sheets formula-injection neutralization.
+### Phase 3 — Pakistan Retail UI/UX, Visual Multi-Image Catalog & Sales Analytics
+- **Streamlined Retail Design System & Navigation (`assets/css/style.css`, `includes/header.php`, `includes/sidebar.php`, `includes/footer.php`):** Single-row sticky shopkeeper navbar with global search, live low-stock bell badge, and clean 244px sidebar with rounded active indicators, standard non-AI Bootstrap Icons, photo-backed category tiles, and deep-navy footer with scroll-to-top.
+- **Multi-Image Product Galleries & Per-Product Discounts (`includes/upload_helper.php`, `add_product.php`, `edit_product.php`, `products.php`, `product.php`):** Secure JPG/PNG/WebP main image + up to 5 extra gallery photos (`product_images` table, real MIME/image validation, 2 MB limit, random filenames, Apache execution block in `uploads/.htaccess`, per-photo remove checkboxes, shared sample photo protection), per-product `discount_percent` (`0–90% OFF`) with live PKR (`Rs.`) net-price & savings calculation, `Unstitched` size support, Table/Cards view switcher, and a dedicated public product detail page (`product.php`) with an interactive `#pdpGallery` thumbnail viewer and WhatsApp ordering (`+92 300 4128910`).
+- **Pakistan PKR Market & 35+ Sample Catalog (`database/seed_sample_data.sql`, `config/db.php`):** Full Pakistani Rupee (`Rs.`) currency formatting via `formatPKR()` across all admin, storefront, receipt, and CSV pages. Pre-seeded with **35 authentic Pakistani clothing items** — including **8 Female Bridal Dresses** (Barat, Walima, Mehndi, Nikah), **Formal Wear**, **Lawn & Pret**, **Shalwar Kameez**, and **Sherwani & Waistcoats** — backed by **27 verified studio/bridal JPEG photos** and **48 gallery image rows**.
+- **Clean Public Storefront & Red/Yellow Blinking 11.11 Urdu Offer Banner (`store.php`, `assets/images/sale_11_11_banner.svg`):** Lightweight, uncluttered public storefront with a single sticky navbar, a vivid **Red & Yellow blinking 11.11 Urdu ticker & hero sale banner** styled with iPhone-style Urdu typography (`SF Arabic`, `Geeza Pro`, `Gulzar`, `IBM Plex Sans Arabic`) and a custom vector SVG graphic, 6 photo-backed category tiles, a slide-over **Filters drawer** (`#storeFilterDrawer` for keyword, category, size, color, PKR budget, and sale/stock filters), auto-submit sorting, and **12-items-per-page pagination** — without exposing shopkeeper cost or profit data.
+- **Sales Recording, Profit Analytics & Printable Receipts (`sales.php`, `sale_receipt.php`):** Record customer sales in PKR inside a single atomic MySQL transaction that locks the product, verifies stock, deducts `products.quantity`, snapshots purchase/selling price & net profit into `sales`, and logs a synchronized `OUT` movement in `stock_transactions`. Includes All Time / Today / Last 7 Days / Last 30 Days filters, Revenue/Profit/Margin KPI cards, live sale total calculator, Top Selling Clothing Items ranking, and print-ready receipts (`@media print`).
+- **Shopkeeper Login & Session Authentication (`includes/auth.php`, `login.php`, `logout.php`, `change_password.php`):** Protects all shopkeeper management pages behind secure PHP session authentication (`users` table with bcrypt `password_hash()` / `password_verify()`, `HttpOnly` + `SameSite=Lax` cookies, `session_regenerate_id(true)` on login, open-redirect protection, CSRF-protected `POST` sign-out, and an Account Security password change page) while keeping `store.php` and `product.php` publicly accessible to customers.
+- **Printable & CSV Inventory/Sales Reports (`reports.php`, `export_csv.php`):** Executive PKR valuation by category, period sales/profit summaries, low-stock supplier restock checklists, one-click print formatting (`@media print`), and 3 spreadsheet-ready UTF-8 CSV exports (Inventory Valuation, Sales & Profit, and Low Stock Restock List) with Excel/Sheets formula-injection neutralization.
 
 ---
 
@@ -49,41 +50,44 @@ Built incrementally across **Phase 1 (Core Product CRUD)**, **Phase 2 (Stock Man
 clothing-shop-stock-manager/
 ├── assets/
 │   ├── css/
-│   │   └── style.css          # Phase 3 retail design system, visual cards & print receipt styles
+│   │   └── style.css          # Retail design system, iPhone Urdu typography, Red/Yellow 11.11 animations & print styles
+│   ├── images/
+│   │   └── sale_11_11_banner.svg # Custom vivid Red & Yellow 11.11 Urdu Sale promotional vector artwork
 │   └── js/
-│       └── main.js            # Delete modals, image previews, live sale calculator & print handler
+│       └── main.js            # Delete modals, multi-image previews, gallery switcher, countdown & live PKR calculators
 ├── config/
-│   └── db.php                 # Reusable MySQLi connection + shared DB helpers
+│   └── db.php                 # Reusable MySQLi connection, formatPKR(), getDiscountedPrice() & shared DB helpers
 ├── database/
-│   ├── database.sql           # Complete schema (products, stock_transactions, settings, product_categories, sales, users)
-│   └── seed_sample_data.sql   # Optional idempotent placeholder products, photos, stock logs & sample sales
+│   ├── database.sql           # Complete schema (7 tables: products, product_images, stock_transactions, settings, product_categories, sales, users)
+│   └── seed_sample_data.sql   # Idempotent Pakistan catalog (35 products incl. 8 bridal dresses, 48 gallery rows & PKR sales)
 ├── includes/
 │   ├── auth.php               # Reusable shopkeeper session authentication & redirect guard
-│   ├── header.php             # Reusable HTML head, top bar, signed-in controls & global search header
-│   ├── sidebar.php            # Reusable desktop sidebar + mobile offcanvas navigation
+│   ├── header.php             # Clean single-row sticky shopkeeper navbar with search, alert bell & sign-out
+│   ├── sidebar.php            # Clean desktop sidebar + mobile offcanvas navigation
 │   ├── footer.php             # Reusable deep-navy footer & scripts
-│   └── upload_helper.php      # Secure image upload validation & cleanup helper
+│   └── upload_helper.php      # Secure single & multi-photo upload validation, gallery helpers & cleanup
 ├── uploads/
 │   ├── .htaccess              # Disables script execution inside uploads/
-│   └── products/              # Stored clothing product photos (including sample studio images)
-├── add_product.php            # Phase 1: Create new clothing product (with optional photo upload)
+│   └── products/              # Product photos (27 bundled studio & Pakistani bridal/ethnic sample JPEGs)
+├── add_product.php            # Create new clothing product (PKR prices, % OFF discount & multi-photo upload)
 ├── add_stock.php              # Phase 2: Record incoming stock (IN)
 ├── categories.php             # Phase 2: Manage dynamic product categories
 ├── change_password.php        # Phase 3: Shopkeeper account security / password update page
-├── delete_product.php         # Phase 1: Secure POST delete handler (cascades + removes photo)
-├── edit_product.php           # Phase 1: Edit an existing product (with photo replace/remove)
-├── export_csv.php             # Phase 3: Auth-protected CSV exporter (Inventory, Sales, Low Stock)
-├── index.php                  # Live inventory dashboard & low-stock warning banner (auth protected)
+├── delete_product.php         # Phase 1: Secure POST delete handler (cascades gallery & removes uploads)
+├── edit_product.php           # Edit product (PKR prices, % OFF discount, main & extra gallery photo manager)
+├── export_csv.php             # Phase 3: Auth-protected PKR CSV exporter (Inventory, Sales, Low Stock)
+├── index.php                  # Live PKR inventory dashboard & low-stock warning banner (auth protected)
 ├── login.php                  # Phase 3: Shopkeeper sign-in page (bcrypt password_verify)
 ├── logout.php                 # Phase 3: Secure POST-only CSRF-verified sign-out handler
 ├── low_stock.php              # Phase 2: Configurable low-stock alerts & restock view
-├── products.php               # View, search & manage clothing products (Table & Cards views)
+├── product.php                # Public product detail page with multi-image gallery, % OFF & WhatsApp order
+├── products.php               # View, search & manage clothing products (Table & Cards views, On Sale filter)
 ├── reduce_stock.php           # Phase 2: Record outgoing stock (OUT) with negative-stock guard
-├── reports.php                # Phase 3: Printable valuation/sales reports & CSV download center
-├── sales.php                  # Phase 3: Record customer sales & revenue/profit analytics
-├── sale_receipt.php           # Phase 3: Printable customer sales receipt
+├── reports.php                # Phase 3: Printable PKR valuation/sales reports & CSV download center
+├── sales.php                  # Phase 3: Record customer sales & PKR revenue/profit analytics
+├── sale_receipt.php           # Phase 3: Printable PKR customer sales receipt
 ├── stock_history.php          # Phase 2: Filterable inventory transaction history
-├── store.php                  # Phase 3: Public customer-facing clothing storefront (no login required)
+├── store.php                  # Public storefront (blinking Red/Yellow 11.11 Urdu banner, slide-over filters & pagination)
 ├── test_connection.php        # MySQLi connection verification page
 ├── .gitignore
 └── README.md
@@ -95,12 +99,13 @@ clothing-shop-stock-manager/
 
 Database name: **`clothing_shop_db`** (`utf8mb4_unicode_ci`, `InnoDB`)
 
-1. **`products`** — Clothing inventory catalog (`id`, `product_name`, `category`, `size`, `color`, `purchase_price`, `selling_price`, `quantity`, `image_path`, `created_at`).
-2. **`stock_transactions`** — Atomic stock movement ledger (`id`, `product_id` FK → `products.id ON DELETE CASCADE`, `transaction_type ENUM('IN','OUT')`, `quantity`, `description`, `created_at`).
-3. **`settings`** — Configurable key-value store (`setting_key`, `setting_value`, `updated_at`), storing `low_stock_threshold` (default `5`).
-4. **`product_categories`** — Manageable clothing categories (`id`, `name UNIQUE`, `created_at`), seeded with standard apparel categories.
-5. **`sales`** — Customer sales & profit ledger (`id`, `product_id` FK → `products.id ON DELETE CASCADE`, `customer_name`, `quantity_sold`, `unit_purchase_price`, `unit_selling_price`, `total_amount`, `total_profit`, `notes`, `sold_at`), snapshotting prices at sale time so later product price edits never alter historical reports.
-6. **`users`** — Shopkeeper authentication accounts (`id`, `username UNIQUE`, `full_name`, `password_hash`, `role`, `created_at`), seeded with default account **`admin`** / **`admin123`** (change via **Account Security** after signing in).
+1. **`products`** — Clothing inventory catalog (`id`, `product_name`, `category`, `size`, `color`, `purchase_price`, `selling_price`, `discount_percent`, `quantity`, `image_path`, `created_at`).
+2. **`product_images`** — Multi-photo gallery images per product (`id`, `product_id` FK → `products.id ON DELETE CASCADE`, `image_path`, `sort_order`, `created_at`).
+3. **`stock_transactions`** — Atomic stock movement ledger (`id`, `product_id` FK → `products.id ON DELETE CASCADE`, `transaction_type ENUM('IN','OUT')`, `quantity`, `description`, `created_at`).
+4. **`settings`** — Configurable key-value store (`setting_key`, `setting_value`, `updated_at`), storing `low_stock_threshold` (default `5`).
+5. **`product_categories`** — Manageable clothing categories (`id`, `name UNIQUE`, `created_at`), seeded with Pakistani & standard apparel categories (`Bridal Dresses`, `Formal Wear`, `Lawn & Pret`, `Shalwar Kameez`, `Sherwani & Waistcoats`, etc.).
+6. **`sales`** — Customer sales & profit ledger (`id`, `product_id` FK → `products.id ON DELETE CASCADE`, `customer_name`, `quantity_sold`, `unit_purchase_price`, `unit_selling_price`, `total_amount`, `total_profit`, `notes`, `sold_at`), snapshotting PKR prices at sale time so later product price edits never alter historical reports.
+7. **`users`** — Shopkeeper authentication accounts (`id`, `username UNIQUE`, `full_name`, `password_hash`, `role`, `created_at`), seeded with default account **`admin`** / **`admin123`** (change via **Account Security** after signing in).
 
 ---
 
@@ -114,11 +119,12 @@ Database name: **`clothing_shop_db`** (`utf8mb4_unicode_ci`, `InnoDB`)
 3. **Import the Database:**
    - Open `http://localhost/phpmyadmin/`.
    - Click **Import**, choose `database/database.sql`, and click **Import**.
-   - This safely creates `clothing_shop_db` and all 6 tables (`products`, `stock_transactions`, `settings`, `product_categories`, `sales`, `users`).
-   - *(Optional)* Import `database/seed_sample_data.sql` to populate 8 sample clothing products with studio photos, initial stock logs, and sample sales.
+   - This safely creates `clothing_shop_db` and all 7 tables (`products`, `product_images`, `stock_transactions`, `settings`, `product_categories`, `sales`, `users`).
+   - *(Optional)* Import `database/seed_sample_data.sql` to populate 35 Pakistani clothing products (including 8 Female Bridal Dresses), 48 extra multi-image gallery entries, initial stock logs, and sample PKR sales.
 4. **Check Credentials:** Verify `config/db.php` matches your XAMPP MySQL settings (default: `localhost`, user `root`, empty password `''`).
 5. **Verify & Open:**
    - Public Customer Storefront: `http://localhost/<folder-name>/store.php`
+   - Sample Product Detail & Gallery: `http://localhost/<folder-name>/product.php?id=1`
    - Shopkeeper Login & Dashboard: `http://localhost/<folder-name>/login.php` (Default: **`admin`** / **`admin123`**)
 
 ---
@@ -158,3 +164,6 @@ Database name: **`clothing_shop_db`** (`utf8mb4_unicode_ci`, `InnoDB`)
 15. **Step 15:** Sales recording & profit/revenue analytics (`sales.php`), `sales` table with price snapshotting, automatic atomic stock deduction + `OUT` history logging, period filters, Top Selling items, and printable customer receipts (`sale_receipt.php`).
 16. **Step 16:** Shopkeeper login & session authentication (`users` table, `includes/auth.php`, `login.php`, `logout.php`, `change_password.php`), protecting all shopkeeper management routes while keeping the public customer storefront (`store.php`) open.
 17. **Step 17:** Printable & CSV inventory/sales reports (`reports.php`, `export_csv.php`) with category valuation summaries, supplier restock checklists, UTF-8 CSV exports, formula-injection neutralization, and clean print layout.
+18. **Catalog & Icon Polish:** Expanded professional apparel imagery, replaced generic icons with crisp standard retail icons, and added photo-backed category browse tiles.
+19. **Pakistan PKR Market, Bridal Dresses & Multi-Image Galleries:** Converted all pricing to Pakistani Rupees (`Rs.`), added `products.discount_percent` (`% OFF`), `product_images` multi-photo galleries, public `product.php` detail page with interactive gallery & WhatsApp ordering, multi-photo uploads/removal in `add_product.php` & `edit_product.php`, and seeded 35 Pakistani products (including 8 Female Bridal Dresses).
+20. **Clean UI/UX Redesign, Navbar Cleanup & Blinking 11.11 Urdu Sale Banner:** Streamlined both shopkeeper (`includes/header.php`, `includes/sidebar.php`) and customer (`store.php`, `product.php`) navigation bars, added iPhone-style Urdu typography (`SF Arabic`, `Geeza Pro`, `Gulzar`, `IBM Plex Sans Arabic`) with a vivid Red & Yellow blinking 11.11 Urdu Sale Banner (`assets/images/sale_11_11_banner.svg`), moved storefront filters into a clean slide-over drawer (`#storeFilterDrawer`), and added 12-items-per-page pagination.
