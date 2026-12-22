@@ -151,11 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (productSelect && qtyInput && priceInput && totalPreview) {
         const formatCurrency = (amount) =>
-            '$' +
-            amount.toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-            });
+            'Rs. ' + Math.round(amount).toLocaleString('en-US');
 
         const getSelectedOption = () => productSelect.options[productSelect.selectedIndex] || null;
 
@@ -171,7 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (Number.isInteger(qty) && qty > 0 && !Number.isNaN(unitPrice) && unitPrice >= 0) {
                 totalPreview.textContent = formatCurrency(qty * unitPrice);
             } else {
-                totalPreview.textContent = '$0.00';
+                totalPreview.textContent = 'Rs. 0';
             }
         };
 
@@ -228,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const category = btn.getAttribute('data-category') || '';
             const size = btn.getAttribute('data-size') || '—';
             const color = btn.getAttribute('data-color') || '—';
-            const price = btn.getAttribute('data-price') || '$0.00';
+            const price = btn.getAttribute('data-price') || 'Rs. 0';
             const stock = parseInt(btn.getAttribute('data-stock') || '0', 10);
             const statusLabel = btn.getAttribute('data-status-label') || 'In Stock';
             const statusClass = btn.getAttribute('data-status-class') || 'text-bg-success';
@@ -282,4 +278,120 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // Pause hero slider auto-cycling cleanly when user prefers reduced motion
+    const heroCarouselEl = document.getElementById('storeHeroCarousel');
+    if (heroCarouselEl && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        heroCarouselEl.removeAttribute('data-bs-ride');
+    }
+
+    // Auto-submit clean Sort dropdowns cleanly without inline onchange handlers
+    document.querySelectorAll('select[data-auto-submit="true"]').forEach((sel) => {
+        sel.addEventListener('change', () => {
+            const form = sel.closest('form');
+            if (form) {
+                form.submit();
+            }
+        });
+    });
+
+    // Live 11.11 Sale Countdown Timer (counts down to end of today's deal window)
+    const cdHours = document.getElementById('cd-hours');
+    const cdMins = document.getElementById('cd-mins');
+    const cdSecs = document.getElementById('cd-secs');
+    if (cdHours && cdMins && cdSecs) {
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const tickCountdown = () => {
+            const now = new Date();
+            const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+            const diffSec = Math.max(0, Math.floor((endOfDay.getTime() - now.getTime()) / 1000));
+            const h = Math.floor(diffSec / 3600);
+            const m = Math.floor((diffSec % 3600) / 60);
+            const s = diffSec % 60;
+            cdHours.textContent = pad2(h);
+            cdMins.textContent = pad2(m);
+            cdSecs.textContent = pad2(s);
+        };
+        tickCountdown();
+        window.setInterval(tickCountdown, 1000);
+    }
+
+    // Multi-Image File Input Live Preview (add_product.php & edit_product.php)
+    const multiInputs = document.querySelectorAll('input[type="file"][data-multi-preview]');
+    multiInputs.forEach((input) => {
+        const gridEl = document.getElementById(input.dataset.multiPreview);
+        if (!gridEl) {
+            return;
+        }
+        let objectUrls = [];
+        const clearPreviews = () => {
+            objectUrls.forEach((u) => URL.revokeObjectURL(u));
+            objectUrls = [];
+            gridEl.replaceChildren();
+            gridEl.hidden = true;
+        };
+
+        input.addEventListener('change', () => {
+            clearPreviews();
+            const files = Array.from(input.files || []).filter((f) => f.type.startsWith('image/'));
+            if (files.length === 0) {
+                return;
+            }
+            files.slice(0, 5).forEach((file) => {
+                const url = URL.createObjectURL(file);
+                objectUrls.push(url);
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = file.name;
+                img.className = 'gallery-preview-thumb';
+                gridEl.appendChild(img);
+            });
+            gridEl.hidden = false;
+        });
+
+        const parentForm = input.closest('form');
+        if (parentForm) {
+            parentForm.addEventListener('reset', clearPreviews);
+        }
+    });
+
+    // Interactive Multi-Image Gallery Viewer on product.php
+    const pdpGallery = document.getElementById('pdpGallery');
+    if (pdpGallery) {
+        const mainImg = document.getElementById('pdp-main-img');
+        const counterEl = document.getElementById('pdpCounter');
+        const prevBtn = document.getElementById('pdpPrevBtn');
+        const nextBtn = document.getElementById('pdpNextBtn');
+        const thumbBtns = Array.from(pdpGallery.querySelectorAll('.pdp-thumb-btn'));
+        let activeIdx = 0;
+
+        const showSlide = (idx) => {
+            if (!mainImg || thumbBtns.length === 0) {
+                return;
+            }
+            activeIdx = (idx + thumbBtns.length) % thumbBtns.length;
+            const targetBtn = thumbBtns[activeIdx];
+            const src = targetBtn.getAttribute('data-gallery-src') || '';
+            if (src) {
+                mainImg.src = src;
+            }
+            thumbBtns.forEach((b, i) => {
+                b.classList.toggle('active', i === activeIdx);
+                b.setAttribute('aria-pressed', i === activeIdx ? 'true' : 'false');
+            });
+            if (counterEl) {
+                counterEl.textContent = `${activeIdx + 1} / ${thumbBtns.length}`;
+            }
+        };
+
+        thumbBtns.forEach((btn, i) => {
+            btn.addEventListener('click', () => showSlide(i));
+        });
+        if (prevBtn) {
+            prevBtn.addEventListener('click', () => showSlide(activeIdx - 1));
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => showSlide(activeIdx + 1));
+        }
+    }
 });

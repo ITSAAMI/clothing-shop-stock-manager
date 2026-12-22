@@ -13,28 +13,28 @@ $nav_items = [
         'key'      => 'dashboard',
         'label'    => 'Dashboard',
         'href'     => 'index.php',
-        'icon'     => 'bi-grid-1x2',
+        'icon'     => 'bi-house-door',
         'disabled' => false,
     ],
     [
         'key'      => 'products',
         'label'    => 'Products List',
         'href'     => 'products.php',
-        'icon'     => 'bi-box-seam',
+        'icon'     => 'bi-grid',
         'disabled' => false,
     ],
     [
         'key'      => 'add_product',
         'label'    => 'Add Product',
         'href'     => 'add_product.php',
-        'icon'     => 'bi-plus-circle',
+        'icon'     => 'bi-plus-square',
         'disabled' => false,
     ],
     [
         'key'      => 'categories',
         'label'    => 'Categories',
         'href'     => 'categories.php',
-        'icon'     => 'bi-tags',
+        'icon'     => 'bi-bookmarks',
         'disabled' => false,
     ],
 ];
@@ -44,28 +44,28 @@ $stock_items = [
         'key'      => 'sales',
         'label'    => 'Sales & Profit',
         'href'     => 'sales.php',
-        'icon'     => 'bi-receipt-cutoff',
+        'icon'     => 'bi-receipt',
         'disabled' => false,
     ],
     [
         'key'      => 'add_stock',
         'label'    => 'Add Stock (IN)',
         'href'     => 'add_stock.php',
-        'icon'     => 'bi-box-arrow-in-down',
+        'icon'     => 'bi-arrow-down-circle',
         'disabled' => false,
     ],
     [
         'key'      => 'reduce_stock',
         'label'    => 'Reduce Stock (OUT)',
         'href'     => 'reduce_stock.php',
-        'icon'     => 'bi-box-arrow-up',
+        'icon'     => 'bi-arrow-up-circle',
         'disabled' => false,
     ],
     [
         'key'        => 'low_stock',
         'label'      => 'Low Stock Alerts',
         'href'       => 'low_stock.php',
-        'icon'       => 'bi-exclamation-triangle',
+        'icon'       => 'bi-bell',
         'disabled'   => false,
         'badge_num'  => $sidebar_alert_total,
     ],
@@ -80,7 +80,7 @@ $stock_items = [
         'key'      => 'reports',
         'label'    => 'Reports & Exports',
         'href'     => 'reports.php',
-        'icon'     => 'bi-file-earmark-bar-graph',
+        'icon'     => 'bi-bar-chart-line',
         'disabled' => false,
     ],
 ];
@@ -123,7 +123,7 @@ function renderSidebarMenu(array $nav_items, array $stock_items, string $active_
     echo '<ul class="nav flex-column gap-1 sidebar-nav">';
     echo '<li class="nav-item">';
     echo '<a class="nav-link" href="store.php">';
-    echo '<i class="bi bi-shop-window" aria-hidden="true"></i>';
+    echo '<i class="bi bi-shop" aria-hidden="true"></i>';
     echo '<span>View Public Store</span>';
     echo '</a>';
     echo '</li>';
@@ -131,7 +131,7 @@ function renderSidebarMenu(array $nav_items, array $stock_items, string $active_
     $sec_active = ($active_page === 'change_password');
     echo '<li class="nav-item">';
     echo '<a class="nav-link' . ($sec_active ? ' active' : '') . '" href="change_password.php"' . ($sec_active ? ' aria-current="page"' : '') . '>';
-    echo '<i class="bi bi-shield-lock" aria-hidden="true"></i>';
+    echo '<i class="bi bi-lock" aria-hidden="true"></i>';
     echo '<span>Account Security</span>';
     echo '</a>';
     echo '</li>';

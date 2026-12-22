@@ -1,15 +1,15 @@
 <?php
 /**
- * Reusable Header Layout (Phase 3 Retail Design Language)
- * Includes a thin top utility bar, crisp white main header with global search,
- * live low-stock alert badge, and responsive mobile drawer button.
+ * Reusable Clean Single-Row Shopkeeper Header
+ * Streamlined white sticky navbar with global product search, low-stock bell,
+ * public storefront link, signed-in profile indicator, and Add Product action.
  */
 
-$page_title    = $page_title ?? 'StyleStock — Clothing Shop Stock Manager';
-$header_alerts = isset($conn) && function_exists('getAlertSummaryCounts')
+$page_title     = $page_title ?? 'StyleStock Pakistan — Inventory Manager';
+$header_alerts  = isset($conn) && function_exists('getAlertSummaryCounts')
     ? getAlertSummaryCounts($conn)
     : ['threshold' => 5, 'low_count' => 0, 'out_count' => 0, 'total_alerts' => 0];
-$global_search = trim((string) ($_GET['search'] ?? ''));
+$global_search  = trim((string) ($_GET['search'] ?? ''));
 $signed_in_user = function_exists('getCurrentShopkeeper') ? getCurrentShopkeeper() : null;
 $header_csrf    = (string) ($_SESSION['csrf_token'] ?? '');
 ?>
@@ -20,26 +20,22 @@ $header_csrf    = (string) ($_SESSION['csrf_token'] ?? '');
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($page_title, ENT_QUOTES, 'UTF-8') ?></title>
 
-    <!-- Google Font: Plus Jakarta Sans (with clean system-ui fallback) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
-    <!-- Bootstrap 5 CSS -->
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
         crossorigin="anonymous"
     >
-    <!-- Bootstrap Icons -->
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
         rel="stylesheet"
     >
-    <!-- Custom Project Design System -->
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -47,51 +43,16 @@ $header_csrf    = (string) ($_SESSION['csrf_token'] ?? '');
         Skip to main content
     </a>
 
-    <!-- Thin Retail Utility Top Bar -->
-    <div class="top-utility-bar py-1 px-3 d-none d-sm-block">
-        <div class="container-fluid px-0 d-flex justify-content-between align-items-center gap-2">
-            <div class="d-flex align-items-center gap-3">
-                <span class="d-inline-flex align-items-center gap-1">
-                    <span class="store-status-dot" aria-hidden="true"></span>
-                    <span>StyleStock Store Online</span>
-                </span>
-                <a href="low_stock.php" class="top-utility-link">
-                    Min Stock Level: &le; <?= number_format((int) $header_alerts['threshold']) ?> units
-                </a>
-            </div>
-            <div class="d-flex align-items-center gap-3">
-                <span>
-                    <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
-                    <?= htmlspecialchars(date('D, d M Y'), ENT_QUOTES, 'UTF-8') ?>
-                </span>
-                <a href="store.php" class="top-utility-link">
-                    <i class="bi bi-shop me-1" aria-hidden="true"></i>Public Storefront
-                </a>
-                <?php if ($signed_in_user !== null): ?>
-                    <span class="text-muted">
-                        <i class="bi bi-person-circle me-1" aria-hidden="true"></i><?= htmlspecialchars($signed_in_user['full_name'], ENT_QUOTES, 'UTF-8') ?>
-                    </span>
-                    <form method="POST" action="logout.php" class="d-inline">
-                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($header_csrf, ENT_QUOTES, 'UTF-8') ?>">
-                        <button type="submit" class="btn btn-link p-0 top-utility-link border-0 align-baseline">
-                            <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Sign Out
-                        </button>
-                    </form>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
-
-    <!-- Main White Retail Header -->
+    <!-- Clean Single-Row Sticky Shopkeeper Navbar -->
     <header class="sticky-top app-header py-2 px-3">
         <div class="container-fluid px-0">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 gap-lg-3">
-                <!-- Left: Mobile Menu Button + Brand Wordmark -->
+            <div class="d-flex align-items-center justify-content-between gap-3">
+                <!-- Left: Mobile Drawer Toggle + Clean Brand -->
                 <div class="d-flex align-items-center gap-2">
                     <button
                         type="button"
-                        class="btn btn-outline-secondary d-lg-none d-inline-flex align-items-center justify-content-center"
-                        style="min-width: 44px; min-height: 44px;"
+                        class="btn btn-light border d-lg-none d-inline-flex align-items-center justify-content-center"
+                        style="width: 42px; height: 42px;"
                         data-bs-toggle="offcanvas"
                         data-bs-target="#mobileSidebar"
                         aria-controls="mobileSidebar"
@@ -108,16 +69,16 @@ $header_csrf    = (string) ($_SESSION['csrf_token'] ?? '');
                             <span class="brand-title-main">
                                 Style<span class="brand-title-accent">Stock</span>
                             </span>
-                            <span class="brand-tagline">Clothing Stock Manager</span>
+                            <span class="brand-tagline d-none d-sm-block">Pakistan Store Manager</span>
                         </span>
                     </a>
                 </div>
 
-                <!-- Center: Global Product Search Bar (Desktop/Tablet) -->
-                <div class="header-search-form flex-grow-1 order-3 order-md-2 mt-1 mt-md-0">
+                <!-- Center: Clean Compact Global Search -->
+                <div class="header-search-form flex-grow-1 d-none d-md-block">
                     <search>
-                        <form method="GET" action="products.php" class="header-search-group" aria-label="Global product search">
-                            <label for="header-global-search" class="visually-hidden">Search clothing products</label>
+                        <form method="GET" action="products.php" class="header-search-group" aria-label="Search inventory">
+                            <label for="header-global-search" class="visually-hidden">Search products</label>
                             <span class="header-search-icon" aria-hidden="true">
                                 <i class="bi bi-search"></i>
                             </span>
@@ -126,7 +87,7 @@ $header_csrf    = (string) ($_SESSION['csrf_token'] ?? '');
                                 id="header-global-search"
                                 name="search"
                                 class="form-control header-search-input"
-                                placeholder="What product are you looking for?"
+                                placeholder="Search products, bridal wear, colors, sizes..."
                                 value="<?= htmlspecialchars($global_search, ENT_QUOTES, 'UTF-8') ?>"
                                 autocorrect="off"
                                 spellcheck="false"
@@ -137,8 +98,18 @@ $header_csrf    = (string) ($_SESSION['csrf_token'] ?? '');
                     </search>
                 </div>
 
-                <!-- Right: Live Low-Stock Bell + Quick Add Action -->
-                <div class="d-flex align-items-center gap-2 order-2 order-md-3">
+                <!-- Right: Store Link, Alert Bell, Add Product & Account -->
+                <div class="d-flex align-items-center gap-2">
+                    <a
+                        href="store.php"
+                        class="btn btn-light border btn-sm d-none d-xl-inline-flex align-items-center gap-1 px-3"
+                        style="min-height: 42px;"
+                        title="Open Public Storefront"
+                    >
+                        <i class="bi bi-shop text-primary" aria-hidden="true"></i>
+                        <span>Storefront</span>
+                    </a>
+
                     <a
                         href="low_stock.php"
                         class="header-alert-btn"
@@ -153,10 +124,29 @@ $header_csrf    = (string) ($_SESSION['csrf_token'] ?? '');
                         <?php endif; ?>
                     </a>
 
-                    <a href="add_product.php" class="btn btn-primary d-inline-flex align-items-center gap-1" style="min-height: 44px;">
+                    <a href="add_product.php" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1 px-3" style="min-height: 42px;">
                         <i class="bi bi-plus-lg" aria-hidden="true"></i>
                         <span class="d-none d-sm-inline">Add Product</span>
                     </a>
+
+                    <?php if ($signed_in_user !== null): ?>
+                        <span class="d-none d-xxl-inline-flex align-items-center gap-1 small text-muted px-2">
+                            <i class="bi bi-person-circle" aria-hidden="true"></i>
+                            <?= htmlspecialchars($signed_in_user['full_name'], ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                        <form method="POST" action="logout.php" class="d-none d-md-inline">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($header_csrf, ENT_QUOTES, 'UTF-8') ?>">
+                            <button
+                                type="submit"
+                                class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+                                style="min-height: 42px;"
+                                title="Sign Out"
+                            >
+                                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                <span class="d-none d-xl-inline">Sign Out</span>
+                            </button>
+                        </form>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
