@@ -79,3 +79,25 @@ INSERT IGNORE INTO `product_categories` (`name`) VALUES
 
 INSERT IGNORE INTO `product_categories` (`name`)
 SELECT DISTINCT `category` FROM `products` WHERE `category` <> '';
+
+-- Step 15: Create the sales table to track customer sales, revenue, cost, and profit
+
+CREATE TABLE IF NOT EXISTS `sales` (
+    `id`                  INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `product_id`          INT UNSIGNED NOT NULL,
+    `customer_name`       VARCHAR(100) NOT NULL DEFAULT 'Walk-in Customer',
+    `quantity_sold`       INT UNSIGNED NOT NULL,
+    `unit_purchase_price` DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    `unit_selling_price`  DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    `total_amount`        DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    `total_profit`        DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    `notes`               VARCHAR(255) NOT NULL DEFAULT '',
+    `sold_at`             TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    INDEX `idx_sales_product` (`product_id`),
+    INDEX `idx_sales_sold_at` (`sold_at`),
+    CONSTRAINT `fk_sales_product`
+        FOREIGN KEY (`product_id`) REFERENCES `products` (`id`)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

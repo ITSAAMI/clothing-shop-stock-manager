@@ -142,3 +142,60 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+    const productSelect = document.getElementById('sale_product_id');
+    const qtyInput = document.getElementById('sale_quantity');
+    const priceInput = document.getElementById('sale_unit_price');
+    const totalPreview = document.getElementById('sale-total-preview');
+
+    if (productSelect && qtyInput && priceInput && totalPreview) {
+        const formatCurrency = (amount) =>
+            '$' +
+            amount.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            });
+
+        const getSelectedOption = () => productSelect.options[productSelect.selectedIndex] || null;
+
+        const updateSalePreview = () => {
+            const selected = getSelectedOption();
+            const qty = parseInt(qtyInput.value, 10);
+            let unitPrice = parseFloat(priceInput.value);
+
+            if (Number.isNaN(unitPrice) && selected && selected.dataset.price) {
+                unitPrice = parseFloat(selected.dataset.price);
+            }
+
+            if (Number.isInteger(qty) && qty > 0 && !Number.isNaN(unitPrice) && unitPrice >= 0) {
+                totalPreview.textContent = formatCurrency(qty * unitPrice);
+            } else {
+                totalPreview.textContent = '$0.00';
+            }
+        };
+
+        productSelect.addEventListener('change', () => {
+            const selected = getSelectedOption();
+            priceInput.value = selected && selected.dataset.price ? selected.dataset.price : '';
+            updateSalePreview();
+        });
+
+        qtyInput.addEventListener('input', updateSalePreview);
+        priceInput.addEventListener('input', updateSalePreview);
+
+        // Initialize preview on load (e.g., preselected ?product_id= or sticky validation state)
+        const initialSelected = getSelectedOption();
+        if (priceInput.value === '' && initialSelected && initialSelected.dataset.price) {
+            priceInput.value = initialSelected.dataset.price;
+        }
+        updateSalePreview();
+    }
+
+    const printReceiptBtn = document.getElementById('printReceiptBtn');
+    if (printReceiptBtn) {
+        printReceiptBtn.addEventListener('click', () => {
+            window.print();
+        });
+    }
+});

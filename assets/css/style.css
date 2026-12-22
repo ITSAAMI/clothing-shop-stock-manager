@@ -845,3 +845,31 @@ body {
         border: 2px solid Highlight;
     }
 }
+
+/* =========================================================================
+ * Print Styles (Clean Customer Receipt Printing — Step 15)
+ * ========================================================================= */
+@media print {
+    body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+    }
+
+    .top-utility-bar,
+    .app-header,
+    .app-sidebar,
+    .app-footer,
+    #mobileSidebar {
+        display: none !important;
+    }
+
+    .app-main {
+        padding: 0 !important;
+    }
+
+    .receipt-card {
+        border: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+}

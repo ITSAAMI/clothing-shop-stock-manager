@@ -41,6 +41,13 @@ $nav_items = [
 
 $stock_items = [
     [
+        'key'      => 'sales',
+        'label'    => 'Sales & Profit',
+        'href'     => 'sales.php',
+        'icon'     => 'bi-receipt-cutoff',
+        'disabled' => false,
+    ],
+    [
         'key'      => 'add_stock',
         'label'    => 'Add Stock (IN)',
         'href'     => 'add_stock.php',

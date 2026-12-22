@@ -37,6 +37,7 @@
                 <div class="col-6 col-md-4">
                     <h2 class="app-footer-heading">Stock Control</h2>
                     <ul class="list-unstyled mb-0">
+                        <li><a class="app-footer-link" href="sales.php">Sales &amp; Profit</a></li>
                         <li><a class="app-footer-link" href="add_stock.php">Add Stock (IN)</a></li>
                         <li><a class="app-footer-link" href="reduce_stock.php">Reduce Stock (OUT)</a></li>
                         <li><a class="app-footer-link" href="low_stock.php">Low Stock Alerts</a></li>
