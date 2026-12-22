@@ -38,7 +38,7 @@ $header_csrf    = (string) ($_SESSION['csrf_token'] ?? '');
     >
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="app-shell d-flex flex-column min-vh-100">
     <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-primary z-3" href="#main-content">
         Skip to main content
     </a>

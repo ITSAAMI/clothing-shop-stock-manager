@@ -177,3 +177,6 @@ function renderSidebarMenu(array $nav_items, array $stock_items, string $active_
         </nav>
     </div>
 </div>
+
+<!-- Independent Right Content Scroll Pane (Main Content + Footer on Desktop) -->
+<div class="app-content-pane d-flex flex-column flex-grow-1 min-w-0">

@@ -86,10 +86,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     scrollTopBtn.addEventListener('click', () => {
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        window.scrollTo({
-            top: 0,
-            behavior: reducedMotion ? 'auto' : 'smooth',
-        });
+        const behavior = reducedMotion ? 'auto' : 'smooth';
+        const contentPane = document.querySelector('.app-content-pane');
+        if (contentPane && contentPane.scrollTop > 0) {
+            contentPane.scrollTo({ top: 0, behavior });
+        }
+        window.scrollTo({ top: 0, behavior });
     });
 });
 

@@ -230,10 +230,77 @@ body {
  * Desktop Sidebar & Navigation (Polished Clean Pill Style)
  * ========================================================================= */
 .app-sidebar {
-    width: 244px;
-    min-width: 244px;
+    width: 248px;
+    min-width: 248px;
     background-color: var(--bg-surface);
     border-right: 1px solid var(--border-soft);
+}
+
+.app-content-pane {
+    min-width: 0;
+}
+
+/* Desktop Split-Pane Independent Scrolling (Sidebar + Main Content separate scrollbars) */
+@media (min-width: 992px) {
+    body.app-shell {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    body.app-shell .app-header {
+        flex-shrink: 0;
+    }
+
+    body.app-shell .app-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    body.app-shell .app-sidebar {
+        height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+    }
+
+    body.app-shell .app-content-pane {
+        height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: #94a3b8 #eef2f6;
+    }
+
+    body.app-shell .app-sidebar::-webkit-scrollbar,
+    body.app-shell .app-content-pane::-webkit-scrollbar {
+        width: 7px;
+    }
+
+    body.app-shell .app-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    body.app-shell .app-content-pane::-webkit-scrollbar-track {
+        background: #eef2f6;
+    }
+
+    body.app-shell .app-sidebar::-webkit-scrollbar-thumb,
+    body.app-shell .app-content-pane::-webkit-scrollbar-thumb {
+        background-color: #cbd5e1;
+        border-radius: 999px;
+    }
+
+    body.app-shell .app-sidebar::-webkit-scrollbar-thumb:hover,
+    body.app-shell .app-content-pane::-webkit-scrollbar-thumb:hover {
+        background-color: #94a3b8;
+    }
 }
 
 .sidebar-nav .nav-link {
@@ -1694,9 +1761,20 @@ body {
  * Print Styles (Clean Customer Receipt Printing — Step 15)
  * ========================================================================= */
 @media print {
-    body {
+    body,
+    body.app-shell {
         background-color: #ffffff !important;
         color: #000000 !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+    }
+
+    .app-body,
+    .app-content-pane {
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
     }
 
     .top-utility-bar,

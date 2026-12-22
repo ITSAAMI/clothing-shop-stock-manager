@@ -5,8 +5,6 @@
  * and loads Bootstrap 5 JS + project scripts.
  */
 ?>
-    </div><!-- /.app-body -->
-
     <footer class="app-footer mt-auto pt-4 pb-3 px-4">
         <div class="container-fluid px-0">
             <div class="row g-4 pb-4 align-items-start">
@@ -113,6 +111,8 @@
             </div>
         </div>
     </footer>
+        </div><!-- /.app-content-pane -->
+    </div><!-- /.app-body -->
 
     <!-- Bootstrap 5 JS Bundle (required for responsive mobile sidebar offcanvas & modals) -->
     <script
