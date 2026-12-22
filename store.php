@@ -347,12 +347,12 @@ $range_end   = min($total_matched, $page_num * $per_page);
                     </form>
 
                     <a
-                        href="https://wa.me/923004128910"
+                        href="https://wa.me/923119899940"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="btn btn-success btn-sm d-inline-flex align-items-center gap-1 px-3"
                         style="min-height: 40px;"
-                        title="Order on WhatsApp (+92 300 4128910)"
+                        title="Order on WhatsApp (0311-9899940)"
                     >
                         <i class="bi bi-whatsapp" aria-hidden="true"></i>
                         <span class="d-none d-xl-inline">WhatsApp</span>
@@ -927,8 +927,8 @@ $range_end   = min($total_matched, $page_num * $per_page);
     <!-- Clean Deep-Navy Pakistan Footer -->
     <footer class="app-footer mt-auto pt-4 pb-3 px-3">
         <div class="container">
-            <div class="row g-4 pb-3">
-                <div class="col-12 col-md-4">
+            <div class="row g-4 pb-4 align-items-start">
+                <div class="col-12 col-md-6 col-lg-3">
                     <div class="d-flex align-items-center gap-2 mb-2">
                         <span class="brand-icon-box" style="width: 32px; height: 32px; font-size: 0.95rem;" aria-hidden="true">
                             <i class="bi bi-bag-check-fill"></i>
@@ -940,7 +940,7 @@ $range_end   = min($total_matched, $page_num * $per_page);
                     </p>
                 </div>
 
-                <div class="col-6 col-md-4">
+                <div class="col-6 col-md-3 col-lg-2">
                     <h2 class="app-footer-heading">Shop</h2>
                     <ul class="list-unstyled mb-0">
                         <li><a class="app-footer-link" href="store.php?category=Bridal+Dresses#catalog">Bridal Dresses</a></li>
@@ -950,13 +950,55 @@ $range_end   = min($total_matched, $page_num * $per_page);
                     </ul>
                 </div>
 
-                <div class="col-6 col-md-4">
+                <div class="col-6 col-md-3 col-lg-3">
                     <h2 class="app-footer-heading">Lahore Boutique</h2>
                     <ul class="list-unstyled small mb-0" style="color: #cbd5e1;">
                         <li class="py-1"><i class="bi bi-geo-alt me-2"></i>Liberty Market, Gulberg III, Lahore</li>
-                        <li class="py-1"><i class="bi bi-whatsapp me-2"></i>+92 300 4128910 &middot; 11 AM &ndash; 11 PM</li>
+                        <li class="py-1">
+                            <a href="https://wa.me/923119899940" target="_blank" rel="noopener noreferrer" class="app-footer-link py-0">
+                                <i class="bi bi-whatsapp text-success me-2"></i>0311-9899940 &middot; 11 AM &ndash; 11 PM
+                            </a>
+                        </li>
                         <li class="pt-1"><a class="app-footer-link" href="index.php"><i class="bi bi-person-lock me-1"></i>Shopkeeper Panel</a></li>
                     </ul>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                    <h2 class="app-footer-heading">Developer &amp; System Architect</h2>
+                    <div class="dev-credit-card">
+                        <div class="dev-avatar-frame">
+                            <img
+                                src="assets/images/developer_amir.png"
+                                alt="Syed Amir Hayat Kakahel — System Designer and Software Engineer"
+                                loading="lazy"
+                            >
+                        </div>
+                        <div class="min-w-0 flex-grow-1">
+                            <span class="dev-eyebrow">Designed &amp; Engineered By</span>
+                            <div class="dev-name">Syed Amir Hayat Kakahel</div>
+                            <div class="dev-role mb-2">System Designer &amp; Software Engineer</div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a
+                                    href="https://wa.me/923119899940"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="dev-contact-pill"
+                                >
+                                    <i class="bi bi-whatsapp" aria-hidden="true"></i>
+                                    <span>0311-9899940</span>
+                                </a>
+                                <a
+                                    href="https://github.com/ITSAAMI"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="dev-contact-pill dev-contact-pill--gh"
+                                >
+                                    <i class="bi bi-github" aria-hidden="true"></i>
+                                    <span>GitHub</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 

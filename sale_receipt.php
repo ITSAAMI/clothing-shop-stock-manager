@@ -84,7 +84,7 @@ include __DIR__ . '/includes/sidebar.php';
                                     <span class="text-primary">Style</span><span class="text-danger">Stock</span>
                                 </h1>
                                 <p class="small text-muted mb-0">StyleStock Pakistan &middot; Liberty Market, Lahore</p>
-                                <p class="small text-muted mb-0">+92 300 4128910 &middot; sales@stylestock.pk</p>
+                                <p class="small text-muted mb-0">0311-9899940 &middot; sales@stylestock.pk</p>
                             </div>
                             <div class="text-end">
                                 <span class="badge text-bg-primary mb-1">Receipt #<?= (int) $sale['id'] ?></span>

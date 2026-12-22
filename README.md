@@ -24,7 +24,7 @@ Built incrementally across **Phase 1 (Core Product CRUD)**, **Phase 2 (Stock Man
 
 ### Phase 3 — Pakistan Retail UI/UX, Visual Multi-Image Catalog & Sales Analytics
 - **Streamlined Retail Design System & Navigation (`assets/css/style.css`, `includes/header.php`, `includes/sidebar.php`, `includes/footer.php`):** Single-row sticky shopkeeper navbar with global search, live low-stock bell badge, and clean 244px sidebar with rounded active indicators, standard non-AI Bootstrap Icons, photo-backed category tiles, and deep-navy footer with scroll-to-top.
-- **Multi-Image Product Galleries & Per-Product Discounts (`includes/upload_helper.php`, `add_product.php`, `edit_product.php`, `products.php`, `product.php`):** Secure JPG/PNG/WebP main image + up to 5 extra gallery photos (`product_images` table, real MIME/image validation, 2 MB limit, random filenames, Apache execution block in `uploads/.htaccess`, per-photo remove checkboxes, shared sample photo protection), per-product `discount_percent` (`0–90% OFF`) with live PKR (`Rs.`) net-price & savings calculation, `Unstitched` size support, Table/Cards view switcher, and a dedicated public product detail page (`product.php`) with an interactive `#pdpGallery` thumbnail viewer and WhatsApp ordering (`+92 300 4128910`).
+- **Multi-Image Product Galleries & Per-Product Discounts (`includes/upload_helper.php`, `add_product.php`, `edit_product.php`, `products.php`, `product.php`):** Secure JPG/PNG/WebP main image + up to 5 extra gallery photos (`product_images` table, real MIME/image validation, 2 MB limit, random filenames, Apache execution block in `uploads/.htaccess`, per-photo remove checkboxes, shared sample photo protection), per-product `discount_percent` (`0–90% OFF`) with live PKR (`Rs.`) net-price & savings calculation, `Unstitched` size support, Table/Cards view switcher, and a dedicated public product detail page (`product.php`) with an interactive `#pdpGallery` thumbnail viewer and WhatsApp ordering (`0311-9899940`).
 - **Pakistan PKR Market & 35+ Sample Catalog (`database/seed_sample_data.sql`, `config/db.php`):** Full Pakistani Rupee (`Rs.`) currency formatting via `formatPKR()` across all admin, storefront, receipt, and CSV pages. Pre-seeded with **35 authentic Pakistani clothing items** — including **8 Female Bridal Dresses** (Barat, Walima, Mehndi, Nikah), **Formal Wear**, **Lawn & Pret**, **Shalwar Kameez**, and **Sherwani & Waistcoats** — backed by **27 verified studio/bridal JPEG photos** and **48 gallery image rows**.
 - **Clean Public Storefront & Red/Yellow Blinking 11.11 Urdu Offer Banner (`store.php`, `assets/images/sale_11_11_banner.svg`):** Lightweight, uncluttered public storefront with a single sticky navbar, a vivid **Red & Yellow blinking 11.11 Urdu ticker & hero sale banner** styled with iPhone-style Urdu typography (`SF Arabic`, `Geeza Pro`, `Gulzar`, `IBM Plex Sans Arabic`) and a custom vector SVG graphic, 6 photo-backed category tiles, a slide-over **Filters drawer** (`#storeFilterDrawer` for keyword, category, size, color, PKR budget, and sale/stock filters), auto-submit sorting, and **12-items-per-page pagination** — without exposing shopkeeper cost or profit data.
 - **Sales Recording, Profit Analytics & Printable Receipts (`sales.php`, `sale_receipt.php`):** Record customer sales in PKR inside a single atomic MySQL transaction that locks the product, verifies stock, deducts `products.quantity`, snapshots purchase/selling price & net profit into `sales`, and logs a synchronized `OUT` movement in `stock_transactions`. Includes All Time / Today / Last 7 Days / Last 30 Days filters, Revenue/Profit/Margin KPI cards, live sale total calculator, Top Selling Clothing Items ranking, and print-ready receipts (`@media print`).
@@ -52,6 +52,7 @@ clothing-shop-stock-manager/
 │   ├── css/
 │   │   └── style.css          # Retail design system, iPhone Urdu typography, Red/Yellow 11.11 animations & print styles
 │   ├── images/
+│   │   ├── developer_amir.png    # System Architect & Developer portrait
 │   │   └── sale_11_11_banner.svg # Custom vivid Red & Yellow 11.11 Urdu Sale promotional vector artwork
 │   └── js/
 │       └── main.js            # Delete modals, multi-image previews, gallery switcher, countdown & live PKR calculators
@@ -167,3 +168,12 @@ Database name: **`clothing_shop_db`** (`utf8mb4_unicode_ci`, `InnoDB`)
 18. **Catalog & Icon Polish:** Expanded professional apparel imagery, replaced generic icons with crisp standard retail icons, and added photo-backed category browse tiles.
 19. **Pakistan PKR Market, Bridal Dresses & Multi-Image Galleries:** Converted all pricing to Pakistani Rupees (`Rs.`), added `products.discount_percent` (`% OFF`), `product_images` multi-photo galleries, public `product.php` detail page with interactive gallery & WhatsApp ordering, multi-photo uploads/removal in `add_product.php` & `edit_product.php`, and seeded 35 Pakistani products (including 8 Female Bridal Dresses).
 20. **Clean UI/UX Redesign, Navbar Cleanup & Blinking 11.11 Urdu Sale Banner:** Streamlined both shopkeeper (`includes/header.php`, `includes/sidebar.php`) and customer (`store.php`, `product.php`) navigation bars, added iPhone-style Urdu typography (`SF Arabic`, `Geeza Pro`, `Gulzar`, `IBM Plex Sans Arabic`) with a vivid Red & Yellow blinking 11.11 Urdu Sale Banner (`assets/images/sale_11_11_banner.svg`), moved storefront filters into a clean slide-over drawer (`#storeFilterDrawer`), and added 12-items-per-page pagination.
+
+---
+
+## Developer & System Architect
+
+- **Name:** Syed Amir Hayat Kakahel
+- **Role:** System Designer & Software Engineer
+- **WhatsApp:** [`0311-9899940`](https://wa.me/923119899940)
+- **GitHub:** [@ITSAAMI](https://github.com/ITSAAMI)

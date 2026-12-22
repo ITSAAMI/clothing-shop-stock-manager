@@ -290,7 +290,7 @@ $page_title = $product
                                         $product['color'],
                                         formatPKR($net_price)
                                     );
-                                    $wa_url = 'https://wa.me/923004128910?text=' . rawurlencode($wa_text);
+                                    $wa_url = 'https://wa.me/923119899940?text=' . rawurlencode($wa_text);
                                 ?>
                                 <div class="d-flex flex-wrap gap-2 mb-4">
                                     <a
@@ -299,9 +299,9 @@ $page_title = $product
                                         rel="noopener noreferrer"
                                         class="btn btn-success px-4 py-2 fw-semibold flex-grow-1"
                                     >
-                                        <i class="bi bi-whatsapp me-2" aria-hidden="true"></i>Order on WhatsApp (+92 300 4128910)
+                                        <i class="bi bi-whatsapp me-2" aria-hidden="true"></i>Order on WhatsApp (0311-9899940)
                                     </a>
-                                    <a href="tel:+923004128910" class="btn btn-outline-primary px-4 py-2 fw-semibold">
+                                    <a href="tel:+923119899940" class="btn btn-outline-primary px-4 py-2 fw-semibold">
                                         <i class="bi bi-telephone me-1" aria-hidden="true"></i>Call Store
                                     </a>
                                 </div>
@@ -374,14 +374,34 @@ $page_title = $product
         </div>
     </main>
 
-    <!-- Deep-Navy Pakistan Footer -->
+    <!-- Deep-Navy Pakistan Footer with Developer Credit -->
     <footer class="app-footer mt-auto pt-4 pb-3 px-3">
-        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small">
-            <span>&copy; <?= htmlspecialchars(date('Y'), ENT_QUOTES, 'UTF-8') ?> StyleStock Pakistan &mdash; Liberty Market, Gulberg III, Lahore</span>
-            <div class="d-flex align-items-center gap-3">
-                <a href="store.php" class="app-footer-link">Storefront</a>
-                <a href="store.php?availability=on_sale#catalog" class="app-footer-link text-warning">11.11 Sale</a>
-                <a href="index.php" class="app-footer-link">Shopkeeper Panel</a>
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="dev-avatar-frame dev-avatar-frame--sm">
+                        <img
+                            src="assets/images/developer_amir.png"
+                            alt="Syed Amir Hayat Kakahel — System Designer and Software Engineer"
+                            loading="lazy"
+                        >
+                    </div>
+                    <div>
+                        <span class="dev-eyebrow">System Designer &amp; Software Engineer</span>
+                        <div class="dev-name">Syed Amir Hayat Kakahel</div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <a href="https://wa.me/923119899940" target="_blank" rel="noopener noreferrer" class="dev-contact-pill">
+                        <i class="bi bi-whatsapp" aria-hidden="true"></i>0311-9899940
+                    </a>
+                    <a href="store.php" class="app-footer-link ms-2">Storefront</a>
+                    <a href="store.php?availability=on_sale#catalog" class="app-footer-link text-warning">11.11 Sale</a>
+                    <a href="index.php" class="app-footer-link">Shopkeeper Panel</a>
+                </div>
+            </div>
+            <div class="app-footer-bottom pt-2 small">
+                &copy; <?= htmlspecialchars(date('Y'), ENT_QUOTES, 'UTF-8') ?> StyleStock Pakistan &mdash; Liberty Market, Gulberg III, Lahore
             </div>
         </div>
     </footer>
