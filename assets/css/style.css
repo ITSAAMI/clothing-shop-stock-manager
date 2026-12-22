@@ -1,0 +1,108 @@
+﻿/*
+ * Custom Stylesheet â€” Clothing Shop Stock Management System
+ * Lightweight enhancements on top of Bootstrap 5.
+ */
+
+:root {
+    --sidebar-width: 250px;
+}
+
+body {
+    background-color: #f8f9fa;
+}
+
+/* Top Navbar */
+.app-navbar {
+    z-index: 1030;
+}
+
+/* Desktop Sidebar */
+.app-sidebar {
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    background-color: #ffffff;
+    border-right: 1px solid #dee2e6;
+}
+
+/* Sidebar Navigation Links */
+.sidebar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 0.5rem;
+    color: #343a40;
+    font-weight: 500;
+    min-height: 44px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-nav .nav-link:hover:not(.disabled):not(.active) {
+    background-color: #f1f3f5;
+    color: #0d6efd;
+}
+
+.sidebar-nav .nav-link.active {
+    background-color: #0d6efd;
+    color: #ffffff;
+}
+
+.sidebar-nav .nav-link.disabled {
+    color: #6c757d;
+    opacity: 0.7;
+}
+
+.sidebar-section-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6c757d;
+    padding: 0.25rem 0.9rem;
+}
+
+/* Main Content Area */
+.app-main {
+    min-width: 0;
+}
+
+/* Dashboard Summary Cards */
+.stat-card {
+    border: 1px solid #e9ecef;
+    border-radius: 0.75rem;
+    transition: box-shadow 0.15s ease;
+}
+
+.stat-card:hover {
+    box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.06);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+}
+
+.stat-value {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+    outline: 3px solid #0b57d0;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
