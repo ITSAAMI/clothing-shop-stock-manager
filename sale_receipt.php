@@ -83,7 +83,8 @@ include __DIR__ . '/includes/sidebar.php';
                                 <h1 class="h4 fw-bold mb-1">
                                     <span class="text-primary">Style</span><span class="text-danger">Stock</span>
                                 </h1>
-                                <p class="small text-muted mb-0">Clothing Shop Sales Receipt</p>
+                                <p class="small text-muted mb-0">StyleStock Pakistan &middot; Liberty Market, Lahore</p>
+                                <p class="small text-muted mb-0">+92 300 4128910 &middot; sales@stylestock.pk</p>
                             </div>
                             <div class="text-end">
                                 <span class="badge text-bg-primary mb-1">Receipt #<?= (int) $sale['id'] ?></span>
@@ -121,22 +122,22 @@ include __DIR__ . '/includes/sidebar.php';
                                         </div>
                                     </td>
                                     <td class="text-end stat-value"><?= number_format((int) $sale['quantity_sold']) ?></td>
-                                    <td class="text-end stat-value">$<?= number_format((float) $sale['unit_selling_price'], 2) ?></td>
-                                    <td class="text-end fw-bold stat-value">$<?= number_format((float) $sale['total_amount'], 2) ?></td>
+                                    <td class="text-end stat-value"><?= htmlspecialchars(formatPKR((float) $sale['unit_selling_price']), ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td class="text-end fw-bold stat-value"><?= htmlspecialchars(formatPKR((float) $sale['total_amount']), ENT_QUOTES, 'UTF-8') ?></td>
                                 </tr>
                             </tbody>
                             <tfoot>
                                 <tr class="table-light">
-                                    <th colspan="3" class="text-end">Total Paid</th>
+                                    <th colspan="3" class="text-end">Total Paid (PKR)</th>
                                     <th class="text-end fs-5 text-primary stat-value">
-                                        $<?= number_format((float) $sale['total_amount'], 2) ?>
+                                        <?= htmlspecialchars(formatPKR((float) $sale['total_amount']), ENT_QUOTES, 'UTF-8') ?>
                                     </th>
                                 </tr>
                             </tfoot>
                         </table>
 
                         <p class="text-center small text-muted mb-0">
-                            Thank you for shopping with StyleStock!
+                            Thank you for shopping with StyleStock Pakistan! 7-day easy exchange with receipt.
                         </p>
                     </article>
                 </div>

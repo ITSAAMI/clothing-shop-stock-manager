@@ -14,10 +14,11 @@ CREATE TABLE IF NOT EXISTS `products` (
     `category`       VARCHAR(80) NOT NULL,
     `size`           VARCHAR(20) NOT NULL,
     `color`          VARCHAR(50) NOT NULL,
-    `purchase_price` DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-    `selling_price`  DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-    `quantity`       INT UNSIGNED NOT NULL DEFAULT 0,
-    `image_path`     VARCHAR(255) NULL DEFAULT NULL,
+    `purchase_price`   DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    `selling_price`    DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    `discount_percent` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    `quantity`         INT UNSIGNED NOT NULL DEFAULT 0,
+    `image_path`       VARCHAR(255) NULL DEFAULT NULL,
     `created_at`     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     INDEX `idx_products_name` (`product_name`),
@@ -68,11 +69,16 @@ CREATE TABLE IF NOT EXISTS `product_categories` (
 INSERT IGNORE INTO `product_categories` (`name`) VALUES
     ('Accessories'),
     ('Activewear'),
+    ('Bridal Dresses'),
     ('Dresses'),
+    ('Formal Wear'),
     ('Hoodies'),
     ('Jackets'),
     ('Jeans'),
+    ('Lawn & Pret'),
     ('Other'),
+    ('Shalwar Kameez'),
+    ('Sherwani & Waistcoats'),
     ('Shirts'),
     ('T-Shirts'),
     ('Trousers');
@@ -118,3 +124,18 @@ CREATE TABLE IF NOT EXISTS `users` (
 -- Default shopkeeper account (Username: admin / Password: admin123 — change after first login)
 INSERT IGNORE INTO `users` (`username`, `full_name`, `password_hash`, `role`)
 VALUES ('admin', 'Shop Owner', '$2y$10$vA8wQkCd32/qTeb6MDMlEe9HCbjMSdp9P5EbcmKOZptvCuOev8v3O', 'shopkeeper');
+
+-- Multi-image gallery table for products (supports multiple studio & detail angles per item)
+CREATE TABLE IF NOT EXISTS `product_images` (
+    `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `product_id` INT UNSIGNED NOT NULL,
+    `image_path` VARCHAR(255) NOT NULL,
+    `sort_order` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    INDEX `idx_product_images_product` (`product_id`, `sort_order`),
+    CONSTRAINT `fk_product_images_product`
+        FOREIGN KEY (`product_id`) REFERENCES `products` (`id`)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

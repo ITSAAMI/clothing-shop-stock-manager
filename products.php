@@ -33,32 +33,54 @@ if (!empty($_SESSION['flash_error'])) {
     unset($_SESSION['flash_error']);
 }
 
-// Read and trim optional search, category, and view mode values from the URL
+// Read and trim optional search, category, size, color, stock status, sort, and view mode values
 $search          = trim((string) ($_GET['search'] ?? ''));
 $filter_category = trim((string) ($_GET['category'] ?? ''));
+$filter_size     = trim((string) ($_GET['size'] ?? ''));
+$filter_color    = trim((string) ($_GET['color'] ?? ''));
+$filter_status   = strtolower(trim((string) ($_GET['status'] ?? '')));
+$sort_by         = strtolower(trim((string) ($_GET['sort'] ?? 'newest')));
 $view_mode       = ($_GET['view'] ?? 'table') === 'cards' ? 'cards' : 'table';
-$has_filters     = ($search !== '' || $filter_category !== '');
+
+if (!in_array($filter_status, ['', 'in_stock', 'low_stock', 'out_of_stock', 'on_sale'], true)) {
+    $filter_status = '';
+}
+if (!in_array($sort_by, ['newest', 'name_asc', 'price_asc', 'price_desc', 'stock_asc', 'stock_desc'], true)) {
+    $sort_by = 'newest';
+}
+
+$active_filters = [
+    'search'   => $search,
+    'category' => $filter_category,
+    'size'     => $filter_size,
+    'color'    => $filter_color,
+    'status'   => $filter_status,
+    'sort'     => $sort_by !== 'newest' ? $sort_by : '',
+    'view'     => $view_mode === 'cards' ? 'cards' : '',
+];
+
+$has_filters = ($search !== '' || $filter_category !== '' || $filter_size !== '' || $filter_color !== '' || $filter_status !== '' || $sort_by !== 'newest');
 
 /**
  * Helper to build a URL for products.php preserving active filters & view mode.
  */
-function buildProductsUrl(string $search, string $category, string $view): string
+function buildProductsUrl(array $current, array $overrides = []): string
 {
+    $merged = array_merge($current, $overrides);
     $params = [];
-    if ($search !== '') {
-        $params['search'] = $search;
-    }
-    if ($category !== '') {
-        $params['category'] = $category;
-    }
-    if ($view === 'cards') {
-        $params['view'] = 'cards';
+    foreach ($merged as $k => $v) {
+        if ($v !== '' && $v !== null) {
+            $params[$k] = $v;
+        }
     }
     return 'products.php' . ($params !== [] ? '?' . http_build_query($params) : '');
 }
 
 $products            = [];
 $categories_list     = getProductCategories($conn);
+$gallery_counts      = getProductGalleryCounts($conn);
+$sizes_list          = [];
+$colors_list         = [];
 $query_error         = $db_error;
 $low_stock_threshold = getLowStockThreshold($conn);
 
@@ -96,6 +118,21 @@ function getStockStatus(int $quantity, int $threshold): array
 
 if ($conn instanceof mysqli) {
     try {
+        // Distinct sizes & colors for filter dropdowns
+        $sz_stmt = $conn->prepare('SELECT DISTINCT size FROM products WHERE size <> "" ORDER BY size ASC');
+        $sz_stmt->execute();
+        foreach ($sz_stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $r) {
+            $sizes_list[] = (string) $r['size'];
+        }
+        $sz_stmt->close();
+
+        $cl_stmt = $conn->prepare('SELECT DISTINCT color FROM products WHERE color <> "" ORDER BY color ASC');
+        $cl_stmt->execute();
+        foreach ($cl_stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $r) {
+            $colors_list[] = (string) $r['color'];
+        }
+        $cl_stmt->close();
+
         $conditions  = [];
         $bind_types  = '';
         $bind_params = [];
@@ -116,12 +153,47 @@ if ($conn instanceof mysqli) {
             $bind_params[] = $filter_category;
         }
 
+        if ($filter_size !== '') {
+            $conditions[]  = 'size = ?';
+            $bind_types   .= 's';
+            $bind_params[] = $filter_size;
+        }
+
+        if ($filter_color !== '') {
+            $conditions[]  = 'color = ?';
+            $bind_types   .= 's';
+            $bind_params[] = $filter_color;
+        }
+
+        if ($filter_status === 'out_of_stock') {
+            $conditions[] = 'quantity = 0';
+        } elseif ($filter_status === 'low_stock') {
+            $conditions[]  = 'quantity > 0 AND quantity <= ?';
+            $bind_types   .= 'i';
+            $bind_params[] = $low_stock_threshold;
+        } elseif ($filter_status === 'in_stock') {
+            $conditions[]  = 'quantity > ?';
+            $bind_types   .= 'i';
+            $bind_params[] = $low_stock_threshold;
+        } elseif ($filter_status === 'on_sale') {
+            $conditions[] = 'discount_percent > 0';
+        }
+
         $where_sql = count($conditions) > 0 ? 'WHERE ' . implode(' AND ', $conditions) : '';
+        $order_sql = match ($sort_by) {
+            'name_asc'   => 'ORDER BY product_name ASC',
+            'price_asc'  => 'ORDER BY selling_price ASC, product_name ASC',
+            'price_desc' => 'ORDER BY selling_price DESC, product_name ASC',
+            'stock_asc'  => 'ORDER BY quantity ASC, product_name ASC',
+            'stock_desc' => 'ORDER BY quantity DESC, product_name ASC',
+            default      => 'ORDER BY created_at DESC, id DESC',
+        };
+
         $sql = "
-            SELECT id, product_name, category, size, color, purchase_price, selling_price, quantity, image_path, created_at
+            SELECT id, product_name, category, size, color, purchase_price, selling_price, discount_percent, quantity, image_path, created_at
             FROM products
             {$where_sql}
-            ORDER BY created_at DESC, id DESC
+            {$order_sql}
         ";
 
         $stmt = $conn->prepare($sql);
@@ -177,7 +249,7 @@ include __DIR__ . '/includes/sidebar.php';
             </div>
         <?php endif; ?>
 
-        <!-- Search & Category Filter Card -->
+        <!-- Multi-Filter & Search Card -->
         <div class="card mb-4">
             <div class="card-body">
                 <search>
@@ -185,22 +257,22 @@ include __DIR__ . '/includes/sidebar.php';
                         <?php if ($view_mode === 'cards'): ?>
                             <input type="hidden" name="view" value="cards">
                         <?php endif; ?>
-                        <div class="col-12 col-md-5 col-lg-5">
-                            <label for="search" class="form-label fw-semibold mb-1">Search Products</label>
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <label for="search" class="form-label small fw-semibold mb-1">Search Products</label>
                             <input
                                 type="search"
                                 id="search"
                                 name="search"
                                 class="form-control"
-                                placeholder="Search by product name, category, color, or size..."
+                                placeholder="Name, category, color, size..."
                                 value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>"
                                 autocorrect="off"
                                 spellcheck="false"
                                 enterkeyhint="search"
                             >
                         </div>
-                        <div class="col-12 col-md-4 col-lg-3">
-                            <label for="category" class="form-label fw-semibold mb-1">Category</label>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <label for="category" class="form-label small fw-semibold mb-1">Category</label>
                             <select id="category" name="category" class="form-select">
                                 <option value="">All Categories</option>
                                 <?php foreach ($categories_list as $cat_opt): ?>
@@ -213,14 +285,91 @@ include __DIR__ . '/includes/sidebar.php';
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <div class="col-12 col-md-3 col-lg-auto d-flex gap-2">
-                            <button type="submit" class="btn btn-primary px-4">
-                                <i class="bi bi-search me-1" aria-hidden="true"></i>
-                                Filter
-                            </button>
-                            <?php if ($has_filters): ?>
-                                <a href="products.php" class="btn btn-outline-secondary">Reset</a>
-                            <?php endif; ?>
+                        <div class="col-6 col-md-3 col-xl-1">
+                            <label for="size" class="form-label small fw-semibold mb-1">Size</label>
+                            <select id="size" name="size" class="form-select">
+                                <option value="">Any</option>
+                                <?php foreach ($sizes_list as $sz_opt): ?>
+                                    <option
+                                        value="<?= htmlspecialchars($sz_opt, ENT_QUOTES, 'UTF-8') ?>"
+                                        <?= $filter_size === $sz_opt ? 'selected' : '' ?>
+                                    >
+                                        <?= htmlspecialchars($sz_opt, ENT_QUOTES, 'UTF-8') ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <label for="color" class="form-label small fw-semibold mb-1">Color</label>
+                            <select id="color" name="color" class="form-select">
+                                <option value="">Any Color</option>
+                                <?php foreach ($colors_list as $col_opt): ?>
+                                    <option
+                                        value="<?= htmlspecialchars($col_opt, ENT_QUOTES, 'UTF-8') ?>"
+                                        <?= $filter_color === $col_opt ? 'selected' : '' ?>
+                                    >
+                                        <?= htmlspecialchars($col_opt, ENT_QUOTES, 'UTF-8') ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <label for="status" class="form-label small fw-semibold mb-1">Stock / Offer</label>
+                            <select id="status" name="status" class="form-select">
+                                <option value="">All Items</option>
+                                <option value="on_sale" <?= $filter_status === 'on_sale' ? 'selected' : '' ?>>On Sale (% OFF)</option>
+                                <option value="in_stock" <?= $filter_status === 'in_stock' ? 'selected' : '' ?>>In Stock</option>
+                                <option value="low_stock" <?= $filter_status === 'low_stock' ? 'selected' : '' ?>>Low Stock (&le; <?= (int) $low_stock_threshold ?>)</option>
+                                <option value="out_of_stock" <?= $filter_status === 'out_of_stock' ? 'selected' : '' ?>>Out of Stock</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-2">
+                            <label for="sort" class="form-label small fw-semibold mb-1">Sort By</label>
+                            <select id="sort" name="sort" class="form-select">
+                                <option value="newest" <?= $sort_by === 'newest' ? 'selected' : '' ?>>Newest First</option>
+                                <option value="name_asc" <?= $sort_by === 'name_asc' ? 'selected' : '' ?>>Name: A to Z</option>
+                                <option value="price_asc" <?= $sort_by === 'price_asc' ? 'selected' : '' ?>>Price: Low to High</option>
+                                <option value="price_desc" <?= $sort_by === 'price_desc' ? 'selected' : '' ?>>Price: High to Low</option>
+                                <option value="stock_asc" <?= $sort_by === 'stock_asc' ? 'selected' : '' ?>>Stock: Low to High</option>
+                                <option value="stock_desc" <?= $sort_by === 'stock_desc' ? 'selected' : '' ?>>Stock: High to Low</option>
+                            </select>
+                        </div>
+                        <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top mt-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <?php if ($has_filters): ?>
+                                    <span class="small text-muted fw-semibold">Active:</span>
+                                    <?php if ($filter_category !== ''): ?>
+                                        <a href="<?= htmlspecialchars(buildProductsUrl($active_filters, ['category' => '']), ENT_QUOTES, 'UTF-8') ?>" class="active-filter-chip">
+                                            <?= htmlspecialchars($filter_category, ENT_QUOTES, 'UTF-8') ?> &times;
+                                        </a>
+                                    <?php endif; ?>
+                                    <?php if ($filter_size !== ''): ?>
+                                        <a href="<?= htmlspecialchars(buildProductsUrl($active_filters, ['size' => '']), ENT_QUOTES, 'UTF-8') ?>" class="active-filter-chip">
+                                            Size <?= htmlspecialchars($filter_size, ENT_QUOTES, 'UTF-8') ?> &times;
+                                        </a>
+                                    <?php endif; ?>
+                                    <?php if ($filter_color !== ''): ?>
+                                        <a href="<?= htmlspecialchars(buildProductsUrl($active_filters, ['color' => '']), ENT_QUOTES, 'UTF-8') ?>" class="active-filter-chip">
+                                            <?= htmlspecialchars($filter_color, ENT_QUOTES, 'UTF-8') ?> &times;
+                                        </a>
+                                    <?php endif; ?>
+                                    <?php if ($filter_status !== ''): ?>
+                                        <a href="<?= htmlspecialchars(buildProductsUrl($active_filters, ['status' => '']), ENT_QUOTES, 'UTF-8') ?>" class="active-filter-chip">
+                                            <?= htmlspecialchars(ucwords(str_replace('_', ' ', $filter_status)), ENT_QUOTES, 'UTF-8') ?> &times;
+                                        </a>
+                                    <?php endif; ?>
+                                <?php else: ?>
+                                    <span class="small text-muted">Filter by category, size, color, stock status, or sort order.</span>
+                                <?php endif; ?>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <?php if ($has_filters): ?>
+                                    <a href="<?= htmlspecialchars(buildProductsUrl(['view' => $view_mode === 'cards' ? 'cards' : '']), ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline-secondary btn-sm">Reset</a>
+                                <?php endif; ?>
+                                <button type="submit" class="btn btn-primary btn-sm px-4">
+                                    <i class="bi bi-sliders me-1" aria-hidden="true"></i>Apply Filters
+                                </button>
+                            </div>
                         </div>
                     </form>
                 </search>
@@ -244,14 +393,14 @@ include __DIR__ . '/includes/sidebar.php';
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <div class="btn-group btn-group-sm" role="group" aria-label="Switch catalog view">
                         <a
-                            href="<?= htmlspecialchars(buildProductsUrl($search, $filter_category, 'table'), ENT_QUOTES, 'UTF-8') ?>"
+                            href="<?= htmlspecialchars(buildProductsUrl($active_filters, ['view' => '']), ENT_QUOTES, 'UTF-8') ?>"
                             class="btn <?= $view_mode === 'table' ? 'btn-primary' : 'btn-outline-secondary' ?>"
                             <?= $view_mode === 'table' ? 'aria-current="page"' : '' ?>
                         >
                             <i class="bi bi-table me-1" aria-hidden="true"></i>Table
                         </a>
                         <a
-                            href="<?= htmlspecialchars(buildProductsUrl($search, $filter_category, 'cards'), ENT_QUOTES, 'UTF-8') ?>"
+                            href="<?= htmlspecialchars(buildProductsUrl($active_filters, ['view' => 'cards']), ENT_QUOTES, 'UTF-8') ?>"
                             class="btn <?= $view_mode === 'cards' ? 'btn-primary' : 'btn-outline-secondary' ?>"
                             <?= $view_mode === 'cards' ? 'aria-current="page"' : '' ?>
                         >
@@ -297,10 +446,15 @@ include __DIR__ . '/includes/sidebar.php';
                         <div class="row g-3">
                             <?php foreach ($products as $product): ?>
                                 <?php
-                                    $qty      = (int) $product['quantity'];
-                                    $status   = getStockStatus($qty, $low_stock_threshold);
-                                    $has_img  = productImageExists($product['image_path'] ?? null);
-                                    $profit   = (float) $product['selling_price'] - (float) $product['purchase_price'];
+                                    $pid        = (int) $product['id'];
+                                    $qty        = (int) $product['quantity'];
+                                    $status     = getStockStatus($qty, $low_stock_threshold);
+                                    $has_img    = productImageExists($product['image_path'] ?? null);
+                                    $disc_pct   = (int) ($product['discount_percent'] ?? 0);
+                                    $orig_price = (float) $product['selling_price'];
+                                    $net_price  = getDiscountedPrice($orig_price, $disc_pct);
+                                    $profit     = $net_price - (float) $product['purchase_price'];
+                                    $photo_cnt  = ($has_img ? 1 : 0) + (int) ($gallery_counts[$pid] ?? 0);
                                 ?>
                                 <div class="col-12 col-sm-6 col-xl-4 col-xxl-3">
                                     <article class="product-grid-card">
@@ -318,21 +472,39 @@ include __DIR__ . '/includes/sidebar.php';
                                                 </div>
                                             <?php endif; ?>
 
-                                            <span class="badge <?= $status['class'] ?> product-card-status-badge d-inline-flex align-items-center gap-1">
-                                                <i class="bi <?= $status['icon'] ?>" aria-hidden="true"></i>
-                                                <span><?= htmlspecialchars($status['label'], ENT_QUOTES, 'UTF-8') ?></span>
-                                            </span>
+                                            <?php if ($disc_pct > 0): ?>
+                                                <span class="badge bg-danger product-card-status-badge fw-bold">
+                                                    <?= $disc_pct ?>% OFF
+                                                </span>
+                                            <?php else: ?>
+                                                <span class="badge <?= $status['class'] ?> product-card-status-badge d-inline-flex align-items-center gap-1">
+                                                    <i class="bi <?= $status['icon'] ?>" aria-hidden="true"></i>
+                                                    <span><?= htmlspecialchars($status['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                                                </span>
+                                            <?php endif; ?>
                                             <span class="product-card-size-badge">
                                                 <?= htmlspecialchars($product['size'], ENT_QUOTES, 'UTF-8') ?>
                                             </span>
+                                            <?php if ($photo_cnt > 1): ?>
+                                                <span class="product-card-photo-count">
+                                                    <i class="bi bi-images me-1" aria-hidden="true"></i><?= $photo_cnt ?>
+                                                </span>
+                                            <?php endif; ?>
                                         </div>
 
                                         <div class="p-3 d-flex flex-column flex-grow-1">
-                                            <span class="small text-primary fw-semibold mb-1">
-                                                <?= htmlspecialchars($product['category'], ENT_QUOTES, 'UTF-8') ?>
-                                            </span>
+                                            <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                                                <span class="small text-primary fw-semibold">
+                                                    <?= htmlspecialchars($product['category'], ENT_QUOTES, 'UTF-8') ?>
+                                                </span>
+                                                <?php if ($disc_pct > 0): ?>
+                                                    <span class="badge <?= $status['class'] ?>"><?= htmlspecialchars($status['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                                                <?php endif; ?>
+                                            </div>
                                             <h3 class="h6 fw-bold mb-1">
-                                                <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>
+                                                <a href="product.php?id=<?= $pid ?>" class="text-dark text-decoration-none">
+                                                    <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>
+                                                </a>
                                             </h3>
                                             <p class="small text-muted mb-2">
                                                 Color: <?= htmlspecialchars($product['color'], ENT_QUOTES, 'UTF-8') ?>
@@ -341,18 +513,33 @@ include __DIR__ . '/includes/sidebar.php';
                                             </p>
 
                                             <div class="d-flex justify-content-between align-items-baseline mt-auto pt-2 border-top">
-                                                <span class="product-card-price">$<?= number_format((float) $product['selling_price'], 2) ?></span>
+                                                <div>
+                                                    <span class="product-card-price<?= $disc_pct > 0 ? ' text-danger' : '' ?>">
+                                                        <?= htmlspecialchars(formatPKR($net_price), ENT_QUOTES, 'UTF-8') ?>
+                                                    </span>
+                                                    <?php if ($disc_pct > 0): ?>
+                                                        <del class="small text-muted ms-1 stat-value"><?= htmlspecialchars(formatPKR($orig_price), ENT_QUOTES, 'UTF-8') ?></del>
+                                                    <?php endif; ?>
+                                                </div>
                                                 <span class="small text-muted stat-value">
-                                                    Cost $<?= number_format((float) $product['purchase_price'], 2) ?>
+                                                    Cost <?= htmlspecialchars(formatPKR((float) $product['purchase_price']), ENT_QUOTES, 'UTF-8') ?>
                                                     <?php if ($profit >= 0): ?>
-                                                        &middot; <span class="text-success">+$<?= number_format($profit, 2) ?></span>
+                                                        &middot; <span class="text-success"><?= htmlspecialchars(formatPKR($profit, true), ENT_QUOTES, 'UTF-8') ?></span>
                                                     <?php endif; ?>
                                                 </span>
                                             </div>
 
                                             <div class="d-flex flex-wrap gap-1 mt-3">
                                                 <a
-                                                    href="add_stock.php?product_id=<?= (int) $product['id'] ?>"
+                                                    href="product.php?id=<?= $pid ?>"
+                                                    class="btn btn-sm btn-outline-secondary"
+                                                    title="View Public Product Page"
+                                                    aria-label="View public page for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                >
+                                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                                </a>
+                                                <a
+                                                    href="add_stock.php?product_id=<?= $pid ?>"
                                                     class="btn btn-sm btn-outline-success flex-grow-1"
                                                     aria-label="Add stock for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
                                                 >
@@ -360,7 +547,7 @@ include __DIR__ . '/includes/sidebar.php';
                                                 </a>
                                                 <?php if ($qty > 0): ?>
                                                     <a
-                                                        href="reduce_stock.php?product_id=<?= (int) $product['id'] ?>"
+                                                        href="reduce_stock.php?product_id=<?= $pid ?>"
                                                         class="btn btn-sm btn-outline-warning text-dark flex-grow-1"
                                                         aria-label="Reduce stock for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
                                                     >
@@ -372,7 +559,7 @@ include __DIR__ . '/includes/sidebar.php';
                                                     </button>
                                                 <?php endif; ?>
                                                 <a
-                                                    href="edit_product.php?id=<?= (int) $product['id'] ?>"
+                                                    href="edit_product.php?id=<?= $pid ?>"
                                                     class="btn btn-sm btn-outline-primary"
                                                     aria-label="Edit <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
                                                 >
@@ -383,7 +570,7 @@ include __DIR__ . '/includes/sidebar.php';
                                                     class="btn btn-sm btn-outline-danger"
                                                     data-bs-toggle="modal"
                                                     data-bs-target="#deleteConfirmModal"
-                                                    data-product-id="<?= (int) $product['id'] ?>"
+                                                    data-product-id="<?= $pid ?>"
                                                     data-product-name="<?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
                                                     data-product-details="<?= htmlspecialchars($product['size'] . ', ' . $product['color'], ENT_QUOTES, 'UTF-8') ?>"
                                                     aria-label="Delete <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
@@ -415,8 +602,8 @@ include __DIR__ . '/includes/sidebar.php';
                                     <th scope="col">Category</th>
                                     <th scope="col">Size</th>
                                     <th scope="col">Color</th>
-                                    <th scope="col" class="text-end">Purchase Price</th>
-                                    <th scope="col" class="text-end">Selling Price</th>
+                                    <th scope="col" class="text-end">Cost (PKR)</th>
+                                    <th scope="col" class="text-end">Price &amp; Off</th>
                                     <th scope="col" class="text-end">Quantity</th>
                                     <th scope="col">Stock Status</th>
                                     <th scope="col">Added On</th>
@@ -426,15 +613,20 @@ include __DIR__ . '/includes/sidebar.php';
                             <tbody>
                                 <?php foreach ($products as $product): ?>
                                     <?php
-                                        $qty     = (int) $product['quantity'];
-                                        $status  = getStockStatus($qty, $low_stock_threshold);
-                                        $has_img = productImageExists($product['image_path'] ?? null);
-                                        $added   = !empty($product['created_at'])
+                                        $pid        = (int) $product['id'];
+                                        $qty        = (int) $product['quantity'];
+                                        $status     = getStockStatus($qty, $low_stock_threshold);
+                                        $has_img    = productImageExists($product['image_path'] ?? null);
+                                        $disc_pct   = (int) ($product['discount_percent'] ?? 0);
+                                        $orig_price = (float) $product['selling_price'];
+                                        $net_price  = getDiscountedPrice($orig_price, $disc_pct);
+                                        $photo_cnt  = ($has_img ? 1 : 0) + (int) ($gallery_counts[$pid] ?? 0);
+                                        $added      = !empty($product['created_at'])
                                             ? date('d M Y', strtotime((string) $product['created_at']))
                                             : '—';
                                     ?>
                                     <tr<?= $status['row_class'] !== '' ? ' class="' . $status['row_class'] . '"' : '' ?>>
-                                        <td class="text-muted stat-value"><?= (int) $product['id'] ?></td>
+                                        <td class="text-muted stat-value"><?= $pid ?></td>
                                         <th scope="row" class="fw-semibold">
                                             <div class="d-flex align-items-center gap-2">
                                                 <?php if ($has_img): ?>
@@ -449,7 +641,16 @@ include __DIR__ . '/includes/sidebar.php';
                                                         <i class="bi bi-bag"></i>
                                                     </span>
                                                 <?php endif; ?>
-                                                <span><?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?></span>
+                                                <div>
+                                                    <a href="product.php?id=<?= $pid ?>" class="text-dark text-decoration-none">
+                                                        <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>
+                                                    </a>
+                                                    <?php if ($photo_cnt > 1): ?>
+                                                        <div class="small text-muted fw-normal">
+                                                            <i class="bi bi-images me-1" aria-hidden="true"></i><?= $photo_cnt ?> photos
+                                                        </div>
+                                                    <?php endif; ?>
+                                                </div>
                                             </div>
                                         </th>
                                         <td><?= htmlspecialchars($product['category'], ENT_QUOTES, 'UTF-8') ?></td>
@@ -459,8 +660,18 @@ include __DIR__ . '/includes/sidebar.php';
                                             </span>
                                         </td>
                                         <td><?= htmlspecialchars($product['color'], ENT_QUOTES, 'UTF-8') ?></td>
-                                        <td class="text-end stat-value">$<?= number_format((float) $product['purchase_price'], 2) ?></td>
-                                        <td class="text-end fw-semibold stat-value">$<?= number_format((float) $product['selling_price'], 2) ?></td>
+                                        <td class="text-end stat-value text-nowrap"><?= htmlspecialchars(formatPKR((float) $product['purchase_price']), ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td class="text-end fw-semibold stat-value text-nowrap">
+                                            <span class="<?= $disc_pct > 0 ? 'text-danger' : '' ?>">
+                                                <?= htmlspecialchars(formatPKR($net_price), ENT_QUOTES, 'UTF-8') ?>
+                                            </span>
+                                            <?php if ($disc_pct > 0): ?>
+                                                <div class="small fw-normal">
+                                                    <del class="text-muted"><?= htmlspecialchars(formatPKR($orig_price), ENT_QUOTES, 'UTF-8') ?></del>
+                                                    <span class="badge bg-danger ms-1"><?= $disc_pct ?>% OFF</span>
+                                                </div>
+                                            <?php endif; ?>
+                                        </td>
                                         <td class="text-end fw-semibold stat-value"><?= number_format($qty) ?></td>
                                         <td>
                                             <span class="badge <?= $status['class'] ?> d-inline-flex align-items-center gap-1">
@@ -472,7 +683,15 @@ include __DIR__ . '/includes/sidebar.php';
                                         <td class="text-end text-nowrap">
                                             <div class="d-inline-flex gap-1">
                                                 <a
-                                                    href="add_stock.php?product_id=<?= (int) $product['id'] ?>"
+                                                    href="product.php?id=<?= $pid ?>"
+                                                    class="btn btn-sm btn-outline-secondary"
+                                                    title="View Public Product Page"
+                                                    aria-label="View public page for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                >
+                                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                                </a>
+                                                <a
+                                                    href="add_stock.php?product_id=<?= $pid ?>"
                                                     class="btn btn-sm btn-outline-success"
                                                     aria-label="Add stock for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
                                                 >
@@ -480,7 +699,7 @@ include __DIR__ . '/includes/sidebar.php';
                                                 </a>
                                                 <?php if ($qty > 0): ?>
                                                     <a
-                                                        href="reduce_stock.php?product_id=<?= (int) $product['id'] ?>"
+                                                        href="reduce_stock.php?product_id=<?= $pid ?>"
                                                         class="btn btn-sm btn-outline-warning text-dark"
                                                         aria-label="Reduce stock for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
                                                     >
@@ -498,7 +717,7 @@ include __DIR__ . '/includes/sidebar.php';
                                                     </button>
                                                 <?php endif; ?>
                                                 <a
-                                                    href="edit_product.php?id=<?= (int) $product['id'] ?>"
+                                                    href="edit_product.php?id=<?= $pid ?>"
                                                     class="btn btn-sm btn-outline-primary"
                                                     aria-label="Edit <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
                                                 >
@@ -509,7 +728,7 @@ include __DIR__ . '/includes/sidebar.php';
                                                     class="btn btn-sm btn-outline-danger"
                                                     data-bs-toggle="modal"
                                                     data-bs-target="#deleteConfirmModal"
-                                                    data-product-id="<?= (int) $product['id'] ?>"
+                                                    data-product-id="<?= $pid ?>"
                                                     data-product-name="<?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
                                                     data-product-details="<?= htmlspecialchars($product['size'] . ', ' . $product['color'], ENT_QUOTES, 'UTF-8') ?>"
                                                     aria-label="Delete <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>"
@@ -561,6 +780,10 @@ include __DIR__ . '/includes/sidebar.php';
                         <input type="hidden" name="id" id="delete-product-id" value="">
                         <input type="hidden" name="search" value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="category" value="<?= htmlspecialchars($filter_category, ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="size" value="<?= htmlspecialchars($filter_size, ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="color" value="<?= htmlspecialchars($filter_color, ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="status" value="<?= htmlspecialchars($filter_status, ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="sort" value="<?= htmlspecialchars($sort_by !== 'newest' ? $sort_by : '', ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="view" value="<?= htmlspecialchars($view_mode, ENT_QUOTES, 'UTF-8') ?>">
                         <button type="submit" class="btn btn-danger">
                             <i class="bi bi-trash me-1" aria-hidden="true"></i>

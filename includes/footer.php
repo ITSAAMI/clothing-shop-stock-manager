@@ -20,7 +20,7 @@
                         </span>
                     </div>
                     <p class="small mb-0" style="color: #cbd5e1; max-width: 36ch;">
-                        StyleStock Clothing Store — Everyday retail inventory, sales tracking, and live customer catalog.
+                        StyleStock Pakistan &mdash; Liberty Market, Lahore. Bridal wear, ethnic apparel, sales tracking, and live online storefront.
                     </p>
                 </div>
 
@@ -49,7 +49,7 @@
             </div>
 
             <div class="app-footer-bottom pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-                <span>&copy; <?= htmlspecialchars(date('Y'), ENT_QUOTES, 'UTF-8') ?> StyleStock &mdash; Clothing Shop Stock Management System</span>
+                <span>&copy; <?= htmlspecialchars(date('Y'), ENT_QUOTES, 'UTF-8') ?> StyleStock Pakistan &mdash; Liberty Market, Lahore</span>
                 <div class="d-flex align-items-center gap-3">
                     <a class="app-footer-link py-0" href="store.php">
                         <i class="bi bi-shop me-1" aria-hidden="true"></i>Customer Storefront

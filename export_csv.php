@@ -60,19 +60,21 @@ try {
             'Category',
             'Size',
             'Color',
-            'Purchase Price ($)',
-            'Selling Price ($)',
+            'Purchase Price (PKR)',
+            'Selling Price (PKR)',
+            'Discount (%)',
+            'Net Price (PKR)',
             'Quantity',
             'Stock Status',
-            'Total Cost Value ($)',
-            'Total Retail Value ($)',
-            'Potential Profit ($)',
+            'Total Cost Value (PKR)',
+            'Total Retail Value (PKR)',
+            'Potential Profit (PKR)',
             'Added Date',
         ];
 
         if ($category !== '') {
             $stmt = $conn->prepare("
-                SELECT id, product_name, category, size, color, purchase_price, selling_price, quantity, created_at
+                SELECT id, product_name, category, size, color, purchase_price, selling_price, discount_percent, quantity, created_at
                 FROM products
                 WHERE category = ?
                 ORDER BY category ASC, product_name ASC
@@ -80,7 +82,7 @@ try {
             $stmt->bind_param('s', $category);
         } else {
             $stmt = $conn->prepare("
-                SELECT id, product_name, category, size, color, purchase_price, selling_price, quantity, created_at
+                SELECT id, product_name, category, size, color, purchase_price, selling_price, discount_percent, quantity, created_at
                 FROM products
                 ORDER BY category ASC, product_name ASC
             ");
@@ -93,9 +95,11 @@ try {
             $qty    = (int) $p['quantity'];
             $buy    = (float) $p['purchase_price'];
             $sell   = (float) $p['selling_price'];
+            $disc   = (int) ($p['discount_percent'] ?? 0);
+            $net    = getDiscountedPrice($sell, $disc);
             $status = $qty <= 0 ? 'Out of Stock' : ($qty <= $threshold ? 'Low Stock' : 'In Stock');
             $cost_v = $buy * $qty;
-            $ret_v  = $sell * $qty;
+            $ret_v  = $net * $qty;
             $pot_p  = $ret_v - $cost_v;
 
             $rows[] = [
@@ -104,13 +108,15 @@ try {
                 sanitizeCsvCell((string) $p['category']),
                 sanitizeCsvCell((string) $p['size']),
                 sanitizeCsvCell((string) $p['color']),
-                number_format($buy, 2, '.', ''),
-                number_format($sell, 2, '.', ''),
+                number_format($buy, 0, '.', ''),
+                number_format($sell, 0, '.', ''),
+                $disc,
+                number_format($net, 0, '.', ''),
                 $qty,
                 $status,
-                number_format($cost_v, 2, '.', ''),
-                number_format($ret_v, 2, '.', ''),
-                number_format($pot_p, 2, '.', ''),
+                number_format($cost_v, 0, '.', ''),
+                number_format($ret_v, 0, '.', ''),
+                number_format($pot_p, 0, '.', ''),
                 date('Y-m-d', strtotime((string) $p['created_at'])),
             ];
         }
@@ -125,8 +131,8 @@ try {
             'Current Qty',
             'Min Stock Level',
             'Status',
-            'Purchase Price ($)',
-            'Selling Price ($)',
+            'Purchase Price (PKR)',
+            'Selling Price (PKR)',
         ];
 
         $stmt = $conn->prepare("
@@ -167,10 +173,10 @@ try {
             'Size',
             'Color',
             'Qty Sold',
-            'Unit Cost ($)',
-            'Unit Selling Price ($)',
-            'Total Revenue ($)',
-            'Net Profit ($)',
+            'Unit Cost (PKR)',
+            'Unit Selling Price (PKR)',
+            'Total Revenue (PKR)',
+            'Net Profit (PKR)',
             'Notes',
         ];
 

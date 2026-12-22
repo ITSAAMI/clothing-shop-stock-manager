@@ -12,18 +12,15 @@ requireShopkeeperAuth();
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/upload_helper.php';
 
-// Preserve any active search, category, and view mode when redirecting back to products.php
-$search       = trim((string) ($_POST['search'] ?? ''));
-$category     = trim((string) ($_POST['category'] ?? ''));
-$view         = ($_POST['view'] ?? '') === 'cards' ? 'cards' : '';
-$redirect_qs  = [];
-if ($search !== '') {
-    $redirect_qs['search'] = $search;
+// Preserve any active filters and view mode when redirecting back to products.php
+$redirect_qs = [];
+foreach (['search', 'category', 'size', 'color', 'status', 'sort'] as $fk) {
+    $val = trim((string) ($_POST[$fk] ?? ''));
+    if ($val !== '') {
+        $redirect_qs[$fk] = $val;
+    }
 }
-if ($category !== '') {
-    $redirect_qs['category'] = $category;
-}
-if ($view === 'cards') {
+if (($_POST['view'] ?? '') === 'cards') {
     $redirect_qs['view'] = 'cards';
 }
 $redirect_url = 'products.php' . ($redirect_qs !== [] ? '?' . http_build_query($redirect_qs) : '');
@@ -72,6 +69,13 @@ try {
         exit;
     }
 
+    // Fetch extra gallery paths before cascade delete removes `product_images` rows
+    $gal_stmt = $conn->prepare('SELECT image_path FROM product_images WHERE product_id = ?');
+    $gal_stmt->bind_param('i', $product_id);
+    $gal_stmt->execute();
+    $gal_rows = $gal_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $gal_stmt->close();
+
     // 6. Delete the exact product using a prepared statement (always include WHERE id = ?)
     $delete_stmt = $conn->prepare('DELETE FROM products WHERE id = ?');
     $delete_stmt->bind_param('i', $product_id);
@@ -80,8 +84,11 @@ try {
     $delete_stmt->close();
 
     if ($deleted_rows > 0) {
-        // Also remove the product photo from disk if one was uploaded
+        // Also remove user-uploaded cover & gallery photos from disk
         deleteProductImage($product['image_path'] ?? null);
+        foreach ($gal_rows as $gr) {
+            deleteProductImage($gr['image_path'] ?? null);
+        }
 
         $_SESSION['flash_success'] = sprintf(
             'Product "%s" (%s, %s) was deleted successfully.',

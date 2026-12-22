@@ -30,6 +30,7 @@ $sizes = [
     '34',
     '36',
     'Free Size',
+    'Unstitched',
 ];
 
 // Create a CSRF security token for this session if one does not exist yet
@@ -47,14 +48,16 @@ $errors        = [];
 $general_error = $db_error;
 
 $form = [
-    'product_name'   => '',
-    'category'       => '',
-    'size'           => '',
-    'color'          => '',
-    'purchase_price' => '',
-    'selling_price'  => '',
-    'quantity'       => '',
+    'product_name'     => '',
+    'category'         => '',
+    'size'             => '',
+    'color'            => '',
+    'purchase_price'   => '',
+    'selling_price'    => '',
+    'discount_percent' => '0',
+    'quantity'         => '',
 ];
+$existing_gallery = [];
 
 // 1. Load the existing product from MySQL using a prepared statement
 if ($product_id === false || $product_id <= 0) {
@@ -62,7 +65,7 @@ if ($product_id === false || $product_id <= 0) {
 } elseif ($conn instanceof mysqli) {
     try {
         $select_sql = "
-            SELECT id, product_name, category, size, color, purchase_price, selling_price, quantity, image_path, created_at
+            SELECT id, product_name, category, size, color, purchase_price, selling_price, discount_percent, quantity, image_path, created_at
             FROM products
             WHERE id = ?
         ";
@@ -76,13 +79,21 @@ if ($product_id === false || $product_id <= 0) {
             $not_found = true;
         } else {
             // Pre-fill form fields with current database values
-            $form['product_name']   = (string) $product['product_name'];
-            $form['category']       = (string) $product['category'];
-            $form['size']           = (string) $product['size'];
-            $form['color']          = (string) $product['color'];
-            $form['purchase_price'] = number_format((float) $product['purchase_price'], 2, '.', '');
-            $form['selling_price']  = number_format((float) $product['selling_price'], 2, '.', '');
-            $form['quantity']       = (string) ((int) $product['quantity']);
+            $form['product_name']     = (string) $product['product_name'];
+            $form['category']         = (string) $product['category'];
+            $form['size']             = (string) $product['size'];
+            $form['color']            = (string) $product['color'];
+            $form['purchase_price']   = number_format((float) $product['purchase_price'], 0, '.', '');
+            $form['selling_price']    = number_format((float) $product['selling_price'], 0, '.', '');
+            $form['discount_percent'] = (string) ((int) ($product['discount_percent'] ?? 0));
+            $form['quantity']         = (string) ((int) $product['quantity']);
+
+            // Load additional gallery photos from product_images
+            $gal_stmt = $conn->prepare('SELECT id, image_path FROM product_images WHERE product_id = ? ORDER BY sort_order ASC, id ASC');
+            $gal_stmt->bind_param('i', $product_id);
+            $gal_stmt->execute();
+            $existing_gallery = $gal_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+            $gal_stmt->close();
 
             // Preserve any custom category/size already saved in the database
             if ($form['category'] !== '' && !in_array($form['category'], $categories, true)) {
@@ -108,9 +119,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$not_found) {
         $form['category']       = trim((string) ($_POST['category'] ?? ''));
         $form['size']           = trim((string) ($_POST['size'] ?? ''));
         $form['color']          = trim((string) ($_POST['color'] ?? ''));
-        $form['purchase_price'] = trim((string) ($_POST['purchase_price'] ?? ''));
-        $form['selling_price']  = trim((string) ($_POST['selling_price'] ?? ''));
-        $form['quantity']       = trim((string) ($_POST['quantity'] ?? ''));
+        $form['purchase_price']   = trim((string) ($_POST['purchase_price'] ?? ''));
+        $form['selling_price']    = trim((string) ($_POST['selling_price'] ?? ''));
+        $form['discount_percent'] = trim((string) ($_POST['discount_percent'] ?? '0'));
+        $form['quantity']         = trim((string) ($_POST['quantity'] ?? ''));
 
         // Validate every field on the server
         if ($form['product_name'] === '') {
@@ -145,20 +157,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$not_found) {
             $errors['selling_price'] = 'Selling price must be between 0.00 and 99,999,999.99.';
         }
 
+        $discount_int = ($form['discount_percent'] === '') ? 0 : filter_var($form['discount_percent'], FILTER_VALIDATE_INT);
+        if ($discount_int === false || $discount_int < 0 || $discount_int > 90) {
+            $errors['discount_percent'] = 'Discount must be a whole percentage between 0 and 90.';
+        }
+
         $quantity_int = filter_var($form['quantity'], FILTER_VALIDATE_INT);
         if ($form['quantity'] === '' || $quantity_int === false || $quantity_int < 0) {
             $errors['quantity'] = 'Quantity must be a whole number of 0 or more.';
         }
 
-        // Update MySQL using a prepared statement when validation passes
+        // Update MySQL + multi-image gallery inside a transaction when validation passes
         if (empty($errors) && $general_error === '') {
-            $upload = handleProductImageUpload('product_image');
+            $upload         = handleProductImageUpload('product_image');
+            $gallery_upload = ($upload['error'] === '') ? handleMultipleProductImageUploads('gallery_images', 5) : ['paths' => [], 'error' => ''];
+
             if ($upload['error'] !== '') {
                 $errors['product_image'] = $upload['error'];
+            } elseif ($gallery_upload['error'] !== '') {
+                deleteProductImage($upload['path']);
+                $errors['gallery_images'] = $gallery_upload['error'];
             } else {
                 $old_image_path = isset($product['image_path']) ? (string) $product['image_path'] : null;
                 $remove_image   = isset($_POST['remove_image']) && $_POST['remove_image'] === '1';
                 $new_image_path = $old_image_path;
+                $new_gallery    = $gallery_upload['paths'];
 
                 if ($upload['path'] !== null) {
                     $new_image_path = $upload['path'];
@@ -166,37 +189,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$not_found) {
                     $new_image_path = null;
                 }
 
+                $remove_gallery_ids = [];
+                if (isset($_POST['remove_gallery_ids']) && is_array($_POST['remove_gallery_ids'])) {
+                    foreach ($_POST['remove_gallery_ids'] as $rid) {
+                        $rid_int = filter_var($rid, FILTER_VALIDATE_INT);
+                        if ($rid_int !== false && $rid_int > 0) {
+                            $remove_gallery_ids[] = (int) $rid_int;
+                        }
+                    }
+                }
+
                 if (!($conn instanceof mysqli)) {
                     deleteProductImage($upload['path']);
+                    foreach ($new_gallery as $ng) {
+                        deleteProductImage($ng);
+                    }
                     $general_error = 'Store service is temporarily unavailable. Please try again in a moment.';
                 } else {
                     try {
+                        $conn->begin_transaction();
+
                         $purchase_price_val = round((float) $form['purchase_price'], 2);
                         $selling_price_val  = round((float) $form['selling_price'], 2);
+                        $discount_val       = (int) $discount_int;
                         $quantity_val       = (int) $quantity_int;
 
                         $update_sql = "
                             UPDATE products
-                            SET product_name   = ?,
-                                category       = ?,
-                                size           = ?,
-                                color          = ?,
-                                purchase_price = ?,
-                                selling_price  = ?,
-                                quantity       = ?,
-                                image_path     = ?
+                            SET product_name     = ?,
+                                category         = ?,
+                                size             = ?,
+                                color            = ?,
+                                purchase_price   = ?,
+                                selling_price    = ?,
+                                discount_percent = ?,
+                                quantity         = ?,
+                                image_path       = ?
                             WHERE id = ?
                         ";
                         $stmt = $conn->prepare($update_sql);
-                        // Type string: 4 strings (ssss), 2 decimals (dd), int qty (i), image_path (s), int id (i)
                         $stmt->bind_param(
-                            'ssssddisi',
+                            'ssssddiisi',
                             $form['product_name'],
                             $form['category'],
                             $form['size'],
                             $form['color'],
                             $purchase_price_val,
                             $selling_price_val,
+                            $discount_val,
                             $quantity_val,
                             $new_image_path,
                             $product_id
@@ -204,9 +244,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$not_found) {
                         $stmt->execute();
                         $stmt->close();
 
-                        // Clean up the replaced or removed old image file from disk
+                        // Remove selected gallery photos cleanly
+                        $removed_paths = [];
+                        if (count($remove_gallery_ids) > 0) {
+                            $del_gal = $conn->prepare('DELETE FROM product_images WHERE id = ? AND product_id = ?');
+                            foreach ($existing_gallery as $eg) {
+                                if (in_array((int) $eg['id'], $remove_gallery_ids, true)) {
+                                    $eg_id = (int) $eg['id'];
+                                    $del_gal->bind_param('ii', $eg_id, $product_id);
+                                    $del_gal->execute();
+                                    $removed_paths[] = (string) $eg['image_path'];
+                                }
+                            }
+                            $del_gal->close();
+                        }
+
+                        // Insert newly uploaded gallery photos
+                        if (count($new_gallery) > 0) {
+                            $max_stmt = $conn->prepare('SELECT COALESCE(MAX(sort_order), 0) AS mx FROM product_images WHERE product_id = ?');
+                            $max_stmt->bind_param('i', $product_id);
+                            $max_stmt->execute();
+                            $next_order = (int) $max_stmt->get_result()->fetch_assoc()['mx'] + 1;
+                            $max_stmt->close();
+
+                            $ins_gal = $conn->prepare('INSERT INTO product_images (product_id, image_path, sort_order) VALUES (?, ?, ?)');
+                            foreach ($new_gallery as $ng) {
+                                $ins_gal->bind_param('isi', $product_id, $ng, $next_order);
+                                $ins_gal->execute();
+                                $next_order++;
+                            }
+                            $ins_gal->close();
+                        }
+
+                        $conn->commit();
+
+                        // Clean up old replaced/removed files from disk
                         if ($old_image_path !== null && $old_image_path !== '' && $old_image_path !== $new_image_path) {
                             deleteProductImage($old_image_path);
+                        }
+                        foreach ($removed_paths as $rp) {
+                            deleteProductImage($rp);
                         }
 
                         $_SESSION['flash_success'] = sprintf(
@@ -217,7 +294,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$not_found) {
                         header('Location: products.php');
                         exit;
                     } catch (mysqli_sql_exception $e) {
+                        try {
+                            $conn->rollback();
+                        } catch (Throwable $ignored) {
+                        }
                         deleteProductImage($upload['path']);
+                        foreach ($new_gallery as $ng) {
+                            deleteProductImage($ng);
+                        }
                         $general_error = 'Could not save product changes right now. Please try again.';
                     }
                 }
@@ -397,9 +481,9 @@ include __DIR__ . '/includes/sidebar.php';
                                     </div>
 
                                     <!-- Purchase Price -->
-                                    <div class="col-12 col-md-4">
+                                    <div class="col-12 col-sm-6 col-md-3">
                                         <label for="purchase_price" class="form-label fw-semibold">
-                                            Purchase Price ($) <span class="text-danger" aria-hidden="true">*</span>
+                                            Purchase Price (Rs.) <span class="text-danger" aria-hidden="true">*</span>
                                         </label>
                                         <input
                                             type="number"
@@ -407,8 +491,8 @@ include __DIR__ . '/includes/sidebar.php';
                                             name="purchase_price"
                                             min="0"
                                             max="99999999.99"
-                                            step="0.01"
-                                            inputmode="decimal"
+                                            step="1"
+                                            inputmode="numeric"
                                             required
                                             class="form-control<?= isset($errors['purchase_price']) ? ' is-invalid' : '' ?>"
                                             value="<?= htmlspecialchars($form['purchase_price'], ENT_QUOTES, 'UTF-8') ?>"
@@ -423,9 +507,9 @@ include __DIR__ . '/includes/sidebar.php';
                                     </div>
 
                                     <!-- Selling Price -->
-                                    <div class="col-12 col-md-4">
+                                    <div class="col-12 col-sm-6 col-md-3">
                                         <label for="selling_price" class="form-label fw-semibold">
-                                            Selling Price ($) <span class="text-danger" aria-hidden="true">*</span>
+                                            Selling Price (Rs.) <span class="text-danger" aria-hidden="true">*</span>
                                         </label>
                                         <input
                                             type="number"
@@ -433,8 +517,8 @@ include __DIR__ . '/includes/sidebar.php';
                                             name="selling_price"
                                             min="0"
                                             max="99999999.99"
-                                            step="0.01"
-                                            inputmode="decimal"
+                                            step="1"
+                                            inputmode="numeric"
                                             required
                                             class="form-control<?= isset($errors['selling_price']) ? ' is-invalid' : '' ?>"
                                             value="<?= htmlspecialchars($form['selling_price'], ENT_QUOTES, 'UTF-8') ?>"
@@ -448,8 +532,33 @@ include __DIR__ . '/includes/sidebar.php';
                                         <?php endif; ?>
                                     </div>
 
+                                    <!-- Discount / Off % -->
+                                    <div class="col-12 col-sm-6 col-md-3">
+                                        <label for="discount_percent" class="form-label fw-semibold">
+                                            Discount / Off (%)
+                                        </label>
+                                        <input
+                                            type="number"
+                                            id="discount_percent"
+                                            name="discount_percent"
+                                            min="0"
+                                            max="90"
+                                            step="1"
+                                            inputmode="numeric"
+                                            class="form-control<?= isset($errors['discount_percent']) ? ' is-invalid' : '' ?>"
+                                            value="<?= htmlspecialchars($form['discount_percent'], ENT_QUOTES, 'UTF-8') ?>"
+                                            aria-invalid="<?= isset($errors['discount_percent']) ? 'true' : 'false' ?>"
+                                            <?= isset($errors['discount_percent']) ? 'aria-describedby="discount_error"' : '' ?>
+                                        >
+                                        <?php if (isset($errors['discount_percent'])): ?>
+                                            <div id="discount_error" class="invalid-feedback">
+                                                <?= htmlspecialchars($errors['discount_percent'], ENT_QUOTES, 'UTF-8') ?>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+
                                     <!-- Quantity -->
-                                    <div class="col-12 col-md-4">
+                                    <div class="col-12 col-sm-6 col-md-3">
                                         <label for="quantity" class="form-label fw-semibold">
                                             Stock Quantity <span class="text-danger" aria-hidden="true">*</span>
                                         </label>
@@ -473,13 +582,13 @@ include __DIR__ . '/includes/sidebar.php';
                                         <?php endif; ?>
                                     </div>
 
-                                    <!-- Product Photo Upload / Replace / Remove -->
+                                    <!-- Primary Product Photo Upload / Replace / Remove -->
                                     <div class="col-12">
                                         <label for="product_image" class="form-label fw-semibold">
-                                            Product Photo <span class="text-muted fw-normal">(Optional)</span>
+                                            Main Product Photo <span class="text-muted fw-normal">(Optional)</span>
                                         </label>
                                         <div id="product_image_hint" class="form-text mt-0 mb-2">
-                                            Upload a new JPG, PNG, or WebP photo (max 2 MB) to replace the current image.
+                                            Upload a new JPG, PNG, or WebP photo (max 2 MB) to replace the cover image.
                                         </div>
 
                                         <?php $has_existing_img = productImageExists($product['image_path'] ?? null); ?>
@@ -515,12 +624,67 @@ include __DIR__ . '/includes/sidebar.php';
                                                     <div class="form-check mt-2">
                                                         <input class="form-check-input" type="checkbox" id="remove_image" name="remove_image" value="1">
                                                         <label class="form-check-label small text-danger" for="remove_image">
-                                                            Remove current product photo
+                                                            Remove current cover photo
                                                         </label>
                                                     </div>
                                                 <?php endif; ?>
                                             </div>
                                         </div>
+                                    </div>
+
+                                    <!-- Multi-Image Gallery Management -->
+                                    <div class="col-12">
+                                        <label for="gallery_images" class="form-label fw-semibold">
+                                            Additional Gallery Photos <span class="text-muted fw-normal">(Add up to 5 more)</span>
+                                        </label>
+                                        <div id="gallery_images_hint" class="form-text mt-0 mb-2">
+                                            Extra photos shown in the multi-image viewer on the customer product page.
+                                        </div>
+
+                                        <?php if (count($existing_gallery) > 0): ?>
+                                            <div class="d-flex flex-wrap gap-3 mb-3">
+                                                <?php foreach ($existing_gallery as $eg): ?>
+                                                    <?php if (productImageExists($eg['image_path'] ?? null)): ?>
+                                                        <div class="border rounded-3 p-2 bg-light text-center" style="width: 110px;">
+                                                            <img
+                                                                src="<?= htmlspecialchars((string) $eg['image_path'], ENT_QUOTES, 'UTF-8') ?>"
+                                                                alt="Gallery photo"
+                                                                class="rounded mb-1"
+                                                                style="width: 88px; height: 68px; object-fit: cover;"
+                                                            >
+                                                            <div class="form-check form-check-inline m-0">
+                                                                <input
+                                                                    class="form-check-input"
+                                                                    type="checkbox"
+                                                                    id="rem_gal_<?= (int) $eg['id'] ?>"
+                                                                    name="remove_gallery_ids[]"
+                                                                    value="<?= (int) $eg['id'] ?>"
+                                                                >
+                                                                <label class="form-check-label small text-danger" for="rem_gal_<?= (int) $eg['id'] ?>">Remove</label>
+                                                            </div>
+                                                        </div>
+                                                    <?php endif; ?>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        <?php endif; ?>
+
+                                        <input
+                                            type="file"
+                                            id="gallery_images"
+                                            name="gallery_images[]"
+                                            multiple
+                                            accept="image/jpeg,image/png,image/webp"
+                                            class="form-control<?= isset($errors['gallery_images']) ? ' is-invalid' : '' ?>"
+                                            aria-invalid="<?= isset($errors['gallery_images']) ? 'true' : 'false' ?>"
+                                            aria-describedby="gallery_images_hint<?= isset($errors['gallery_images']) ? ' gallery_images_error' : '' ?>"
+                                            data-multi-preview="gallery-preview-grid"
+                                        >
+                                        <?php if (isset($errors['gallery_images'])): ?>
+                                            <div id="gallery_images_error" class="invalid-feedback">
+                                                <?= htmlspecialchars($errors['gallery_images'], ENT_QUOTES, 'UTF-8') ?>
+                                            </div>
+                                        <?php endif; ?>
+                                        <div id="gallery-preview-grid" class="d-flex flex-wrap gap-2 mt-2" hidden></div>
                                     </div>
                                 </div>
 

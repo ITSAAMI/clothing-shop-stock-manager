@@ -258,8 +258,8 @@ include __DIR__ . '/includes/sidebar.php';
                         </div>
                         <div>
                             <p class="text-muted small fw-semibold mb-1">Stock Retail Value</p>
-                            <p class="h4 fw-bold stat-value mb-0">$<?= number_format($inv_totals['retail_value'], 2) ?></p>
-                            <p class="small text-muted mb-0 stat-value">Cost: $<?= number_format($inv_totals['cost_value'], 2) ?></p>
+                            <p class="h4 fw-bold stat-value mb-0"><?= htmlspecialchars(formatPKR($inv_totals['retail_value']), ENT_QUOTES, 'UTF-8') ?></p>
+                            <p class="small text-muted mb-0 stat-value">Cost: <?= htmlspecialchars(formatPKR($inv_totals['cost_value']), ENT_QUOTES, 'UTF-8') ?></p>
                         </div>
                     </div>
                 </div>
@@ -269,12 +269,12 @@ include __DIR__ . '/includes/sidebar.php';
                 <div class="card stat-card h-100">
                     <div class="card-body d-flex align-items-center gap-3">
                         <div class="stat-icon bg-info-subtle text-info-emphasis">
-                            <i class="bi bi-piggy-bank" aria-hidden="true"></i>
+                            <i class="bi bi-wallet2" aria-hidden="true"></i>
                         </div>
                         <div>
                             <p class="text-muted small fw-semibold mb-1">Potential Stock Profit</p>
                             <p class="h4 fw-bold stat-value mb-0 <?= $inv_totals['potential_profit'] < 0 ? 'text-danger' : 'text-primary' ?>">
-                                <?= $inv_totals['potential_profit'] < 0 ? '-' : '' ?>$<?= number_format(abs($inv_totals['potential_profit']), 2) ?>
+                                <?= htmlspecialchars(formatPKR($inv_totals['potential_profit']), ENT_QUOTES, 'UTF-8') ?>
                             </p>
                             <p class="small text-muted mb-0 stat-value"><?= number_format($inv_totals['total_units']) ?> total units</p>
                         </div>
@@ -290,7 +290,7 @@ include __DIR__ . '/includes/sidebar.php';
                         </div>
                         <div>
                             <p class="text-muted small fw-semibold mb-1">Sales Revenue (<?= htmlspecialchars($range_labels[$range], ENT_QUOTES, 'UTF-8') ?>)</p>
-                            <p class="h4 fw-bold stat-value mb-0">$<?= number_format($sales_totals['total_revenue'], 2) ?></p>
+                            <p class="h4 fw-bold stat-value mb-0"><?= htmlspecialchars(formatPKR($sales_totals['total_revenue']), ENT_QUOTES, 'UTF-8') ?></p>
                             <p class="small text-muted mb-0 stat-value"><?= number_format($sales_totals['units_sold']) ?> units sold</p>
                         </div>
                     </div>
@@ -306,7 +306,7 @@ include __DIR__ . '/includes/sidebar.php';
                         <div>
                             <p class="text-muted small fw-semibold mb-1">Net Sales Profit (<?= number_format($sales_margin_pct, 1) ?>%)</p>
                             <p class="h4 fw-bold stat-value mb-0 <?= $sales_totals['total_profit'] < 0 ? 'text-danger' : 'text-success' ?>">
-                                <?= $sales_totals['total_profit'] < 0 ? '-' : '' ?>$<?= number_format(abs($sales_totals['total_profit']), 2) ?>
+                                <?= htmlspecialchars(formatPKR($sales_totals['total_profit']), ENT_QUOTES, 'UTF-8') ?>
                             </p>
                             <p class="small text-muted mb-0 stat-value"><?= number_format($sales_totals['sale_count']) ?> sales</p>
                         </div>
@@ -406,10 +406,10 @@ include __DIR__ . '/includes/sidebar.php';
                                         <th scope="row" class="fw-semibold"><?= htmlspecialchars($cb['category'], ENT_QUOTES, 'UTF-8') ?></th>
                                         <td class="text-end stat-value"><?= number_format((int) $cb['item_count']) ?></td>
                                         <td class="text-end stat-value"><?= number_format((int) $cb['total_units']) ?></td>
-                                        <td class="text-end stat-value">$<?= number_format((float) $cb['cost_value'], 2) ?></td>
-                                        <td class="text-end fw-semibold stat-value">$<?= number_format((float) $cb['retail_value'], 2) ?></td>
+                                        <td class="text-end stat-value"><?= htmlspecialchars(formatPKR((float) $cb['cost_value']), ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td class="text-end fw-semibold stat-value"><?= htmlspecialchars(formatPKR((float) $cb['retail_value']), ENT_QUOTES, 'UTF-8') ?></td>
                                         <td class="text-end fw-semibold stat-value <?= $pot < 0 ? 'text-danger' : 'text-success' ?>">
-                                            <?= $pot < 0 ? '-' : '+' ?>$<?= number_format(abs($pot), 2) ?>
+                                            <?= htmlspecialchars(formatPKR($pot, true), ENT_QUOTES, 'UTF-8') ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -419,10 +419,10 @@ include __DIR__ . '/includes/sidebar.php';
                                     <th scope="row">Total</th>
                                     <td class="text-end fw-bold stat-value"><?= number_format($inv_totals['item_count']) ?></td>
                                     <td class="text-end fw-bold stat-value"><?= number_format($inv_totals['total_units']) ?></td>
-                                    <td class="text-end fw-bold stat-value">$<?= number_format($inv_totals['cost_value'], 2) ?></td>
-                                    <td class="text-end fw-bold stat-value">$<?= number_format($inv_totals['retail_value'], 2) ?></td>
+                                    <td class="text-end fw-bold stat-value"><?= htmlspecialchars(formatPKR($inv_totals['cost_value']), ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td class="text-end fw-bold stat-value"><?= htmlspecialchars(formatPKR($inv_totals['retail_value']), ENT_QUOTES, 'UTF-8') ?></td>
                                     <td class="text-end fw-bold stat-value <?= $inv_totals['potential_profit'] < 0 ? 'text-danger' : 'text-success' ?>">
-                                        <?= $inv_totals['potential_profit'] < 0 ? '-' : '+' ?>$<?= number_format(abs($inv_totals['potential_profit']), 2) ?>
+                                        <?= htmlspecialchars(formatPKR($inv_totals['potential_profit'], true), ENT_QUOTES, 'UTF-8') ?>
                                     </td>
                                 </tr>
                             </tfoot>
@@ -473,9 +473,9 @@ include __DIR__ . '/includes/sidebar.php';
                                                     </div>
                                                 </th>
                                                 <td class="text-end stat-value"><?= number_format((int) $sr['quantity_sold']) ?></td>
-                                                <td class="text-end fw-semibold stat-value">$<?= number_format((float) $sr['total_amount'], 2) ?></td>
+                                                <td class="text-end fw-semibold stat-value"><?= htmlspecialchars(formatPKR((float) $sr['total_amount']), ENT_QUOTES, 'UTF-8') ?></td>
                                                 <td class="text-end fw-semibold stat-value <?= $sp < 0 ? 'text-danger' : 'text-success' ?>">
-                                                    <?= $sp < 0 ? '-' : '+' ?>$<?= number_format(abs($sp), 2) ?>
+                                                    <?= htmlspecialchars(formatPKR($sp, true), ENT_QUOTES, 'UTF-8') ?>
                                                 </td>
                                                 <td class="small text-muted text-nowrap">
                                                     <?= htmlspecialchars(date('d M Y', strtotime((string) $sr['sold_at'])), ENT_QUOTES, 'UTF-8') ?>
@@ -527,7 +527,7 @@ include __DIR__ . '/includes/sidebar.php';
                                                     </div>
                                                 </th>
                                                 <td class="text-end fw-bold stat-value"><?= number_format($rqty) ?></td>
-                                                <td class="text-end stat-value">$<?= number_format((float) $ri['purchase_price'], 2) ?></td>
+                                                <td class="text-end stat-value"><?= htmlspecialchars(formatPKR((float) $ri['purchase_price']), ENT_QUOTES, 'UTF-8') ?></td>
                                                 <td class="text-end d-print-none">
                                                     <a href="add_stock.php?product_id=<?= (int) $ri['id'] ?>" class="btn btn-sm btn-success">
                                                         + Stock

@@ -246,7 +246,7 @@ include __DIR__ . '/includes/sidebar.php';
                                             </span>
                                             <span class="ms-1"><?= htmlspecialchars($item['color'], ENT_QUOTES, 'UTF-8') ?></span>
                                         </td>
-                                        <td class="text-end stat-value">$<?= number_format((float) $item['selling_price'], 2) ?></td>
+                                        <td class="text-end stat-value"><?= htmlspecialchars(formatPKR((float) $item['selling_price']), ENT_QUOTES, 'UTF-8') ?></td>
                                         <td class="text-end fw-bold stat-value"><?= number_format($qty) ?></td>
                                         <td>
                                             <?php if ($is_out): ?>

@@ -39,7 +39,8 @@ function productImageExists(?string $relativePath): bool
 }
 
 /**
- * Deletes a previously uploaded product image safely from disk.
+ * Deletes a previously uploaded user product image safely from disk.
+ * Shared starter catalog photos (`sample_*`) are preserved so other sample items never break.
  */
 function deleteProductImage(?string $relativePath): void
 {
@@ -48,6 +49,10 @@ function deleteProductImage(?string $relativePath): void
     }
 
     $safeFile = basename((string) $relativePath);
+    if (str_starts_with($safeFile, 'sample_')) {
+        return;
+    }
+
     $fullPath = getProductUploadDir() . DIRECTORY_SEPARATOR . $safeFile;
     @unlink($fullPath);
 }
@@ -132,4 +137,130 @@ function handleProductImageUpload(string $fieldName = 'product_image'): array
         'path'  => PRODUCT_UPLOAD_WEB_PREFIX . $filename,
         'error' => '',
     ];
+}
+
+/**
+ * Validates and saves multiple uploaded gallery images from `<input type="file" name="gallery_images[]" multiple>`.
+ * Returns ['paths' => string[], 'error' => string]. Rolls back all saved files if any single file fails validation.
+ */
+function handleMultipleProductImageUploads(string $fieldName = 'gallery_images', int $maxFiles = 5): array
+{
+    if (!isset($_FILES[$fieldName]) || !is_array($_FILES[$fieldName]) || !isset($_FILES[$fieldName]['name']) || !is_array($_FILES[$fieldName]['name'])) {
+        return ['paths' => [], 'error' => ''];
+    }
+
+    $files       = $_FILES[$fieldName];
+    $count       = count($files['name']);
+    $saved_paths = [];
+    $non_empty   = 0;
+
+    for ($i = 0; $i < $count; $i++) {
+        $err = (int) ($files['error'][$i] ?? UPLOAD_ERR_NO_FILE);
+        if ($err === UPLOAD_ERR_NO_FILE) {
+            continue;
+        }
+        $non_empty++;
+        if ($non_empty > $maxFiles) {
+            foreach ($saved_paths as $sp) {
+                deleteProductImage($sp);
+            }
+            return ['paths' => [], 'error' => "You can upload at most {$maxFiles} gallery images at once."];
+        }
+
+        // Reuse the single-file validation pipeline by populating a temporary key in $_FILES
+        $singleKey = '__gallery_tmp_' . $i;
+        $_FILES[$singleKey] = [
+            'name'     => $files['name'][$i] ?? '',
+            'type'     => $files['type'][$i] ?? '',
+            'tmp_name' => $files['tmp_name'][$i] ?? '',
+            'error'    => $err,
+            'size'     => $files['size'][$i] ?? 0,
+        ];
+        $res = handleProductImageUpload($singleKey);
+        unset($_FILES[$singleKey]);
+
+        if ($res['error'] !== '') {
+            foreach ($saved_paths as $sp) {
+                deleteProductImage($sp);
+            }
+            return ['paths' => [], 'error' => 'Gallery photo #' . $non_empty . ': ' . $res['error']];
+        }
+
+        if ($res['path'] !== null) {
+            $saved_paths[] = $res['path'];
+        }
+    }
+
+    return ['paths' => $saved_paths, 'error' => ''];
+}
+
+/**
+ * Loads all valid images for a single product (primary image first, followed by extra `product_images` rows).
+ * Returns an array of ['id' => int|null, 'image_path' => string, 'is_primary' => bool].
+ */
+function getProductGallery(?mysqli $conn, int $productId, ?string $primaryImage = null): array
+{
+    $gallery = [];
+    $seen    = [];
+
+    if (productImageExists($primaryImage)) {
+        $gallery[] = [
+            'id'         => null,
+            'image_path' => (string) $primaryImage,
+            'is_primary' => true,
+        ];
+        $seen[(string) $primaryImage] = true;
+    }
+
+    if ($conn instanceof mysqli && $productId > 0) {
+        try {
+            $stmt = $conn->prepare('SELECT id, image_path FROM product_images WHERE product_id = ? ORDER BY sort_order ASC, id ASC');
+            $stmt->bind_param('i', $productId);
+            $stmt->execute();
+            $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+            $stmt->close();
+
+            foreach ($rows as $r) {
+                $path = (string) ($r['image_path'] ?? '');
+                if (productImageExists($path) && !isset($seen[$path])) {
+                    $gallery[] = [
+                        'id'         => (int) $r['id'],
+                        'image_path' => $path,
+                        'is_primary' => false,
+                    ];
+                    $seen[$path] = true;
+                }
+            }
+        } catch (mysqli_sql_exception $e) {
+            // Gracefully return primary image if product_images table is unavailable
+        }
+    }
+
+    return $gallery;
+}
+
+/**
+ * Returns a map of [product_id => extra_gallery_count] in a single query to avoid N+1 queries on catalog pages.
+ */
+function getProductGalleryCounts(?mysqli $conn): array
+{
+    $counts = [];
+    if (!($conn instanceof mysqli)) {
+        return $counts;
+    }
+
+    try {
+        $stmt = $conn->prepare('SELECT product_id, COUNT(*) AS cnt FROM product_images GROUP BY product_id');
+        $stmt->execute();
+        $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+
+        foreach ($rows as $r) {
+            $counts[(int) $r['product_id']] = (int) $r['cnt'];
+        }
+    } catch (mysqli_sql_exception $e) {
+        // Fallback to empty map cleanly
+    }
+
+    return $counts;
 }

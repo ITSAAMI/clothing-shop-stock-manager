@@ -30,6 +30,7 @@ $sizes = [
     '34',
     '36',
     'Free Size',
+    'Unstitched',
 ];
 
 // Create a CSRF security token for this session if one does not exist yet
@@ -46,13 +47,14 @@ if (!empty($_SESSION['flash_success'])) {
 
 // Default (sticky) form values so valid inputs are preserved if validation fails
 $form = [
-    'product_name'   => '',
-    'category'       => '',
-    'size'           => '',
-    'color'          => '',
-    'purchase_price' => '',
-    'selling_price'  => '',
-    'quantity'       => '',
+    'product_name'     => '',
+    'category'         => '',
+    'size'             => '',
+    'color'            => '',
+    'purchase_price'   => '',
+    'selling_price'    => '',
+    'discount_percent' => '0',
+    'quantity'         => '',
 ];
 
 $errors = [];
@@ -69,9 +71,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $form['category']       = trim((string) ($_POST['category'] ?? ''));
         $form['size']           = trim((string) ($_POST['size'] ?? ''));
         $form['color']          = trim((string) ($_POST['color'] ?? ''));
-        $form['purchase_price'] = trim((string) ($_POST['purchase_price'] ?? ''));
-        $form['selling_price']  = trim((string) ($_POST['selling_price'] ?? ''));
-        $form['quantity']       = trim((string) ($_POST['quantity'] ?? ''));
+        $form['purchase_price']   = trim((string) ($_POST['purchase_price'] ?? ''));
+        $form['selling_price']    = trim((string) ($_POST['selling_price'] ?? ''));
+        $form['discount_percent'] = trim((string) ($_POST['discount_percent'] ?? '0'));
+        $form['quantity']         = trim((string) ($_POST['quantity'] ?? ''));
 
         // 3. Validate each field on the server
         if ($form['product_name'] === '') {
@@ -106,52 +109,86 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors['selling_price'] = 'Selling price must be between 0.00 and 99,999,999.99.';
         }
 
+        $discount_int = ($form['discount_percent'] === '') ? 0 : filter_var($form['discount_percent'], FILTER_VALIDATE_INT);
+        if ($discount_int === false || $discount_int < 0 || $discount_int > 90) {
+            $errors['discount_percent'] = 'Discount must be a whole percentage between 0 and 90.';
+        }
+
         $quantity_int = filter_var($form['quantity'], FILTER_VALIDATE_INT);
         if ($form['quantity'] === '' || $quantity_int === false || $quantity_int < 0) {
             $errors['quantity'] = 'Quantity must be a whole number of 0 or more.';
         }
 
-        // 4. Validate optional product photo and insert into MySQL using a prepared statement
+        // 4. Validate primary + multiple gallery photos and save inside a transaction
         if (empty($errors) && $general_error === '') {
-            $upload = handleProductImageUpload('product_image');
+            $upload         = handleProductImageUpload('product_image');
+            $gallery_upload = ($upload['error'] === '') ? handleMultipleProductImageUploads('gallery_images', 5) : ['paths' => [], 'error' => ''];
+
             if ($upload['error'] !== '') {
                 $errors['product_image'] = $upload['error'];
+            } elseif ($gallery_upload['error'] !== '') {
+                deleteProductImage($upload['path']);
+                $errors['gallery_images'] = $gallery_upload['error'];
             } else {
                 $uploaded_image_path = $upload['path'];
+                $gallery_paths       = $gallery_upload['paths'];
+
+                // If shopkeeper only selected gallery photos without a primary photo, promote the first one
+                if ($uploaded_image_path === null && count($gallery_paths) > 0) {
+                    $uploaded_image_path = array_shift($gallery_paths);
+                }
 
                 if (!($conn instanceof mysqli)) {
                     deleteProductImage($uploaded_image_path);
+                    foreach ($gallery_paths as $gp) {
+                        deleteProductImage($gp);
+                    }
                     $general_error = 'Store service is temporarily unavailable. Please try again in a moment.';
                 } else {
                     try {
+                        $conn->begin_transaction();
+
                         $purchase_price_val = round((float) $form['purchase_price'], 2);
                         $selling_price_val  = round((float) $form['selling_price'], 2);
+                        $discount_val       = (int) $discount_int;
                         $quantity_val       = (int) $quantity_int;
 
                         $sql = "
                             INSERT INTO products
-                                (product_name, category, size, color, purchase_price, selling_price, quantity, image_path)
+                                (product_name, category, size, color, purchase_price, selling_price, discount_percent, quantity, image_path)
                             VALUES
-                                (?, ?, ?, ?, ?, ?, ?, ?)
+                                (?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ";
                         $stmt = $conn->prepare($sql);
-                        // Type string: s = string, d = double/decimal, i = integer, s = image_path (or NULL)
                         $stmt->bind_param(
-                            'ssssddis',
+                            'ssssddiis',
                             $form['product_name'],
                             $form['category'],
                             $form['size'],
                             $form['color'],
                             $purchase_price_val,
                             $selling_price_val,
+                            $discount_val,
                             $quantity_val,
                             $uploaded_image_path
                         );
                         $stmt->execute();
-                        $inserted_id = $stmt->insert_id;
+                        $inserted_id = (int) $stmt->insert_id;
                         $stmt->close();
 
-                        // Save success message and redirect to avoid duplicate submission on refresh
+                        if (count($gallery_paths) > 0) {
+                            $g_stmt = $conn->prepare('INSERT INTO product_images (product_id, image_path, sort_order) VALUES (?, ?, ?)');
+                            $order  = 1;
+                            foreach ($gallery_paths as $gp) {
+                                $g_stmt->bind_param('isi', $inserted_id, $gp, $order);
+                                $g_stmt->execute();
+                                $order++;
+                            }
+                            $g_stmt->close();
+                        }
+
+                        $conn->commit();
+
                         $_SESSION['flash_success'] = sprintf(
                             'Product "%s" (%s, %s) was saved successfully (ID #%d).',
                             $form['product_name'],
@@ -162,7 +199,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         header('Location: add_product.php');
                         exit;
                     } catch (mysqli_sql_exception $e) {
+                        try {
+                            $conn->rollback();
+                        } catch (Throwable $ignored) {
+                        }
                         deleteProductImage($uploaded_image_path);
+                        foreach ($gallery_paths as $gp) {
+                            deleteProductImage($gp);
+                        }
                         $general_error = 'Could not save the product right now. Please try again.';
                     }
                 }
@@ -227,7 +271,7 @@ include __DIR__ . '/includes/sidebar.php';
                                         Product Name <span class="text-danger" aria-hidden="true">*</span>
                                     </label>
                                     <div id="product_name_hint" class="form-text mt-0 mb-1">
-                                        Example: Classic Cotton T-Shirt or Slim Fit Denim Jeans
+                                        Example: Crimson Zardozi Bridal Lehenga or Premium Boski Shalwar Kameez
                                     </div>
                                     <input
                                         type="text"
@@ -335,21 +379,21 @@ include __DIR__ . '/includes/sidebar.php';
                                 </div>
 
                                 <!-- Purchase Price -->
-                                <div class="col-12 col-md-4">
+                                <div class="col-12 col-sm-6 col-md-3">
                                     <label for="purchase_price" class="form-label fw-semibold">
-                                        Purchase Price ($) <span class="text-danger" aria-hidden="true">*</span>
+                                        Purchase Price (Rs.) <span class="text-danger" aria-hidden="true">*</span>
                                     </label>
-                                    <div id="purchase_price_hint" class="form-text mt-0 mb-1">Supplier cost per item</div>
+                                    <div id="purchase_price_hint" class="form-text mt-0 mb-1">Supplier cost in PKR</div>
                                     <input
                                         type="number"
                                         id="purchase_price"
                                         name="purchase_price"
                                         min="0"
                                         max="99999999.99"
-                                        step="0.01"
-                                        inputmode="decimal"
+                                        step="1"
+                                        inputmode="numeric"
                                         required
-                                        placeholder="0.00"
+                                        placeholder="e.g., 3500"
                                         class="form-control<?= isset($errors['purchase_price']) ? ' is-invalid' : '' ?>"
                                         value="<?= htmlspecialchars($form['purchase_price'], ENT_QUOTES, 'UTF-8') ?>"
                                         aria-invalid="<?= isset($errors['purchase_price']) ? 'true' : 'false' ?>"
@@ -363,21 +407,21 @@ include __DIR__ . '/includes/sidebar.php';
                                 </div>
 
                                 <!-- Selling Price -->
-                                <div class="col-12 col-md-4">
+                                <div class="col-12 col-sm-6 col-md-3">
                                     <label for="selling_price" class="form-label fw-semibold">
-                                        Selling Price ($) <span class="text-danger" aria-hidden="true">*</span>
+                                        Selling Price (Rs.) <span class="text-danger" aria-hidden="true">*</span>
                                     </label>
-                                    <div id="selling_price_hint" class="form-text mt-0 mb-1">Retail price for customers</div>
+                                    <div id="selling_price_hint" class="form-text mt-0 mb-1">Retail price in PKR</div>
                                     <input
                                         type="number"
                                         id="selling_price"
                                         name="selling_price"
                                         min="0"
                                         max="99999999.99"
-                                        step="0.01"
-                                        inputmode="decimal"
+                                        step="1"
+                                        inputmode="numeric"
                                         required
-                                        placeholder="0.00"
+                                        placeholder="e.g., 5500"
                                         class="form-control<?= isset($errors['selling_price']) ? ' is-invalid' : '' ?>"
                                         value="<?= htmlspecialchars($form['selling_price'], ENT_QUOTES, 'UTF-8') ?>"
                                         aria-invalid="<?= isset($errors['selling_price']) ? 'true' : 'false' ?>"
@@ -390,8 +434,35 @@ include __DIR__ . '/includes/sidebar.php';
                                     <?php endif; ?>
                                 </div>
 
+                                <!-- Discount / Off % -->
+                                <div class="col-12 col-sm-6 col-md-3">
+                                    <label for="discount_percent" class="form-label fw-semibold">
+                                        Discount / Off (%)
+                                    </label>
+                                    <div id="discount_hint" class="form-text mt-0 mb-1">0 to 90% OFF badge</div>
+                                    <input
+                                        type="number"
+                                        id="discount_percent"
+                                        name="discount_percent"
+                                        min="0"
+                                        max="90"
+                                        step="1"
+                                        inputmode="numeric"
+                                        placeholder="0"
+                                        class="form-control<?= isset($errors['discount_percent']) ? ' is-invalid' : '' ?>"
+                                        value="<?= htmlspecialchars($form['discount_percent'], ENT_QUOTES, 'UTF-8') ?>"
+                                        aria-invalid="<?= isset($errors['discount_percent']) ? 'true' : 'false' ?>"
+                                        aria-describedby="discount_hint<?= isset($errors['discount_percent']) ? ' discount_error' : '' ?>"
+                                    >
+                                    <?php if (isset($errors['discount_percent'])): ?>
+                                        <div id="discount_error" class="invalid-feedback">
+                                            <?= htmlspecialchars($errors['discount_percent'], ENT_QUOTES, 'UTF-8') ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+
                                 <!-- Quantity -->
-                                <div class="col-12 col-md-4">
+                                <div class="col-12 col-sm-6 col-md-3">
                                     <label for="quantity" class="form-label fw-semibold">
                                         Stock Quantity <span class="text-danger" aria-hidden="true">*</span>
                                     </label>
@@ -417,13 +488,13 @@ include __DIR__ . '/includes/sidebar.php';
                                     <?php endif; ?>
                                 </div>
 
-                                <!-- Optional Product Image Upload -->
-                                <div class="col-12">
+                                <!-- Primary Product Photo Upload -->
+                                <div class="col-12 col-md-6">
                                     <label for="product_image" class="form-label fw-semibold">
-                                        Product Photo <span class="text-muted fw-normal">(Optional)</span>
+                                        Main Product Photo <span class="text-muted fw-normal">(Optional)</span>
                                     </label>
                                     <div id="product_image_hint" class="form-text mt-0 mb-2">
-                                        JPG, PNG, or WebP format &middot; Maximum size 2 MB
+                                        Cover photo shown on catalog cards (JPG/PNG/WebP, max 2 MB)
                                     </div>
                                     <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
                                         <div class="upload-preview-box" id="image-preview-wrap" hidden>
@@ -448,6 +519,33 @@ include __DIR__ . '/includes/sidebar.php';
                                             <?php endif; ?>
                                         </div>
                                     </div>
+                                </div>
+
+                                <!-- Multi-Image Additional Gallery Upload -->
+                                <div class="col-12 col-md-6">
+                                    <label for="gallery_images" class="form-label fw-semibold">
+                                        Additional Gallery Photos <span class="text-muted fw-normal">(Up to 5 images)</span>
+                                    </label>
+                                    <div id="gallery_images_hint" class="form-text mt-0 mb-2">
+                                        Select multiple angles, embroidery close-ups, or dupatta shots (max 2 MB each)
+                                    </div>
+                                    <input
+                                        type="file"
+                                        id="gallery_images"
+                                        name="gallery_images[]"
+                                        multiple
+                                        accept="image/jpeg,image/png,image/webp"
+                                        class="form-control<?= isset($errors['gallery_images']) ? ' is-invalid' : '' ?>"
+                                        aria-invalid="<?= isset($errors['gallery_images']) ? 'true' : 'false' ?>"
+                                        aria-describedby="gallery_images_hint<?= isset($errors['gallery_images']) ? ' gallery_images_error' : '' ?>"
+                                        data-multi-preview="gallery-preview-grid"
+                                    >
+                                    <?php if (isset($errors['gallery_images'])): ?>
+                                        <div id="gallery_images_error" class="invalid-feedback">
+                                            <?= htmlspecialchars($errors['gallery_images'], ENT_QUOTES, 'UTF-8') ?>
+                                        </div>
+                                    <?php endif; ?>
+                                    <div id="gallery-preview-grid" class="d-flex flex-wrap gap-2 mt-2" hidden></div>
                                 </div>
                             </div>
 

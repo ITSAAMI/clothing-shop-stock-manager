@@ -68,11 +68,16 @@ function getProductCategories(?mysqli $conn): array
     $fallback = [
         'Accessories',
         'Activewear',
+        'Bridal Dresses',
         'Dresses',
+        'Formal Wear',
         'Hoodies',
         'Jackets',
         'Jeans',
+        'Lawn & Pret',
         'Other',
+        'Shalwar Kameez',
+        'Sherwani & Waistcoats',
         'Shirts',
         'T-Shirts',
         'Trousers',
@@ -139,4 +144,31 @@ function getAlertSummaryCounts(?mysqli $conn): array
     }
 
     return $result;
+}
+
+/**
+ * Formats a monetary amount in Pakistani Rupees (PKR), e.g., "Rs. 4,500" or "-Rs. 1,200".
+ */
+function formatPKR(float $amount, bool $showPlus = false): string
+{
+    $rounded = round($amount);
+    $prefix  = '';
+    if ($rounded < 0) {
+        $prefix = '-';
+    } elseif ($showPlus && $rounded > 0) {
+        $prefix = '+';
+    }
+    return $prefix . 'Rs. ' . number_format(abs($rounded), 0);
+}
+
+/**
+ * Calculates the final net retail price after applying a product's discount percentage (0–90%).
+ */
+function getDiscountedPrice(float $selling_price, int $discount_percent): float
+{
+    $pct = max(0, min(90, $discount_percent));
+    if ($pct <= 0) {
+        return round($selling_price, 2);
+    }
+    return round($selling_price * (1 - ($pct / 100)), 0);
 }

@@ -33,33 +33,6 @@ $low_stock_warnings = [];
 $category_tiles     = [];
 $query_error        = $db_error;
 
-/**
- * Picks an appropriate Bootstrap Icon for each clothing category tile.
- */
-function getCategoryIcon(string $category_name): string
-{
-    $lower = strtolower($category_name);
-    if (str_contains($lower, 'shirt') || str_contains($lower, 'tee') || str_contains($lower, 'top')) {
-        return 'bi-person-standing';
-    }
-    if (str_contains($lower, 'jacket') || str_contains($lower, 'hoodie') || str_contains($lower, 'coat')) {
-        return 'bi-layers';
-    }
-    if (str_contains($lower, 'dress')) {
-        return 'bi-stars';
-    }
-    if (str_contains($lower, 'jean') || str_contains($lower, 'trouser') || str_contains($lower, 'pant')) {
-        return 'bi-scissors';
-    }
-    if (str_contains($lower, 'active') || str_contains($lower, 'sport')) {
-        return 'bi-lightning-charge';
-    }
-    if (str_contains($lower, 'accessor') || str_contains($lower, 'bag') || str_contains($lower, 'cap')) {
-        return 'bi-bag-heart';
-    }
-    return 'bi-tag';
-}
-
 if ($conn instanceof mysqli) {
     try {
         // 1. Fetch live dashboard KPI counts using a prepared statement & configurable threshold
@@ -101,9 +74,12 @@ if ($conn instanceof mysqli) {
             $stats['tx_out_count'] = (int) $tx_row['tx_out_count'];
         }
 
-        // 3. Fetch top 6 categories with product counts for clickable category tiles
+        // 3. Fetch top 6 categories with product counts and a real studio preview photo
         $cat_stmt = $conn->prepare("
-            SELECT c.name, COUNT(p.id) AS product_count
+            SELECT
+                c.name,
+                COUNT(p.id) AS product_count,
+                MAX(CASE WHEN p.image_path IS NOT NULL AND p.image_path <> '' THEN p.image_path ELSE NULL END) AS sample_image
             FROM product_categories c
             LEFT JOIN products p ON p.category = c.name
             GROUP BY c.id, c.name
@@ -119,9 +95,9 @@ if ($conn instanceof mysqli) {
         $stats['total_categories'] = (int) $cat_cnt_stmt->get_result()->fetch_assoc()['total_categories'];
         $cat_cnt_stmt->close();
 
-        // 4. Fetch the 4 most recently added products (with thumbnails) for visual showcase
+        // 4. Fetch the 4 most recently added products (with thumbnails & discounts) for visual showcase
         $recent_sql = "
-            SELECT id, product_name, category, size, color, purchase_price, selling_price, quantity, image_path, created_at
+            SELECT id, product_name, category, size, color, purchase_price, selling_price, discount_percent, quantity, image_path, created_at
             FROM products
             ORDER BY created_at DESC, id DESC
             LIMIT 4
@@ -170,14 +146,14 @@ include __DIR__ . '/includes/sidebar.php';
             <div class="row align-items-center g-4">
                 <div class="col-12 col-lg-7">
                     <span class="hero-eyebrow mb-3">
-                        <i class="bi bi-stars" aria-hidden="true"></i>
+                        <span class="store-status-dot" aria-hidden="true"></span>
                         Live Clothing Inventory
                     </span>
                     <h1 class="hero-title mb-2">Clothing Stock Overview</h1>
                     <p class="hero-subtitle mb-4">
                         Tracking <strong><?= number_format($stats['total_products']) ?></strong> clothing item<?= $stats['total_products'] === 1 ? '' : 's' ?>
                         and <strong><?= number_format($stats['total_quantity']) ?></strong> available units
-                        valued at <strong>$<?= number_format($stats['total_stock_value'], 2) ?></strong>
+                        valued at <strong><?= htmlspecialchars(formatPKR($stats['total_stock_value']), ENT_QUOTES, 'UTF-8') ?></strong>
                         across <strong><?= number_format($stats['total_categories']) ?></strong> categories.
                     </p>
                     <div class="d-flex flex-wrap gap-2">
@@ -307,14 +283,25 @@ include __DIR__ . '/includes/sidebar.php';
                 </div>
                 <div class="row g-3">
                     <?php foreach ($category_tiles as $tile): ?>
+                        <?php $tile_img = productImageExists($tile['sample_image'] ?? null); ?>
                         <div class="col-6 col-sm-4 col-md-2">
                             <a
                                 href="products.php?category=<?= urlencode((string) $tile['name']) ?>"
                                 class="category-tile"
                             >
-                                <span class="category-tile-icon" aria-hidden="true">
-                                    <i class="bi <?= getCategoryIcon((string) $tile['name']) ?>"></i>
-                                </span>
+                                <?php if ($tile_img): ?>
+                                    <span class="category-tile-photo">
+                                        <img
+                                            src="<?= htmlspecialchars((string) $tile['sample_image'], ENT_QUOTES, 'UTF-8') ?>"
+                                            alt="<?= htmlspecialchars($tile['name'], ENT_QUOTES, 'UTF-8') ?>"
+                                            loading="lazy"
+                                        >
+                                    </span>
+                                <?php else: ?>
+                                    <span class="category-tile-icon" aria-hidden="true">
+                                        <i class="bi bi-tag"></i>
+                                    </span>
+                                <?php endif; ?>
                                 <span class="category-tile-name">
                                     <?= htmlspecialchars($tile['name'], ENT_QUOTES, 'UTF-8') ?>
                                 </span>
@@ -379,8 +366,8 @@ include __DIR__ . '/includes/sidebar.php';
                             <i class="bi bi-currency-dollar" aria-hidden="true"></i>
                         </div>
                         <div>
-                            <p class="text-muted small fw-semibold mb-1">Total Stock Value</p>
-                            <p class="h4 fw-bold stat-value mb-0">$<?= number_format($stats['total_stock_value'], 2) ?></p>
+                            <p class="text-muted small fw-semibold mb-1">Total Stock Value (PKR)</p>
+                            <p class="h4 fw-bold stat-value mb-0"><?= htmlspecialchars(formatPKR($stats['total_stock_value']), ENT_QUOTES, 'UTF-8') ?></p>
                         </div>
                     </div>
                 </div>
@@ -461,7 +448,19 @@ include __DIR__ . '/includes/sidebar.php';
                                                     &middot; <strong class="text-dark stat-value"><?= number_format($p_qty) ?></strong> units
                                                 </p>
                                                 <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
-                                                    <span class="product-card-price">$<?= number_format((float) $product['selling_price'], 2) ?></span>
+                                                    <?php
+                                                        $disc_pct = (int) ($product['discount_percent'] ?? 0);
+                                                        $orig_p   = (float) $product['selling_price'];
+                                                        $net_p    = getDiscountedPrice($orig_p, $disc_pct);
+                                                    ?>
+                                                    <div>
+                                                        <span class="product-card-price<?= $disc_pct > 0 ? ' text-danger' : '' ?>">
+                                                            <?= htmlspecialchars(formatPKR($net_p), ENT_QUOTES, 'UTF-8') ?>
+                                                        </span>
+                                                        <?php if ($disc_pct > 0): ?>
+                                                            <span class="badge bg-danger ms-1"><?= $disc_pct ?>% OFF</span>
+                                                        <?php endif; ?>
+                                                    </div>
                                                     <div class="d-inline-flex gap-1">
                                                         <a href="add_stock.php?product_id=<?= (int) $product['id'] ?>" class="btn btn-sm btn-outline-success" aria-label="Add stock for <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>">+ Stock</a>
                                                         <a href="edit_product.php?id=<?= (int) $product['id'] ?>" class="btn btn-sm btn-outline-primary" aria-label="Edit <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>">Edit</a>

@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     // Step A: Lock product row and check real available stock
                     $lock_stmt = $conn->prepare(
-                        'SELECT id, product_name, size, color, purchase_price, selling_price, quantity FROM products WHERE id = ? FOR UPDATE'
+                        'SELECT id, product_name, size, color, purchase_price, selling_price, discount_percent, quantity FROM products WHERE id = ? FOR UPDATE'
                     );
                     $lock_stmt->bind_param('i', $product_id_int);
                     $lock_stmt->execute();
@@ -134,11 +134,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $conn->rollback();
                                 $errors['quantity_sold'] = 'Insufficient stock available. Please refresh and try again.';
                             } else {
-                                // Step C: Compute snapshot pricing, revenue, and profit on the server
-                                $unit_cost  = round((float) $target['purchase_price'], 2);
-                                $unit_price = $form['unit_selling_price'] !== ''
+                                // Step C: Compute snapshot pricing (honoring product discount % if no custom price entered), revenue & profit
+                                $unit_cost   = round((float) $target['purchase_price'], 2);
+                                $default_net = getDiscountedPrice((float) $target['selling_price'], (int) ($target['discount_percent'] ?? 0));
+                                $unit_price  = $form['unit_selling_price'] !== ''
                                     ? round((float) $form['unit_selling_price'], 2)
-                                    : round((float) $target['selling_price'], 2);
+                                    : $default_net;
                                 $total_amount = round($unit_price * $qty_int, 2);
                                 $total_profit = round(($unit_price - $unit_cost) * $qty_int, 2);
 
@@ -182,13 +183,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $remaining = $available_qty - (int) $qty_int;
                                 $_SESSION['flash_sale_id'] = $sale_id;
                                 $_SESSION['flash_success'] = sprintf(
-                                    'Sale #%d recorded for "%s" (×%d) — Total: $%s | Profit: %s$%s | Remaining stock: %d.',
+                                    'Sale #%d recorded for "%s" (×%d) — Total: %s | Profit: %s | Remaining stock: %d.',
                                     $sale_id,
                                     $target['product_name'],
                                     $qty_int,
-                                    number_format($total_amount, 2),
-                                    $total_profit < 0 ? '-' : '+',
-                                    number_format(abs($total_profit), 2),
+                                    formatPKR($total_amount),
+                                    formatPKR($total_profit, true),
                                     $remaining
                                 );
 
@@ -233,7 +233,7 @@ if ($range === 'today') {
 if ($conn instanceof mysqli) {
     try {
         $prod_stmt = $conn->prepare(
-            'SELECT id, product_name, size, color, selling_price, quantity FROM products ORDER BY product_name ASC, size ASC'
+            'SELECT id, product_name, size, color, selling_price, discount_percent, quantity FROM products ORDER BY product_name ASC, size ASC'
         );
         $prod_stmt->execute();
         $products = $prod_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
@@ -385,7 +385,7 @@ include __DIR__ . '/includes/sidebar.php';
                         </div>
                         <div>
                             <p class="text-muted small fw-semibold mb-1">Revenue (<?= htmlspecialchars($range_labels[$range], ENT_QUOTES, 'UTF-8') ?>)</p>
-                            <p class="h4 fw-bold stat-value mb-0">$<?= number_format($analytics['total_revenue'], 2) ?></p>
+                            <p class="h4 fw-bold stat-value mb-0"><?= htmlspecialchars(formatPKR($analytics['total_revenue']), ENT_QUOTES, 'UTF-8') ?></p>
                         </div>
                     </div>
                 </div>
@@ -400,7 +400,7 @@ include __DIR__ . '/includes/sidebar.php';
                         <div>
                             <p class="text-muted small fw-semibold mb-1">Net Profit (<?= number_format($margin_pct, 1) ?>%)</p>
                             <p class="h4 fw-bold stat-value mb-0 <?= $analytics['total_profit'] < 0 ? 'text-danger' : 'text-success' ?>">
-                                <?= $analytics['total_profit'] < 0 ? '-' : '' ?>$<?= number_format(abs($analytics['total_profit']), 2) ?>
+                                <?= htmlspecialchars(formatPKR($analytics['total_profit']), ENT_QUOTES, 'UTF-8') ?>
                             </p>
                         </div>
                     </div>
@@ -432,7 +432,7 @@ include __DIR__ . '/includes/sidebar.php';
                         </div>
                         <div>
                             <p class="text-muted small fw-semibold mb-1">Today&rsquo;s Revenue</p>
-                            <p class="h4 fw-bold stat-value mb-0">$<?= number_format($analytics['today_revenue'], 2) ?></p>
+                            <p class="h4 fw-bold stat-value mb-0"><?= htmlspecialchars(formatPKR($analytics['today_revenue']), ENT_QUOTES, 'UTF-8') ?></p>
                         </div>
                     </div>
                 </div>
@@ -480,18 +480,21 @@ include __DIR__ . '/includes/sidebar.php';
                                         <option value="">Choose a product&hellip;</option>
                                         <?php foreach ($products as $p): ?>
                                             <?php
+                                                $p_disc = (int) ($p['discount_percent'] ?? 0);
+                                                $p_net  = getDiscountedPrice((float) $p['selling_price'], $p_disc);
                                                 $p_label = sprintf(
-                                                    '%s — %s, %s ($%s · %d in stock)',
+                                                    '%s — %s, %s (%s%s · %d in stock)',
                                                     $p['product_name'],
                                                     $p['size'],
                                                     $p['color'],
-                                                    number_format((float) $p['selling_price'], 2),
+                                                    formatPKR($p_net),
+                                                    $p_disc > 0 ? " · {$p_disc}% OFF" : '',
                                                     (int) $p['quantity']
                                                 );
                                             ?>
                                             <option
                                                 value="<?= (int) $p['id'] ?>"
-                                                data-price="<?= number_format((float) $p['selling_price'], 2, '.', '') ?>"
+                                                data-price="<?= number_format($p_net, 0, '.', '') ?>"
                                                 data-stock="<?= (int) $p['quantity'] ?>"
                                                 <?= (string) $p['id'] === $form['product_id'] ? 'selected' : '' ?>
                                             >
@@ -535,7 +538,7 @@ include __DIR__ . '/includes/sidebar.php';
                                     <!-- Unit Selling Price -->
                                     <div class="col-6">
                                         <label for="sale_unit_price" class="form-label fw-semibold">
-                                            Unit Price ($)
+                                            Unit Price (Rs.)
                                         </label>
                                         <input
                                             type="number"
@@ -591,7 +594,7 @@ include __DIR__ . '/includes/sidebar.php';
                                         id="sale_notes"
                                         name="notes"
                                         maxlength="255"
-                                        placeholder="e.g., Cash, Card, 10% loyalty discount"
+                                        placeholder="e.g., Cash, JazzCash, EasyPaisa, Bank Transfer"
                                         class="form-control<?= isset($errors['notes']) ? ' is-invalid' : '' ?>"
                                         value="<?= htmlspecialchars($form['notes'], ENT_QUOTES, 'UTF-8') ?>"
                                         aria-invalid="<?= isset($errors['notes']) ? 'true' : 'false' ?>"
@@ -607,7 +610,7 @@ include __DIR__ . '/includes/sidebar.php';
                                 <!-- Live Sale Estimate Box -->
                                 <div class="ice-panel p-3 mb-4 d-flex justify-content-between align-items-center">
                                     <span class="small fw-semibold text-secondary">Estimated Sale Total</span>
-                                    <strong class="fs-5 text-primary stat-value" id="sale-total-preview">$0.00</strong>
+                                    <strong class="fs-5 text-primary stat-value" id="sale-total-preview">Rs. 0</strong>
                                 </div>
 
                                 <button type="submit" class="btn btn-primary w-100">
@@ -668,9 +671,9 @@ include __DIR__ . '/includes/sidebar.php';
                                                     </div>
                                                 </th>
                                                 <td class="text-end stat-value"><?= number_format((int) $sale['quantity_sold']) ?></td>
-                                                <td class="text-end fw-semibold stat-value">$<?= number_format((float) $sale['total_amount'], 2) ?></td>
+                                                <td class="text-end fw-semibold stat-value"><?= htmlspecialchars(formatPKR((float) $sale['total_amount']), ENT_QUOTES, 'UTF-8') ?></td>
                                                 <td class="text-end fw-semibold stat-value <?= $p_val < 0 ? 'text-danger' : 'text-success' ?>">
-                                                    <?= $p_val < 0 ? '-' : '+' ?>$<?= number_format(abs($p_val), 2) ?>
+                                                    <?= htmlspecialchars(formatPKR($p_val, true), ENT_QUOTES, 'UTF-8') ?>
                                                 </td>
                                                 <td class="small text-muted text-nowrap">
                                                     <?= htmlspecialchars(date('d M, h:i A', strtotime((string) $sale['sold_at'])), ENT_QUOTES, 'UTF-8') ?>
@@ -721,9 +724,9 @@ include __DIR__ . '/includes/sidebar.php';
                                                     </span>
                                                 </th>
                                                 <td class="text-end fw-semibold stat-value"><?= number_format((int) $ts['qty_sold']) ?></td>
-                                                <td class="text-end stat-value">$<?= number_format((float) $ts['revenue'], 2) ?></td>
+                                                <td class="text-end stat-value"><?= htmlspecialchars(formatPKR((float) $ts['revenue']), ENT_QUOTES, 'UTF-8') ?></td>
                                                 <td class="text-end fw-semibold stat-value <?= $ts_profit < 0 ? 'text-danger' : 'text-success' ?>">
-                                                    <?= $ts_profit < 0 ? '-' : '+' ?>$<?= number_format(abs($ts_profit), 2) ?>
+                                                    <?= htmlspecialchars(formatPKR($ts_profit, true), ENT_QUOTES, 'UTF-8') ?>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
