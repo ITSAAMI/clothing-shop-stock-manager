@@ -463,7 +463,7 @@ $range_end   = min($total_matched, $page_num * $per_page);
                                                 src="assets/images/sale_11_11_banner.svg"
                                                 alt="11.11 Mega Sale — 30% OFF"
                                                 class="img-fluid rounded-4 shadow-sm mb-3"
-                                                style="max-height: 205px;"
+                                                style="max-height: 185px;"
                                             >
                                             <div class="d-flex justify-content-center align-items-center gap-2" id="sale-countdown" aria-label="11.11 sale countdown">
                                                 <span class="sale-cd-chip stat-value"><strong id="cd-hours">11</strong>h</span>
@@ -489,10 +489,15 @@ $range_end   = min($total_matched, $page_num * $per_page);
                                             Wedding &amp; Festive 2026
                                         </span>
                                         <h2 class="hero-title mb-2">Pakistani Bridal &amp; Luxury Apparel</h2>
-                                        <p class="hero-subtitle mb-4">
+                                        <p class="hero-subtitle mb-3">
                                             Hand-worked Barat &amp; Walima lehengas, embroidered formals, and tailored menswear —
                                             try in Liberty Market, Lahore or order with nationwide Cash on Delivery.
                                         </p>
+                                        <div class="d-flex flex-wrap gap-2 mb-4">
+                                            <span class="hero-feature-chip">Barat &amp; Walima Bridal</span>
+                                            <span class="hero-feature-chip">3-Piece Lawn &amp; Pret</span>
+                                            <span class="hero-feature-chip">Nationwide COD</span>
+                                        </div>
                                         <div class="d-flex flex-wrap gap-2">
                                             <a href="store.php?category=Bridal+Dresses#catalog" class="btn btn-hero-crimson d-inline-flex align-items-center gap-2">
                                                 <span>Explore Bridal Collection</span>

@@ -279,10 +279,65 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Pause hero slider auto-cycling cleanly when user prefers reduced motion
+    // Hero slider: pause auto-cycle on reduced motion & lock every slide to identical height
     const heroCarouselEl = document.getElementById('storeHeroCarousel');
-    if (heroCarouselEl && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        heroCarouselEl.removeAttribute('data-bs-ride');
+    if (heroCarouselEl) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            heroCarouselEl.removeAttribute('data-bs-ride');
+        }
+
+        const syncHeroCarouselHeight = () => {
+            if (heroCarouselEl.querySelector('.carousel-item-next, .carousel-item-prev')) {
+                return;
+            }
+            const items = Array.from(heroCarouselEl.querySelectorAll('.carousel-item'));
+            if (items.length < 2) {
+                return;
+            }
+            heroCarouselEl.style.removeProperty('--hero-slide-height');
+
+            let maxHeight = 0;
+            items.forEach((item) => {
+                const banner = item.querySelector('.hero-banner');
+                if (!banner) {
+                    return;
+                }
+                const wasHidden = !item.classList.contains('active');
+                if (wasHidden) {
+                    item.style.display = 'block';
+                    item.style.visibility = 'hidden';
+                    item.style.position = 'absolute';
+                    item.style.insetInline = '0';
+                    item.style.top = '0';
+                }
+                banner.style.minHeight = '0px';
+                maxHeight = Math.max(maxHeight, Math.ceil(banner.getBoundingClientRect().height));
+                banner.style.removeProperty('min-height');
+                if (wasHidden) {
+                    item.style.removeProperty('display');
+                    item.style.removeProperty('visibility');
+                    item.style.removeProperty('position');
+                    item.style.removeProperty('inset-inline');
+                    item.style.removeProperty('top');
+                }
+            });
+
+            if (maxHeight > 0) {
+                heroCarouselEl.style.setProperty('--hero-slide-height', `${maxHeight}px`);
+            }
+        };
+
+        syncHeroCarouselHeight();
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(syncHeroCarouselHeight);
+        }
+        window.addEventListener('load', syncHeroCarouselHeight);
+
+        let heroResizeTimer = null;
+        window.addEventListener('resize', () => {
+            window.clearTimeout(heroResizeTimer);
+            heroResizeTimer = window.setTimeout(syncHeroCarouselHeight, 120);
+        });
     }
 
     // Auto-submit clean Sort dropdowns cleanly without inline onchange handlers
