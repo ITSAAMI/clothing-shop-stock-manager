@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Reusable Responsive Sidebar Navigation
  * Displays as a fixed left column on desktop (lg+) and an offcanvas drawer on mobile/tablet.
@@ -18,10 +18,9 @@ $nav_items = [
     [
         'key'      => 'products',
         'label'    => 'Products List',
-        'href'     => '#',
+        'href'     => 'products.php',
         'icon'     => 'bi-box-seam',
-        'disabled' => true,
-        'badge'    => 'Soon',
+        'disabled' => false,
     ],
     [
         'key'      => 'add_product',

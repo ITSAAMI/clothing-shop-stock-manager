@@ -1,0 +1,245 @@
+<?php
+/**
+ * Step 5: View Products Page
+ * Fetches clothing products from MySQL using prepared statements,
+ * displays them in a responsive Bootstrap 5 table, supports basic search,
+ * and shows clear stock status badges.
+ */
+
+require_once __DIR__ . '/config/db.php';
+
+$page_title  = 'Products List â€” Clothing Stock Manager';
+$active_page = 'products';
+
+// Read and trim optional search text from the URL (?search=...)
+$search = trim((string) ($_GET['search'] ?? ''));
+
+$products    = [];
+$query_error = $db_error;
+
+/**
+ * Returns the label, Bootstrap badge color, and icon for a stock quantity.
+ * Using both an icon and text ensures status is clear without relying on color alone.
+ */
+function getStockStatus(int $quantity): array
+{
+    if ($quantity <= 0) {
+        return [
+            'label' => 'Out of Stock',
+            'class' => 'text-bg-danger',
+            'icon'  => 'bi-x-circle-fill',
+        ];
+    }
+
+    if ($quantity <= 5) {
+        return [
+            'label' => 'Low Stock',
+            'class' => 'text-bg-warning',
+            'icon'  => 'bi-exclamation-triangle-fill',
+        ];
+    }
+
+    return [
+        'label' => 'In Stock',
+        'class' => 'text-bg-success',
+        'icon'  => 'bi-check-circle-fill',
+    ];
+}
+
+if ($conn instanceof mysqli) {
+    try {
+        if ($search !== '') {
+            // Search across product name, category, color, and size safely with LIKE + prepared statement
+            $like = '%' . $search . '%';
+            $sql = "
+                SELECT id, product_name, category, size, color, purchase_price, selling_price, quantity, created_at
+                FROM products
+                WHERE product_name LIKE ?
+                   OR category LIKE ?
+                   OR color LIKE ?
+                   OR size LIKE ?
+                ORDER BY created_at DESC, id DESC
+            ";
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param('ssss', $like, $like, $like, $like);
+        } else {
+            // Fetch all clothing products, newest first
+            $sql = "
+                SELECT id, product_name, category, size, color, purchase_price, selling_price, quantity, created_at
+                FROM products
+                ORDER BY created_at DESC, id DESC
+            ";
+            $stmt = $conn->prepare($sql);
+        }
+
+        $stmt->execute();
+        $products = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+    } catch (mysqli_sql_exception $e) {
+        $query_error = 'Could not load products from the database: ' . $e->getMessage();
+    }
+}
+
+include __DIR__ . '/includes/header.php';
+include __DIR__ . '/includes/sidebar.php';
+?>
+
+<main id="main-content" class="app-main flex-grow-1 p-3 p-md-4">
+    <div class="container-fluid px-0">
+        <!-- Page Heading -->
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Products List</h1>
+                <p class="text-muted mb-0">Browse your clothing inventory, search items, and monitor stock levels.</p>
+            </div>
+            <a href="add_product.php" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+                Add Product
+            </a>
+        </div>
+
+        <?php if ($query_error !== ''): ?>
+            <div class="alert alert-danger" role="alert">
+                <i class="bi bi-exclamation-octagon-fill me-2" aria-hidden="true"></i>
+                <?= htmlspecialchars($query_error, ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
+
+        <!-- Search Bar Card -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+                <search>
+                    <form method="GET" action="products.php" class="row g-2 align-items-end">
+                        <div class="col-12 col-md-8 col-lg-6">
+                            <label for="search" class="form-label fw-semibold mb-1">Search Products</label>
+                            <input
+                                type="search"
+                                id="search"
+                                name="search"
+                                class="form-control"
+                                placeholder="Search by product name, category, color, or size..."
+                                value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>"
+                                autocorrect="off"
+                                spellcheck="false"
+                                enterkeyhint="search"
+                            >
+                        </div>
+                        <div class="col-12 col-md-4 col-lg-auto d-flex gap-2">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-search me-1" aria-hidden="true"></i>
+                                Search
+                            </button>
+                            <?php if ($search !== ''): ?>
+                                <a href="products.php" class="btn btn-outline-secondary">Clear</a>
+                            <?php endif; ?>
+                        </div>
+                    </form>
+                </search>
+            </div>
+        </div>
+
+        <!-- Products Table Card -->
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h2 class="h6 fw-bold mb-0">
+                    <?php if ($search !== ''): ?>
+                        Search Results for &ldquo;<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>&rdquo;
+                    <?php else: ?>
+                        All Clothing Products
+                    <?php endif; ?>
+                </h2>
+                <span class="badge text-bg-light border stat-value">
+                    <?= number_format(count($products)) ?> item<?= count($products) === 1 ? '' : 's' ?>
+                </span>
+            </div>
+
+            <div class="card-body p-0">
+                <?php if (count($products) === 0): ?>
+                    <div class="text-center py-5 px-3">
+                        <i class="bi bi-box-seam fs-1 text-secondary d-block mb-2" aria-hidden="true"></i>
+                        <?php if ($search !== ''): ?>
+                            <h3 class="h6 fw-semibold mb-1">No matching products found</h3>
+                            <p class="text-muted small mb-3">
+                                No items matched &ldquo;<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>&rdquo;.
+                                Try a different keyword or clear the search filter.
+                            </p>
+                            <a href="products.php" class="btn btn-outline-primary btn-sm">Show All Products</a>
+                        <?php else: ?>
+                            <h3 class="h6 fw-semibold mb-1">No products in stock yet</h3>
+                            <p class="text-muted small mb-3">
+                                Start building your clothing inventory by adding your first product.
+                            </p>
+                            <a href="add_product.php" class="btn btn-primary btn-sm">
+                                <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
+                                Add Your First Product
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                <?php else: ?>
+                    <div
+                        class="table-responsive"
+                        tabindex="0"
+                        role="region"
+                        aria-labelledby="products-table-caption"
+                    >
+                        <table class="table table-hover align-middle mb-0">
+                            <caption id="products-table-caption" class="visually-hidden">
+                                Clothing shop products list with prices, stock quantities, and stock status
+                            </caption>
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">Product Name</th>
+                                    <th scope="col">Category</th>
+                                    <th scope="col">Size</th>
+                                    <th scope="col">Color</th>
+                                    <th scope="col" class="text-end">Purchase Price</th>
+                                    <th scope="col" class="text-end">Selling Price</th>
+                                    <th scope="col" class="text-end">Quantity</th>
+                                    <th scope="col">Stock Status</th>
+                                    <th scope="col">Added On</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($products as $product): ?>
+                                    <?php
+                                        $qty    = (int) $product['quantity'];
+                                        $status = getStockStatus($qty);
+                                        $added  = !empty($product['created_at'])
+                                            ? date('d M Y', strtotime((string) $product['created_at']))
+                                            : 'â€”';
+                                    ?>
+                                    <tr>
+                                        <td class="text-muted stat-value"><?= (int) $product['id'] ?></td>
+                                        <th scope="row" class="fw-semibold">
+                                            <?= htmlspecialchars($product['product_name'], ENT_QUOTES, 'UTF-8') ?>
+                                        </th>
+                                        <td><?= htmlspecialchars($product['category'], ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td>
+                                            <span class="badge text-bg-light border">
+                                                <?= htmlspecialchars($product['size'], ENT_QUOTES, 'UTF-8') ?>
+                                            </span>
+                                        </td>
+                                        <td><?= htmlspecialchars($product['color'], ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td class="text-end stat-value">$<?= number_format((float) $product['purchase_price'], 2) ?></td>
+                                        <td class="text-end fw-semibold stat-value">$<?= number_format((float) $product['selling_price'], 2) ?></td>
+                                        <td class="text-end fw-semibold stat-value"><?= number_format($qty) ?></td>
+                                        <td>
+                                            <span class="badge <?= $status['class'] ?> d-inline-flex align-items-center gap-1">
+                                                <i class="bi <?= $status['icon'] ?>" aria-hidden="true"></i>
+                                                <span><?= htmlspecialchars($status['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                                            </span>
+                                        </td>
+                                        <td class="text-muted small text-nowrap"><?= htmlspecialchars($added, ENT_QUOTES, 'UTF-8') ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+</main>
+
+<?php include __DIR__ . '/includes/footer.php'; ?>
