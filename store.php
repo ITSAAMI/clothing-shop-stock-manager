@@ -282,8 +282,8 @@ $range_end   = min($total_matched, $page_num * $per_page);
                     11.11 میگا سیل جاری ہے — دلہن کے جوڑوں اور تمام کپڑوں پر 30% تک رعایت &middot; نوشہرہ
                 </span>
             </a>
-            <a href="index.php" class="text-white-50 text-decoration-none small d-none d-md-inline text-nowrap">
-                <i class="bi bi-person-lock me-1" aria-hidden="true"></i>Shopkeeper
+            <a href="login.php" class="sale-ticker-link small d-none d-md-inline text-nowrap fw-medium">
+                <i class="bi bi-person-lock me-1" aria-hidden="true"></i>Shopkeeper Login
             </a>
         </div>
     </div>
@@ -397,7 +397,7 @@ $range_end   = min($total_matched, $page_num * $per_page);
                 <?php endforeach; ?>
             </ul>
             <hr>
-            <a href="index.php" class="btn btn-outline-primary w-100 btn-sm">
+            <a href="login.php" class="btn btn-outline-primary w-100 btn-sm">
                 <i class="bi bi-person-lock me-1"></i>Shopkeeper Panel
             </a>
         </div>
@@ -959,7 +959,7 @@ $range_end   = min($total_matched, $page_num * $per_page);
                                 <i class="bi bi-whatsapp text-success me-2"></i>0311-9899940 &middot; 11 AM &ndash; 11 PM
                             </a>
                         </li>
-                        <li class="pt-1"><a class="app-footer-link" href="index.php"><i class="bi bi-person-lock me-1"></i>Shopkeeper Panel</a></li>
+                        <li class="pt-1"><a class="app-footer-link" href="login.php"><i class="bi bi-person-lock me-1"></i>Shopkeeper Panel</a></li>
                     </ul>
                 </div>
 

@@ -90,8 +90,8 @@ $page_title = $product
                 <span class="sale-blink-pill" dir="rtl">11.11 سیل</span>
                 <span class="urdu-ios-text small" dir="rtl">11.11 میگا سیل — 30% تک رعایت · نوشہرہ · پورے پاکستان میں COD</span>
             </a>
-            <a href="index.php" class="text-white-50 text-decoration-none small d-none d-md-inline">
-                <i class="bi bi-person-lock me-1" aria-hidden="true"></i>Shopkeeper
+            <a href="login.php" class="sale-ticker-link small d-none d-md-inline text-nowrap fw-medium">
+                <i class="bi bi-person-lock me-1" aria-hidden="true"></i>Shopkeeper Login
             </a>
         </div>
     </div>
@@ -397,7 +397,7 @@ $page_title = $product
                     </a>
                     <a href="store.php" class="app-footer-link ms-2">Storefront</a>
                     <a href="store.php?availability=on_sale#catalog" class="app-footer-link text-warning">11.11 Sale</a>
-                    <a href="index.php" class="app-footer-link">Shopkeeper Panel</a>
+                    <a href="login.php" class="app-footer-link">Shopkeeper Panel</a>
                 </div>
             </div>
             <div class="app-footer-bottom pt-2 small">
