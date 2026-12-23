@@ -73,6 +73,7 @@ INSERT IGNORE INTO `product_categories` (`name`) VALUES
     ('Activewear'),
     ('Beauty & Fragrances'),
     ('Bridal Dresses'),
+    ('Bridal Gowns & Walima'),
     ('Dresses'),
     ('Formal Wear'),
     ('Hoodies'),
