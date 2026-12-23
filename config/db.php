@@ -1,14 +1,33 @@
 <?php
 /**
  * Reusable MySQLi Database Connection File
- * Project: Clothing Shop Stock Management System
+ * Project: Syed & Sons — Clothing Shop Stock Management System
+ *
+ * Local XAMPP works out of the box.
+ * For live/free hosting (InfinityFree, cPanel, etc.), copy `config/local.example.php`
+ * to `config/local.php` and fill in your host's MySQL credentials (gitignored).
  */
 
-// Default XAMPP MySQL credentials
-$db_host = 'localhost';
-$db_user = 'root';
-$db_pass = '';
-$db_name = 'clothing_shop_db';
+date_default_timezone_set('Asia/Karachi');
+
+// Default XAMPP MySQL credentials (overridden by config/local.php or environment variables)
+$db_host = getenv('DB_HOST') ?: 'localhost';
+$db_user = getenv('DB_USER') ?: 'root';
+$db_pass = getenv('DB_PASS') !== false ? (string) getenv('DB_PASS') : '';
+$db_name = getenv('DB_NAME') ?: 'clothing_shop_db';
+$db_port = (int) (getenv('DB_PORT') ?: 3306);
+
+$local_config_file = __DIR__ . '/local.php';
+if (is_file($local_config_file)) {
+    $local_cfg = require $local_config_file;
+    if (is_array($local_cfg)) {
+        $db_host = (string) ($local_cfg['host'] ?? $db_host);
+        $db_user = (string) ($local_cfg['user'] ?? $db_user);
+        $db_pass = (string) ($local_cfg['pass'] ?? $db_pass);
+        $db_name = (string) ($local_cfg['name'] ?? $db_name);
+        $db_port = (int) ($local_cfg['port'] ?? $db_port);
+    }
+}
 
 // Report MySQLi errors as exceptions so we can catch and handle them cleanly
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -18,13 +37,16 @@ $db_error = '';
 
 try {
     // Open a connection to the MySQL database
-    $conn = new mysqli($db_host, $db_user, $db_pass, $db_name);
+    $conn = new mysqli($db_host, $db_user, $db_pass, $db_name, $db_port);
 
-    // Use utf8mb4 encoding so all text and currency symbols are stored accurately
+    // Use utf8mb4 encoding so all text, Urdu strings, and currency symbols store accurately
     $conn->set_charset('utf8mb4');
 } catch (mysqli_sql_exception $e) {
-    // Store the real error message instead of crashing with an uncaught fatal error
-    $db_error = $e->getMessage();
+    $host_hdr = strtolower((string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
+    $is_local = str_starts_with($host_hdr, 'localhost') || str_starts_with($host_hdr, '127.0.0.1');
+    $db_error = $is_local
+        ? $e->getMessage()
+        : 'Unable to connect to the database. Please verify config/local.php credentials.';
 }
 
 /**

@@ -5,6 +5,9 @@
  * and run a real MySQLi prepared statement.
  */
 
+require_once __DIR__ . '/includes/auth.php';
+requireShopkeeperAuth();
+
 require_once __DIR__ . '/config/db.php';
 
 $is_connected = false;

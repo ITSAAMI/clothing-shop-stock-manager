@@ -1,0 +1,35 @@
+# Syed & Sons — Apache / Shared Hosting Configuration (InfinityFree & cPanel Safe)
+
+# 1. Open the public Customer Storefront automatically at the root domain (/)
+DirectoryIndex store.php index.php
+
+# 2. Prevent directory browsing
+Options -Indexes
+
+# 3. Block public web access to sensitive config, SQL dumps, docs, and hidden dotfiles
+<FilesMatch "(^\.|\.(sql|md|log|ini|bak)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Block direct HTTP requests to config/, database/, includes/, and .git/
+    RewriteRule ^(config|database|includes|\.git)(/|$) - [F,L,NC]
+</IfModule>
+
+# 4. Cache static product images, CSS, and JS in visitors' browsers (saves daily hits on free hosts!)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+</IfModule>

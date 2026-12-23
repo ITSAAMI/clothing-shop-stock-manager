@@ -129,6 +129,9 @@ Database name: **`clothing_shop_db`** (`utf8mb4_unicode_ci`, `InnoDB`)
    - Sample Product Detail & Gallery: `http://localhost/<folder-name>/product.php?id=1`
    - Shopkeeper Login & Dashboard: `http://localhost/<folder-name>/login.php` (Default: **`admin`** / **`admin123`**)
 
+### Deploying Free Online (InfinityFree / Shared Hosting)
+Ready-to-deploy hosting config (`config/local.example.php`), security `.htaccess`, and a 1-click shared-hosting database dump (`database/deploy_hosting.sql`) are included. Follow the step-by-step guide in **[DEPLOY.md](DEPLOY.md)**.
+
 ---
 
 ## Security & Data Integrity Practices
