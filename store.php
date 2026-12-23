@@ -492,13 +492,13 @@ $range_end   = min($total_matched, $page_num * $per_page);
                                         <a href="store.php?category=Bridal+Dresses#catalog" class="hero-banner-showcase text-decoration-none" aria-label="Explore Pakistani Bridal and Luxury Collection">
                                             <div class="hero-showcase-grid">
                                                 <div class="hero-showcase-frame hero-showcase-frame--main">
-                                                    <img src="uploads/products/sample_bridal_lehenga_antique.jpg" alt="Crimson Zardozi Bridal Lehenga">
+                                                    <img src="uploads/products/sample_bridal_lehenga_antique.jpg?v=2" alt="Crimson Zardozi Bridal Lehenga">
                                                 </div>
                                                 <div class="hero-showcase-frame">
-                                                    <img src="uploads/products/sample_ym_617_0.webp" alt="Black Embroidered Organza 3-Piece Suit">
+                                                    <img src="uploads/products/sample_ym_617_0.webp?v=2" alt="Black Embroidered Organza 3-Piece Suit">
                                                 </div>
                                                 <div class="hero-showcase-frame">
-                                                    <img src="uploads/products/sample_ym_616_0.webp" alt="Katan Silk Embroidered 3-Piece Suit">
+                                                    <img src="uploads/products/sample_ym_616_0.webp?v=2" alt="Katan Silk Embroidered 3-Piece Suit">
                                                 </div>
                                             </div>
                                             <span class="hero-showcase-caption">
