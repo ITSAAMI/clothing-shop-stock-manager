@@ -215,14 +215,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="d-flex align-items-center justify-content-center gap-2 pt-2 border-top text-start">
                             <img
                                 src="assets/images/developer_amir.png?v=2"
-                                alt="Syed Amir Hayat Kakahel"
+                                alt="Syed Amir Hayat Kakakhel"
                                 width="36"
                                 height="36"
                                 class="rounded-circle border"
                                 style="object-fit: cover; object-position: center 12%; background: #e2e8f0;"
                             >
                             <div class="small lh-sm">
-                                <div class="fw-bold text-dark">Syed Amir Hayat Kakahel</div>
+                                <div class="fw-bold text-dark">Syed Amir Hayat Kakakhel</div>
                                 <div class="text-muted" style="font-size: 0.74rem;">System Designer &amp; Software Engineer &middot; <a href="https://wa.me/923119899940" target="_blank" rel="noopener noreferrer" class="text-success text-decoration-none fw-semibold">0311-9899940</a></div>
                             </div>
                         </div>

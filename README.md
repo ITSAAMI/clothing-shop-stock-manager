@@ -188,7 +188,7 @@ Ready-to-deploy hosting config (`config/local.example.php`), security `.htaccess
 
 ## Developer & System Architect
 
-- **Name:** Syed Amir Hayat Kakahel
+- **Name:** Syed Amir Hayat Kakakhel
 - **Role:** System Designer & Software Engineer
 - **WhatsApp:** [`0311-9899940`](https://wa.me/923119899940)
 - **GitHub:** [@ITSAAMI](https://github.com/ITSAAMI)

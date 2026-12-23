@@ -382,13 +382,13 @@ $page_title = $product
                     <div class="dev-avatar-frame dev-avatar-frame--sm">
                         <img
                             src="assets/images/developer_amir.png?v=2"
-                            alt="Syed Amir Hayat Kakahel — System Designer and Software Engineer"
+                            alt="Syed Amir Hayat Kakakhel — System Designer and Software Engineer"
                             loading="lazy"
                         >
                     </div>
                     <div>
                         <span class="dev-eyebrow">System Designer &amp; Software Engineer</span>
-                        <div class="dev-name">Syed Amir Hayat Kakahel</div>
+                        <div class="dev-name">Syed Amir Hayat Kakakhel</div>
                     </div>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2">

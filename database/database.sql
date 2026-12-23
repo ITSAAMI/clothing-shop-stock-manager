@@ -129,7 +129,7 @@ CREATE TABLE IF NOT EXISTS `users` (
 
 -- Initial shopkeeper account (bcrypt hash; see Shopkeeper Business Guide PDF for credentials)
 INSERT IGNORE INTO `users` (`username`, `full_name`, `password_hash`, `role`)
-VALUES ('syedadmin', 'Syed Amir Hayat Kakahel', '$2y$10$dz1IKS5CLJ7oELF4MDj1zet6Ly9hnMTZ/sJf6Vt.axu2.bGy9E3ZO', 'shopkeeper');
+VALUES ('syedadmin', 'Syed Amir Hayat Kakakhel', '$2y$10$dz1IKS5CLJ7oELF4MDj1zet6Ly9hnMTZ/sJf6Vt.axu2.bGy9E3ZO', 'shopkeeper');
 
 -- Multi-image gallery table for products (supports multiple studio & detail angles per item)
 CREATE TABLE IF NOT EXISTS `product_images` (

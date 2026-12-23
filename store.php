@@ -969,13 +969,13 @@ $range_end   = min($total_matched, $page_num * $per_page);
                         <div class="dev-avatar-frame">
                             <img
                                 src="assets/images/developer_amir.png?v=2"
-                                alt="Syed Amir Hayat Kakahel — System Designer and Software Engineer"
+                                alt="Syed Amir Hayat Kakakhel — System Designer and Software Engineer"
                                 loading="lazy"
                             >
                         </div>
                         <div class="min-w-0 flex-grow-1">
                             <span class="dev-eyebrow">Designed &amp; Engineered By</span>
-                            <div class="dev-name">Syed Amir Hayat Kakahel</div>
+                            <div class="dev-name">Syed Amir Hayat Kakakhel</div>
                             <div class="dev-role mb-2">System Designer &amp; Software Engineer</div>
                             <div class="d-flex flex-wrap gap-2">
                                 <a

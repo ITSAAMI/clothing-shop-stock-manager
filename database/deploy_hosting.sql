@@ -156,7 +156,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'syedadmin','Syed Amir Hayat Kakahel','$2y$10$dz1IKS5CLJ7oELF4MDj1zet6Ly9hnMTZ/sJf6Vt.axu2.bGy9E3ZO','shopkeeper','2026-12-22 14:21:37');
+INSERT INTO `users` VALUES (1,'syedadmin','Syed Amir Hayat Kakakhel','$2y$10$dz1IKS5CLJ7oELF4MDj1zet6Ly9hnMTZ/sJf6Vt.axu2.bGy9E3ZO','shopkeeper','2026-12-22 14:21:37');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
