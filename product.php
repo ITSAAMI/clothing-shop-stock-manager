@@ -381,7 +381,7 @@ $page_title = $product
                 <div class="d-flex align-items-center gap-3">
                     <div class="dev-avatar-frame dev-avatar-frame--sm">
                         <img
-                            src="assets/images/developer_amir.png"
+                            src="assets/images/developer_amir.png?v=2"
                             alt="Syed Amir Hayat Kakahel — System Designer and Software Engineer"
                             loading="lazy"
                         >

@@ -456,7 +456,7 @@ $range_end   = min($total_matched, $page_num * $per_page);
                                     <div class="col-12 col-lg-6">
                                         <a href="store.php?availability=on_sale&amp;sort=discount_desc#catalog" class="hero-banner-visual d-block">
                                             <img
-                                                src="assets/images/sale_11_11_banner.svg"
+                                                src="assets/images/sale_11_11_banner.svg?v=2"
                                                 alt="11.11 Mega Sale — Flat Up to 30% OFF"
                                                 class="hero-banner-svg"
                                             >
@@ -968,7 +968,7 @@ $range_end   = min($total_matched, $page_num * $per_page);
                     <div class="dev-credit-card">
                         <div class="dev-avatar-frame">
                             <img
-                                src="assets/images/developer_amir.png"
+                                src="assets/images/developer_amir.png?v=2"
                                 alt="Syed Amir Hayat Kakahel — System Designer and Software Engineer"
                                 loading="lazy"
                             >
