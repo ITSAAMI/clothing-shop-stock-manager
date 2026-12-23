@@ -86,7 +86,6 @@ INSERT IGNORE INTO `product_categories` (`name`) VALUES
     ('T-Shirts'),
     ('Trousers'),
     ('Women''s Handbags'),
-    ('Women''s Lingerie & Nightwear'),
     ('Women''s Winter Wear');
 
 INSERT IGNORE INTO `product_categories` (`name`)
