@@ -128,6 +128,14 @@ function renderSidebarMenu(array $nav_items, array $stock_items, string $active_
     echo '</a>';
     echo '</li>';
 
+    $leads_active = ($active_page === 'demo_leads');
+    echo '<li class="nav-item">';
+    echo '<a class="nav-link' . ($leads_active ? ' active' : '') . '" href="demo_leads.php"' . ($leads_active ? ' aria-current="page"' : '') . '>';
+    echo '<i class="bi bi-person-lines-fill" aria-hidden="true"></i>';
+    echo '<span>Demo Leads</span>';
+    echo '</a>';
+    echo '</li>';
+
     $sec_active = ($active_page === 'change_password');
     echo '<li class="nav-item">';
     echo '<a class="nav-link' . ($sec_active ? ' active' : '') . '" href="change_password.php"' . ($sec_active ? ' aria-current="page"' : '') . '>';

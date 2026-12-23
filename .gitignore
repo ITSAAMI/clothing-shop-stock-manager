@@ -11,6 +11,7 @@ Desktop.ini
 .env
 config/local.php
 docs/PRIVATE-*
+showcase-repo/
 *.log
 
 # Uploaded Product Photos (keep directory, security files, and placeholder catalog images tracked)

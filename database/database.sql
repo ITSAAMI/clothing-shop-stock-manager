@@ -145,3 +145,18 @@ CREATE TABLE IF NOT EXISTS `product_images` (
         ON UPDATE CASCADE
         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Demo Access Leads table (captures prospective buyer inquiries on demo.php before unlocking live demo)
+CREATE TABLE IF NOT EXISTS `demo_leads` (
+    `id`              INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `full_name`       VARCHAR(120) NOT NULL,
+    `business_name`   VARCHAR(150) NOT NULL,
+    `whatsapp_phone`  VARCHAR(40) NOT NULL,
+    `city`            VARCHAR(100) NOT NULL,
+    `email`           VARCHAR(160) NOT NULL DEFAULT '',
+    `interested_plan` VARCHAR(100) NOT NULL DEFAULT 'Special Offer ($300 for All)',
+    `source`          VARCHAR(60) NOT NULL DEFAULT 'github',
+    `created_at`      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    INDEX `idx_demo_leads_created` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

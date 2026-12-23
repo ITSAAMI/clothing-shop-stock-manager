@@ -109,6 +109,7 @@ function getSafeNextUrl(?string $rawNext): string
         'sales.php',
         'sale_receipt.php',
         'reports.php',
+        'demo_leads.php',
         'change_password.php',
     ];
 
