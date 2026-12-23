@@ -29,10 +29,19 @@ if (isset($_GET['signed_out']) && $_GET['signed_out'] === '1') {
 $username      = '';
 $error_message = '';
 
+// Brute-force login cooldown (5 failed attempts -> 2-minute lock)
+$max_attempts   = 5;
+$lockout_secs   = 120;
+$failed_count   = (int) ($_SESSION['login_fail_count'] ?? 0);
+$locked_until   = (int) ($_SESSION['login_locked_until'] ?? 0);
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $submitted_token = (string) ($_POST['csrf_token'] ?? '');
     if (!hash_equals($_SESSION['csrf_token'], $submitted_token)) {
         $error_message = 'Your session expired. Please refresh the page and try again.';
+    } elseif ($locked_until > time()) {
+        $wait_secs     = $locked_until - time();
+        $error_message = "Too many failed sign-in attempts. Please wait {$wait_secs} seconds before trying again.";
     } else {
         $username = trim((string) ($_POST['username'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
@@ -52,13 +61,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->close();
 
                 if ($user && password_verify($password, (string) $user['password_hash'])) {
+                    unset($_SESSION['login_fail_count'], $_SESSION['login_locked_until']);
                     loginShopkeeperSession($user);
                     header('Location: ' . $next_url);
                     exit;
                 }
 
-                // Generic error avoids revealing whether the username exists
-                $error_message = 'Invalid username or password. Please try again.';
+                $failed_count++;
+                $_SESSION['login_fail_count'] = $failed_count;
+                if ($failed_count >= $max_attempts) {
+                    $_SESSION['login_locked_until'] = time() + $lockout_secs;
+                    $_SESSION['login_fail_count']   = 0;
+                    $error_message = 'Too many failed sign-in attempts. Login is temporarily locked for 2 minutes.';
+                } else {
+                    $remaining     = $max_attempts - $failed_count;
+                    $error_message = "Invalid username or password. ({$remaining} attempt" . ($remaining === 1 ? '' : 's') . ' remaining)';
+                }
             } catch (mysqli_sql_exception $e) {
                 $error_message = 'Could not sign in right now. Please try again shortly.';
             }
@@ -190,10 +208,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </form>
 
                     <div class="text-center mt-4 pt-3 border-top">
-                        <a href="store.php" class="small text-decoration-none">
+                        <a href="store.php" class="small text-decoration-none d-inline-block mb-3">
                             <i class="bi bi-shop me-1" aria-hidden="true"></i>
                             Browse the Public Clothing Storefront
                         </a>
+                        <div class="d-flex align-items-center justify-content-center gap-2 pt-2 border-top text-start">
+                            <img
+                                src="assets/images/developer_amir.png?v=2"
+                                alt="Syed Amir Hayat Kakahel"
+                                width="36"
+                                height="36"
+                                class="rounded-circle border"
+                                style="object-fit: cover; object-position: center 12%; background: #e2e8f0;"
+                            >
+                            <div class="small lh-sm">
+                                <div class="fw-bold text-dark">Syed Amir Hayat Kakahel</div>
+                                <div class="text-muted" style="font-size: 0.74rem;">System Designer &amp; Software Engineer &middot; <a href="https://wa.me/923119899940" target="_blank" rel="noopener noreferrer" class="text-success text-decoration-none fw-semibold">0311-9899940</a></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

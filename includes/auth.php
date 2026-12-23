@@ -12,6 +12,8 @@
 function startSecureSession(): void
 {
     if (session_status() === PHP_SESSION_NONE) {
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
         $is_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
             || ((int) ($_SERVER['SERVER_PORT'] ?? 80) === 443)
             || (strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
@@ -38,7 +40,21 @@ function startSecureSession(): void
 function isShopkeeperLoggedIn(): bool
 {
     startSecureSession();
-    return !empty($_SESSION['shopkeeper_id']) && !empty($_SESSION['shopkeeper_username']);
+    if (empty($_SESSION['shopkeeper_id']) || empty($_SESSION['shopkeeper_username'])) {
+        return false;
+    }
+
+    // Auto-lock idle shopkeeper sessions after 30 minutes of inactivity
+    $idle_limit = 1800;
+    $now        = time();
+    if (!empty($_SESSION['last_activity']) && ($now - (int) $_SESSION['last_activity']) > $idle_limit) {
+        logoutShopkeeperSession();
+        startSecureSession();
+        $_SESSION['auth_notice'] = 'Your session timed out after 30 minutes of inactivity. Please sign in again.';
+        return false;
+    }
+    $_SESSION['last_activity'] = $now;
+    return true;
 }
 
 /**
@@ -146,6 +162,7 @@ function loginShopkeeperSession(array $user): void
     $_SESSION['shopkeeper_username'] = (string) $user['username'];
     $_SESSION['shopkeeper_name']     = (string) $user['full_name'];
     $_SESSION['shopkeeper_role']     = (string) ($user['role'] ?? 'shopkeeper');
+    $_SESSION['last_activity']       = time();
     $_SESSION['csrf_token']          = bin2hex(random_bytes(32));
 }
 

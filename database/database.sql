@@ -127,9 +127,9 @@ CREATE TABLE IF NOT EXISTS `users` (
     UNIQUE KEY `uq_users_username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Default shopkeeper account (Username: admin / Password: admin123 — change after first login)
+-- Initial shopkeeper account (bcrypt hash; see Shopkeeper Business Guide PDF for credentials)
 INSERT IGNORE INTO `users` (`username`, `full_name`, `password_hash`, `role`)
-VALUES ('admin', 'Shop Owner', '$2y$10$vA8wQkCd32/qTeb6MDMlEe9HCbjMSdp9P5EbcmKOZptvCuOev8v3O', 'shopkeeper');
+VALUES ('syedadmin', 'Syed Amir Hayat Kakahel', '$2y$10$dz1IKS5CLJ7oELF4MDj1zet6Ly9hnMTZ/sJf6Vt.axu2.bGy9E3ZO', 'shopkeeper');
 
 -- Multi-image gallery table for products (supports multiple studio & detail angles per item)
 CREATE TABLE IF NOT EXISTS `product_images` (

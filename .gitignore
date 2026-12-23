@@ -10,6 +10,7 @@ Desktop.ini
 # Local Environment Overrides & Logs
 .env
 config/local.php
+docs/PRIVATE-*
 *.log
 
 # Uploaded Product Photos (keep directory, security files, and placeholder catalog images tracked)

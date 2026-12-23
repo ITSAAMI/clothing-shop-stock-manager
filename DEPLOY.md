@@ -39,7 +39,7 @@ This project is built with **Core PHP 8+ (MySQLi)** and **MySQL/MariaDB** (~25 M
    - **MySQL Database Name** (e.g., `if0_12345678_syedandsons`)
 4. Click **phpMyAdmin** next to your new database.
 5. Click the **Import** tab → choose **`database/deploy_hosting.sql`** from your PC (`d:\xampp\htdocs\CMS\database\deploy_hosting.sql`) → click **Import**.
-   - This file is only **52 KB** and has no `CREATE DATABASE` / `USE` statements, so it imports all **7 tables**, **90 products**, **245 gallery photos**, **18 categories**, sample sales, and the default shopkeeper login cleanly in one click.
+   - This file has no `CREATE DATABASE` / `USE` statements, so it imports all **7 tables**, **256 products**, **904 multi-angle gallery photos**, **19 categories**, sample sales, and the hardened shopkeeper account cleanly in one click.
 
 ---
 
@@ -88,8 +88,8 @@ Because InfinityFree blocks single files larger than 10 MB, upload the extracted
 1. **Public Storefront (Default Homepage):** Open `https://your-subdomain/`
    - Because `.htaccess` sets `DirectoryIndex store.php index.php`, visitors land directly on the **Syed & Sons** storefront.
 2. **Shopkeeper Admin Panel:** Open `https://your-subdomain/login.php`
-   - Sign in with default credentials: **`admin`** / **`admin123`**.
-   - **Immediately** open **Account Security** in the left menu and change the password to a strong private password!
+   - Sign in with your rotated **`syedadmin`** shopkeeper account (kept securely in your private owner guide — never stored in public GitHub).
+   - You can rotate your password anytime via **Account Security** in the left menu.
 3. Test adding a product photo from **Add Product** to verify `uploads/products/` is writable (default `755` permissions on InfinityFree work automatically).
 
 ---

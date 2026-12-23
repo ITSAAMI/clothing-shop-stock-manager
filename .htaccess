@@ -23,7 +23,16 @@ Options -Indexes
     RewriteRule ^(config|database|includes|\.git)(/|$) - [F,L,NC]
 </IfModule>
 
-# 4. Cache static product images, CSS, and JS in visitors' browsers (saves daily hits on free hosts!)
+# 4. Security Headers (protect against clickjacking, MIME sniffing, and referrer leaks)
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    Header always unset X-Powered-By
+</IfModule>
+
+# 5. Cache static product images, CSS, and JS in visitors' browsers (saves daily hits on free hosts!)
 <IfModule mod_expires.c>
     ExpiresActive On
     ExpiresByType image/webp "access plus 30 days"

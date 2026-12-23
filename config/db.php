@@ -10,6 +10,25 @@
 
 date_default_timezone_set('Asia/Karachi');
 
+// Production safety & HTTP security headers (also works when mod_headers is disabled on shared hosts)
+$_ss_host     = strtolower((string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
+$_ss_is_local = PHP_SAPI === 'cli'
+    || str_starts_with($_ss_host, 'localhost')
+    || str_starts_with($_ss_host, '127.0.0.1');
+
+if (!$_ss_is_local) {
+    ini_set('display_errors', '0');
+    ini_set('display_startup_errors', '0');
+    error_reporting(E_ALL & ~E_DEPRECATED & ~E_STRICT);
+}
+if (PHP_SAPI !== 'cli' && !headers_sent()) {
+    header_remove('X-Powered-By');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+}
+
 // Default XAMPP MySQL credentials (overridden by config/local.php or environment variables)
 $db_host = getenv('DB_HOST') ?: 'localhost';
 $db_user = getenv('DB_USER') ?: 'root';
