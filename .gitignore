@@ -12,6 +12,8 @@ Desktop.ini
 config/local.php
 docs/PRIVATE-*
 showcase-repo/
+profile-readme-repo/
+posters/
 *.log
 
 # Uploaded Product Photos (keep directory, security files, and placeholder catalog images tracked)

@@ -39,8 +39,8 @@ if ($conn instanceof mysqli) {
 }
 
 $allowed_plans = [
-    'Special Offer — Best Software in $300 for All',
-    'Standard Complete License — $350',
+    'Special Offer — Best Software in $300 / PKR 85,000 for All',
+    'Standard Complete License — $350 / PKR 98,000',
     'Custom Branded Store & Hosting Setup',
 ];
 
@@ -224,13 +224,16 @@ $wa_href = 'https://wa.me/923119899940?text=' . rawurlencode($wa_inquiry);
                             <span class="badge text-bg-warning text-dark fw-bold">SPECIAL LAUNCH OFFER</span>
                             <span class="small text-white-50">One-Time License &middot; No Monthly Fee</span>
                         </div>
-                        <div class="d-flex align-items-baseline gap-3 mt-2">
+                        <div class="d-flex flex-wrap align-items-baseline gap-2 mt-2">
                             <span class="display-6 fw-bold text-warning mb-0">$300</span>
-                            <span class="fs-5 text-white-50 text-decoration-line-through">$350</span>
-                            <span class="badge bg-white text-danger fw-bold">Best Software in $300 for All</span>
+                            <span class="fs-5 fw-bold text-white">/ PKR 85,000</span>
+                            <span class="small text-white-50 text-decoration-line-through ms-1">$350 / PKR 98,000</span>
+                        </div>
+                        <div class="mt-2">
+                            <span class="badge bg-white text-danger fw-bold">Best Software in $300 (Rs. 85,000) for All</span>
                         </div>
                         <div class="small mt-2" style="color: rgba(255, 255, 255, 0.92);">
-                            Standard price <strong>$350</strong> &mdash; get full software, storefront, admin dashboard, setup support &amp; English/Urdu manuals for just <strong>$300</strong>.
+                            Standard price <strong>$350 (PKR 98,000)</strong> &mdash; get full software, storefront, admin dashboard, setup support &amp; English/Urdu manuals for just <strong>$300 (PKR 85,000)</strong>.
                         </div>
                     </div>
 
@@ -266,9 +269,19 @@ $wa_href = 'https://wa.me/923119899940?text=' . rawurlencode($wa_inquiry);
                         <div class="min-w-0">
                             <div class="fw-bold text-white">Syed Amir Hayat Kakakhel</div>
                             <div class="small" style="color: rgba(255,255,255,0.75);">System Designer &amp; Software Engineer &middot; Nowshera, Pakistan</div>
-                            <a href="https://wa.me/923119899940" target="_blank" rel="noopener noreferrer" class="small text-warning text-decoration-none fw-semibold">
+                            <a href="https://wa.me/923119899940" target="_blank" rel="noopener noreferrer" class="small text-warning text-decoration-none fw-semibold d-inline-block mb-2">
                                 <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>WhatsApp: 0311-9899940
                             </a>
+                            <div class="d-flex flex-wrap gap-2" style="font-size: 0.82rem;">
+                                <a href="https://syedamir.com/" target="_blank" rel="noopener noreferrer" class="text-white-50 text-decoration-none" title="Portfolio"><i class="bi bi-globe2"></i> Web</a>
+                                <a href="https://linkedin.com/in/itsaami" target="_blank" rel="noopener noreferrer" class="text-white-50 text-decoration-none" title="LinkedIn"><i class="bi bi-linkedin"></i> LinkedIn</a>
+                                <a href="https://github.com/ITSAAMI" target="_blank" rel="noopener noreferrer" class="text-white-50 text-decoration-none" title="GitHub"><i class="bi bi-github"></i> GitHub</a>
+                                <a href="https://www.kaggle.com/itsaami" target="_blank" rel="noopener noreferrer" class="text-white-50 text-decoration-none" title="Kaggle"><i class="bi bi-bar-chart-fill"></i> Kaggle</a>
+                                <a href="https://www.youtube.com/@itsaami" target="_blank" rel="noopener noreferrer" class="text-white-50 text-decoration-none" title="YouTube"><i class="bi bi-youtube"></i> YouTube</a>
+                                <a href="https://instagram.com/syed__aami" target="_blank" rel="noopener noreferrer" class="text-white-50 text-decoration-none" title="Instagram"><i class="bi bi-instagram"></i> IG</a>
+                                <a href="https://facebook.com/itsaami" target="_blank" rel="noopener noreferrer" class="text-white-50 text-decoration-none" title="Facebook"><i class="bi bi-facebook"></i> FB</a>
+                                <a href="https://x.com/its_aami" target="_blank" rel="noopener noreferrer" class="text-white-50 text-decoration-none" title="X"><i class="bi bi-twitter-x"></i> X</a>
+                            </div>
                         </div>
                     </div>
                 </div>
