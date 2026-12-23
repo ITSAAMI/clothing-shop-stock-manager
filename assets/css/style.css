@@ -797,6 +797,7 @@ body {
 }
 
 .product-grid-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     background: var(--bg-surface);
@@ -1555,6 +1556,8 @@ body {
  * Clean Single-Row Storefront Navbar & Vivid Red/Yellow Blinking 11.11 Banner
  * ========================================================================= */
 .sale-ticker-bar {
+    position: relative;
+    z-index: 1030;
     background: linear-gradient(90deg, #991b1b 0%, #dc2626 50%, #b91c1c 100%);
     color: #ffffff;
 }

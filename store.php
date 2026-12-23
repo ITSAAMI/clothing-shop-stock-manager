@@ -266,7 +266,7 @@ $range_end   = min($total_matched, $page_num * $per_page);
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
         rel="stylesheet"
     >
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=3">
 </head>
 <body class="d-flex flex-column min-vh-100">
     <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-primary z-3" href="#catalog">
@@ -698,7 +698,7 @@ $range_end   = min($total_matched, $page_num * $per_page);
                                 $photo_cnt = ($has_img ? 1 : 0) + (int) ($gallery_counts[$pid] ?? 0);
                             ?>
                             <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
-                                <article class="product-grid-card">
+                                <article class="product-grid-card position-relative">
                                     <a href="product.php?id=<?= $pid ?>" class="product-card-media text-decoration-none">
                                         <?php if ($has_img): ?>
                                             <img

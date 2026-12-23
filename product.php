@@ -80,7 +80,7 @@ $page_title = $product
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
         rel="stylesheet"
     >
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=3">
 </head>
 <body class="d-flex flex-column min-vh-100">
     <!-- Vivid Red & Yellow Blinking 11.11 Urdu Top Strip -->
@@ -336,7 +336,7 @@ $page_title = $product
                                     $r_img  = productImageExists($rel['image_path'] ?? null);
                                 ?>
                                 <div class="col-12 col-sm-6 col-lg-3">
-                                    <article class="product-grid-card">
+                                    <article class="product-grid-card position-relative">
                                         <a href="product.php?id=<?= (int) $rel['id'] ?>" class="product-card-media text-decoration-none">
                                             <?php if ($r_img): ?>
                                                 <img src="<?= htmlspecialchars((string) $rel['image_path'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($rel['product_name'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
