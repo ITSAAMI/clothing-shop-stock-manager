@@ -167,7 +167,7 @@ function renderSidebarMenu(array $nav_items, array $stock_items, string $active_
 >
     <div class="offcanvas-header border-bottom">
         <h2 class="offcanvas-title h6 fw-bold mb-0" id="mobileSidebarLabel">
-            <span class="text-primary">Style</span><span class="text-danger">Stock</span> Menu
+            <span class="text-primary">Syed</span> <span class="text-danger">&amp; Sons</span> Menu
         </h2>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close navigation menu"></button>
     </div>

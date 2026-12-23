@@ -11,7 +11,7 @@ requireShopkeeperAuth();
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/upload_helper.php';
 
-$page_title  = 'Dashboard — StyleStock Clothing Manager';
+$page_title  = 'Dashboard — Syed & Sons Clothing Manager';
 $active_page = 'dashboard';
 
 // Read configurable low-stock threshold from MySQL settings (default: 5)

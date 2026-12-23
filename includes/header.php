@@ -5,7 +5,7 @@
  * public storefront link, signed-in profile indicator, and Add Product action.
  */
 
-$page_title     = $page_title ?? 'StyleStock Pakistan — Inventory Manager';
+$page_title     = $page_title ?? 'Syed & Sons — Inventory Manager';
 $header_alerts  = isset($conn) && function_exists('getAlertSummaryCounts')
     ? getAlertSummaryCounts($conn)
     : ['threshold' => 5, 'low_count' => 0, 'out_count' => 0, 'total_alerts' => 0];
@@ -67,7 +67,7 @@ $header_csrf    = (string) ($_SESSION['csrf_token'] ?? '');
                         </span>
                         <span>
                             <span class="brand-title-main">
-                                Style<span class="brand-title-accent">Stock</span>
+                                Syed <span class="brand-title-accent">&amp; Sons</span>
                             </span>
                             <span class="brand-tagline d-none d-sm-block">Pakistan Store Manager</span>
                         </span>

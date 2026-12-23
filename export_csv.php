@@ -51,7 +51,7 @@ $threshold  = getLowStockThreshold($conn);
 try {
     $rows     = [];
     $headers  = [];
-    $filename = "stylestock-{$type}-{$date_stamp}.csv";
+    $filename = "syedandsons-{$type}-{$date_stamp}.csv";
 
     if ($type === 'inventory') {
         $headers = [
@@ -121,7 +121,7 @@ try {
             ];
         }
     } elseif ($type === 'low_stock') {
-        $filename = "stylestock-low-stock-{$date_stamp}.csv";
+        $filename = "syedandsons-low-stock-{$date_stamp}.csv";
         $headers  = [
             'ID',
             'Product Name',
@@ -163,7 +163,7 @@ try {
         }
     } else {
         // Sales & Profit CSV export
-        $filename = "stylestock-sales-{$range}-{$date_stamp}.csv";
+        $filename = "syedandsons-sales-{$range}-{$date_stamp}.csv";
         $headers  = [
             'Sale #',
             'Date & Time',

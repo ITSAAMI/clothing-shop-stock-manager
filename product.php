@@ -3,7 +3,7 @@
  * Public Customer Product Detail Page (Multi-Image Gallery & Discount Breakdown)
  * Displays full garment details in Pakistani Rupees (Rs.), interactive multi-photo
  * gallery viewer, per-product OFF discount & savings, live stock status,
- * WhatsApp/Liberty Market Lahore booking info, and related Pakistani styles.
+ * WhatsApp and Nowshera shop info, and related Pakistani styles.
  */
 
 require_once __DIR__ . '/config/db.php';
@@ -54,8 +54,8 @@ if ($product_id !== false && $product_id > 0 && $conn instanceof mysqli) {
 }
 
 $page_title = $product
-    ? $product['product_name'] . ' — StyleStock Pakistan'
-    : 'Product Details — StyleStock Pakistan';
+    ? $product['product_name'] . ' — Syed & Sons'
+    : 'Product Details — Syed & Sons';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -67,7 +67,7 @@ $page_title = $product
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Gulzar&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
     <link
@@ -88,7 +88,7 @@ $page_title = $product
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
             <a href="store.php?availability=on_sale&amp;sort=discount_desc#catalog" class="sale-ticker-link d-inline-flex align-items-center gap-2">
                 <span class="sale-blink-pill" dir="rtl">11.11 سیل</span>
-                <span class="urdu-ios-text small" dir="rtl">11.11 میگا سیل — 30% تک رعایت · لبرٹی مارکیٹ لاہور · پورے پاکستان میں COD</span>
+                <span class="urdu-ios-text small" dir="rtl">11.11 میگا سیل — 30% تک رعایت · نوشہرہ · پورے پاکستان میں COD</span>
             </a>
             <a href="index.php" class="text-white-50 text-decoration-none small d-none d-md-inline">
                 <i class="bi bi-person-lock me-1" aria-hidden="true"></i>Shopkeeper
@@ -105,7 +105,7 @@ $page_title = $product
                 </span>
                 <span>
                     <span class="brand-title-main">
-                        Style<span class="brand-title-accent">Stock</span>
+                        Syed <span class="brand-title-accent">&amp; Sons</span>
                     </span>
                     <span class="brand-tagline">Pakistan Bridal &amp; Apparel</span>
                 </span>
@@ -278,13 +278,13 @@ $page_title = $product
                                     <dd class="col-8 fw-semibold"><?= htmlspecialchars($product['category'], ENT_QUOTES, 'UTF-8') ?></dd>
 
                                     <dt class="col-4 text-muted">Delivery</dt>
-                                    <dd class="col-8">Cash on Delivery across Pakistan (2&ndash;4 working days) or Same-Day Liberty Market Pickup</dd>
+                                    <dd class="col-8">Cash on Delivery across Pakistan (2&ndash;4 working days) or Same-Day Shop Pickup in Nowshera</dd>
                                 </dl>
 
                                 <!-- Pakistan WhatsApp / Call to Order CTA -->
                                 <?php
                                     $wa_text = sprintf(
-                                        'Assalam-o-Alaikum StyleStock Pakistan! I would like to inquire/order: %s (Size: %s, Color: %s, Price: %s).',
+                                        'Assalam-o-Alaikum Syed & Sons! I would like to inquire/order: %s (Size: %s, Color: %s, Price: %s).',
                                         $product['product_name'],
                                         $product['size'],
                                         $product['color'],
@@ -308,8 +308,8 @@ $page_title = $product
 
                                 <div class="ice-panel p-3 small">
                                     <div class="d-grid gap-2">
-                                        <div><i class="bi bi-geo-alt-fill text-primary me-2" aria-hidden="true"></i><strong>Visit Flagship Boutique:</strong> Liberty Market, Gulberg III, Lahore (11 AM &ndash; 11 PM)</div>
-                                        <div><i class="bi bi-truck text-primary me-2" aria-hidden="true"></i><strong>Nationwide COD:</strong> Lahore, Karachi, Islamabad, Rawalpindi, Faisalabad, Multan &amp; all major cities</div>
+                                        <div><i class="bi bi-geo-alt-fill text-primary me-2" aria-hidden="true"></i><strong>Visit Our Shop:</strong> Nowshera, Pakistan (11 AM &ndash; 11 PM)</div>
+                                        <div><i class="bi bi-truck text-primary me-2" aria-hidden="true"></i><strong>Nationwide COD:</strong> Delivery to all major cities across Pakistan</div>
                                         <div><i class="bi bi-arrow-repeat text-primary me-2" aria-hidden="true"></i><strong>Easy Exchange:</strong> 7-day size &amp; color exchange at store or via courier</div>
                                     </div>
                                 </div>
@@ -401,7 +401,7 @@ $page_title = $product
                 </div>
             </div>
             <div class="app-footer-bottom pt-2 small">
-                &copy; <?= htmlspecialchars(date('Y'), ENT_QUOTES, 'UTF-8') ?> StyleStock Pakistan &mdash; Liberty Market, Gulberg III, Lahore
+                &copy; <?= htmlspecialchars(date('Y'), ENT_QUOTES, 'UTF-8') ?> Syed &amp; Sons &mdash; Nowshera, Pakistan
             </div>
         </div>
     </footer>

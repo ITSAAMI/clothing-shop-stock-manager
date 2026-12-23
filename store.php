@@ -1,6 +1,6 @@
 <?php
 /**
- * Public Customer Storefront — StyleStock Pakistan
+ * Public Customer Storefront — Syed & Sons
  * Clean, lightweight, airy retail storefront in Pakistani Rupees (Rs.) featuring:
  *  - Vivid Red & Yellow blinking 11.11 Urdu Sale Banner (iPhone-style Urdu typography)
  *  - Sleek single-row sticky navigation bar
@@ -247,13 +247,13 @@ $range_end   = min($total_matched, $page_num * $per_page);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StyleStock Pakistan — Bridal Dresses &amp; Clothing Store</title>
+    <title>Syed &amp; Sons — Bridal Dresses &amp; Clothing Store</title>
 
-    <!-- Crisp Latin + iPhone-Style Modern Urdu Fonts (SF Arabic / Geeza Pro / Gulzar / IBM Plex Sans Arabic) -->
+    <!-- Crisp Latin + Noto Nastaliq Urdu (the native iPhone Urdu font) + Geeza Pro fallback -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Gulzar&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
     <link
@@ -279,7 +279,7 @@ $range_end   = min($total_matched, $page_num * $per_page);
             <a href="store.php?availability=on_sale&amp;sort=discount_desc#catalog" class="sale-ticker-link d-inline-flex align-items-center gap-2">
                 <span class="sale-blink-pill" dir="rtl">11.11 سیل</span>
                 <span class="urdu-ios-text small" dir="rtl">
-                    11.11 میگا سیل جاری ہے — دلہن کے جوڑوں اور تمام کپڑوں پر 30% تک رعایت &middot; لبرٹی مارکیٹ لاہور
+                    11.11 میگا سیل جاری ہے — دلہن کے جوڑوں اور تمام کپڑوں پر 30% تک رعایت &middot; نوشہرہ
                 </span>
             </a>
             <a href="index.php" class="text-white-50 text-decoration-none small d-none d-md-inline text-nowrap">
@@ -312,9 +312,9 @@ $range_end   = min($total_matched, $page_num * $per_page);
                         </span>
                         <span>
                             <span class="brand-title-main">
-                                Style<span class="brand-title-accent">Stock</span>
+                                Syed <span class="brand-title-accent">&amp; Sons</span>
                             </span>
-                            <span class="brand-tagline d-none d-sm-block">Lahore &middot; Pakistan</span>
+                            <span class="brand-tagline d-none d-sm-block">Nowshera &middot; Pakistan</span>
                         </span>
                     </a>
                 </div>
@@ -371,7 +371,7 @@ $range_end   = min($total_matched, $page_num * $per_page);
     >
         <div class="offcanvas-header border-bottom">
             <h2 class="offcanvas-title h6 fw-bold mb-0" id="storeMobileDrawerLabel">
-                <span class="text-primary">Style</span><span class="text-danger">Stock</span> Pakistan
+                <span class="text-primary">Syed</span> <span class="text-danger">&amp; Sons</span>
             </h2>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
         </div>
@@ -815,8 +815,8 @@ $range_end   = min($total_matched, $page_num * $per_page);
                         <div class="d-flex flex-column flex-md-row align-items-center gap-2">
                             <i class="bi bi-shop fs-4 text-primary" aria-hidden="true"></i>
                             <div class="small">
-                                <strong class="d-block">Liberty Market</strong>
-                                <span class="text-muted">Gulberg III, Lahore</span>
+                                <strong class="d-block">Visit Our Shop</strong>
+                                <span class="text-muted">Nowshera, Pakistan</span>
                             </div>
                         </div>
                     </div>
@@ -933,7 +933,7 @@ $range_end   = min($total_matched, $page_num * $per_page);
                         <span class="brand-icon-box" style="width: 32px; height: 32px; font-size: 0.95rem;" aria-hidden="true">
                             <i class="bi bi-bag-check-fill"></i>
                         </span>
-                        <span class="fs-5 fw-bold text-white">Style<span style="color: #f87171;">Stock</span> Pakistan</span>
+                        <span class="fs-5 fw-bold text-white">Syed <span style="color: #f87171;">&amp; Sons</span></span>
                     </div>
                     <p class="small mb-0" style="color: #cbd5e1;">
                         Bridal dresses, festive formals, 3-piece lawn, and men&rsquo;s ethnic wear in PKR.
@@ -951,9 +951,9 @@ $range_end   = min($total_matched, $page_num * $per_page);
                 </div>
 
                 <div class="col-6 col-md-3 col-lg-3">
-                    <h2 class="app-footer-heading">Lahore Boutique</h2>
+                    <h2 class="app-footer-heading">Nowshera Shop</h2>
                     <ul class="list-unstyled small mb-0" style="color: #cbd5e1;">
-                        <li class="py-1"><i class="bi bi-geo-alt me-2"></i>Liberty Market, Gulberg III, Lahore</li>
+                        <li class="py-1"><i class="bi bi-geo-alt me-2"></i>Nowshera, Pakistan</li>
                         <li class="py-1">
                             <a href="https://wa.me/923119899940" target="_blank" rel="noopener noreferrer" class="app-footer-link py-0">
                                 <i class="bi bi-whatsapp text-success me-2"></i>0311-9899940 &middot; 11 AM &ndash; 11 PM
@@ -1003,7 +1003,7 @@ $range_end   = min($total_matched, $page_num * $per_page);
             </div>
 
             <div class="app-footer-bottom pt-3 d-flex justify-content-between align-items-center gap-2">
-                <span>&copy; <?= htmlspecialchars(date('Y'), ENT_QUOTES, 'UTF-8') ?> StyleStock Pakistan</span>
+                <span>&copy; <?= htmlspecialchars(date('Y'), ENT_QUOTES, 'UTF-8') ?> Syed &amp; Sons</span>
                 <button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="Scroll back to top" title="Back to top">
                     <i class="bi bi-chevron-up" aria-hidden="true"></i>
                 </button>

@@ -1,5 +1,5 @@
 -- =============================================================================
--- Pakistan Retail Catalog Seed Data (PKR / Rs.) — StyleStock Pakistan
+-- Pakistan Retail Catalog Seed Data (PKR / Rs.) — Syed & Sons
 -- 35 authentic Pakistani clothing products (including 8 Female Bridal Dresses),
 -- per-product discount percentages (OFF), multi-image galleries (`product_images`),
 -- stock movements, and sample PKR sales. Safe and idempotent to re-run.
@@ -55,7 +55,7 @@ INSERT INTO products (product_name, category, size, color, purchase_price, selli
 ('Royal Indigo Khadi Cotton Kurta', 'Shalwar Kameez', 'M', 'Indigo Blue', 2200.00, 3850.00, 15, 26, 'uploads/products/sample_kurta_blue.jpg', DATE_SUB(NOW(), INTERVAL 5 DAY)),
 ('Premium Wash & Wear Shalwar Kameez', 'Shalwar Kameez', 'L', 'Ivory Cream', 3200.00, 5400.00, 20, 24, 'uploads/products/sample_kurta_mens.jpg', DATE_SUB(NOW(), INTERVAL 5 DAY)),
 ('Eid Special Embroidered Karandi Kurta', 'Shalwar Kameez', 'L', 'Charcoal & Gold', 3600.00, 6200.00, 15, 17, 'uploads/products/sample_kurta_shot.jpg', DATE_SUB(NOW(), INTERVAL 6 DAY)),
-('Lahore Heritage Boski Shalwar Kameez', 'Shalwar Kameez', 'XL', 'Classic Off-White', 6500.00, 10800.00, 10, 12, 'uploads/products/sample_kurta_mens.jpg', DATE_SUB(NOW(), INTERVAL 6 DAY)),
+('Nowshera Heritage Boski Shalwar Kameez', 'Shalwar Kameez', 'XL', 'Classic Off-White', 6500.00, 10800.00, 10, 12, 'uploads/products/sample_kurta_mens.jpg', DATE_SUB(NOW(), INTERVAL 6 DAY)),
 ('Festive Cotton Kurta Pajama Set', 'Shalwar Kameez', 'M', 'Slate Blue', 2500.00, 4200.00, 0, 21, 'uploads/products/sample_kurta_blue.jpg', DATE_SUB(NOW(), INTERVAL 7 DAY)),
 
 -- 5. SHERWANI & GROOM WEAR (3 Products)
@@ -143,7 +143,7 @@ SELECT id, 'uploads/products/sample_kurta_shot.jpg', 2 FROM products WHERE produ
 UNION ALL
 SELECT id, 'uploads/products/sample_kurta_mens.jpg', 1 FROM products WHERE product_name = 'Eid Special Embroidered Karandi Kurta'
 UNION ALL
-SELECT id, 'uploads/products/sample_kurta_shot.jpg', 1 FROM products WHERE product_name = 'Lahore Heritage Boski Shalwar Kameez'
+SELECT id, 'uploads/products/sample_kurta_shot.jpg', 1 FROM products WHERE product_name = 'Nowshera Heritage Boski Shalwar Kameez'
 UNION ALL
 SELECT id, 'uploads/products/sample_kurta_mens.jpg', 1 FROM products WHERE product_name = 'Festive Cotton Kurta Pajama Set'
 UNION ALL
@@ -179,7 +179,7 @@ SELECT id, 'uploads/products/sample_tshirt_green.jpg', 1 FROM products WHERE pro
 
 -- Seed Initial Stock Additions ('IN') for the Pakistan Catalog
 INSERT INTO stock_transactions (product_id, transaction_type, quantity, description, created_at)
-SELECT p.id, 'IN', p.quantity + 2, 'Liberty Market supplier arrival', p.created_at
+SELECT p.id, 'IN', p.quantity + 2, 'Supplier arrival', p.created_at
 FROM products p
 WHERE p.image_path LIKE 'uploads/products/sample_%';
 
@@ -193,7 +193,7 @@ SELECT p.id, 'Bilal Mahmood', 2, p.purchase_price, 4320.00, 8640.00, ROUND((4320
 FROM products p WHERE p.product_name = 'Premium Wash & Wear Shalwar Kameez' LIMIT 1;
 
 INSERT INTO sales (product_id, customer_name, quantity_sold, unit_purchase_price, unit_selling_price, total_amount, total_profit, notes, sold_at)
-SELECT p.id, 'Hira Salman', 1, p.purchase_price, 31500.00, 31500.00, ROUND(31500.00 - p.purchase_price, 2), 'Liberty Market pickup (Cash)', DATE_SUB(NOW(), INTERVAL 1 DAY)
+SELECT p.id, 'Hira Salman', 1, p.purchase_price, 31500.00, 31500.00, ROUND(31500.00 - p.purchase_price, 2), 'Shop pickup (Cash)', DATE_SUB(NOW(), INTERVAL 1 DAY)
 FROM products p WHERE p.product_name = 'Noor-e-Mehndi Embroidered Lehenga Choli' LIMIT 1;
 
 INSERT INTO sales (product_id, customer_name, quantity_sold, unit_purchase_price, unit_selling_price, total_amount, total_profit, notes, sold_at)
@@ -201,7 +201,7 @@ SELECT p.id, 'Usman Tariq', 1, p.purchase_price, 31600.00, 31600.00, ROUND(31600
 FROM products p WHERE p.product_name = 'Shahi Jamawar Hand-Embroidered Sherwani' LIMIT 1;
 
 INSERT INTO sales (product_id, customer_name, quantity_sold, unit_purchase_price, unit_selling_price, total_amount, total_profit, notes, sold_at)
-SELECT p.id, 'Fatima Zahra', 2, p.purchase_price, 4420.00, 8840.00, ROUND((4420.00 - p.purchase_price) * 2, 2), 'Cash on Delivery (Lahore)', DATE_SUB(NOW(), INTERVAL 4 DAY)
+SELECT p.id, 'Fatima Zahra', 2, p.purchase_price, 4420.00, 8840.00, ROUND((4420.00 - p.purchase_price) * 2, 2), 'Cash on Delivery', DATE_SUB(NOW(), INTERVAL 4 DAY)
 FROM products p WHERE p.product_name = 'Gul-e-Bahar 3-Piece Digital Lawn Suit' LIMIT 1;
 
 INSERT INTO sales (product_id, customer_name, quantity_sold, unit_purchase_price, unit_selling_price, total_amount, total_profit, notes, sold_at)

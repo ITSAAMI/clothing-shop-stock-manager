@@ -10,7 +10,7 @@ requireShopkeeperAuth();
 
 require_once __DIR__ . '/config/db.php';
 
-$page_title  = 'Account Security — StyleStock';
+$page_title  = 'Account Security — Syed & Sons';
 $active_page = 'change_password';
 $shopkeeper  = getCurrentShopkeeper();
 

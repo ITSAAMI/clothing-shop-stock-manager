@@ -14,11 +14,11 @@
                             <i class="bi bi-bag-check-fill"></i>
                         </span>
                         <span class="fs-5 fw-bold text-white">
-                            Style<span style="color: #f87171;">Stock</span>
+                            Syed <span style="color: #f87171;">&amp; Sons</span>
                         </span>
                     </div>
                     <p class="small mb-2" style="color: #cbd5e1; max-width: 34ch;">
-                        StyleStock Pakistan &mdash; Liberty Market, Lahore. Bridal wear, ethnic apparel, sales tracking, and live online storefront.
+                        Syed &amp; Sons &mdash; Nowshera, Pakistan. Bridal wear, ethnic apparel, sales tracking, and live online storefront.
                     </p>
                     <a
                         href="https://wa.me/923119899940"
@@ -93,7 +93,7 @@
             </div>
 
             <div class="app-footer-bottom pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-                <span>&copy; <?= htmlspecialchars(date('Y'), ENT_QUOTES, 'UTF-8') ?> StyleStock Pakistan &mdash; Liberty Market, Lahore</span>
+                <span>&copy; <?= htmlspecialchars(date('Y'), ENT_QUOTES, 'UTF-8') ?> Syed &amp; Sons &mdash; Nowshera, Pakistan</span>
                 <div class="d-flex align-items-center gap-3">
                     <a class="app-footer-link py-0" href="store.php">
                         <i class="bi bi-shop me-1" aria-hidden="true"></i>Customer Storefront

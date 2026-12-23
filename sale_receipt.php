@@ -10,7 +10,7 @@ requireShopkeeperAuth();
 
 require_once __DIR__ . '/config/db.php';
 
-$page_title  = 'Sale Receipt — StyleStock';
+$page_title  = 'Sale Receipt — Syed & Sons';
 $active_page = 'sales';
 
 $sale_id     = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
@@ -81,10 +81,10 @@ include __DIR__ . '/includes/sidebar.php';
                         <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
                             <div>
                                 <h1 class="h4 fw-bold mb-1">
-                                    <span class="text-primary">Style</span><span class="text-danger">Stock</span>
+                                    <span class="text-primary">Syed</span> <span class="text-danger">&amp; Sons</span>
                                 </h1>
-                                <p class="small text-muted mb-0">StyleStock Pakistan &middot; Liberty Market, Lahore</p>
-                                <p class="small text-muted mb-0">0311-9899940 &middot; sales@stylestock.pk</p>
+                                <p class="small text-muted mb-0">Syed &amp; Sons &middot; Nowshera, Pakistan</p>
+                                <p class="small text-muted mb-0">0311-9899940</p>
                             </div>
                             <div class="text-end">
                                 <span class="badge text-bg-primary mb-1">Receipt #<?= (int) $sale['id'] ?></span>
@@ -137,7 +137,7 @@ include __DIR__ . '/includes/sidebar.php';
                         </table>
 
                         <p class="text-center small text-muted mb-0">
-                            Thank you for shopping with StyleStock Pakistan! 7-day easy exchange with receipt.
+                            Thank you for shopping with Syed &amp; Sons! 7-day easy exchange with receipt.
                         </p>
                     </article>
                 </div>

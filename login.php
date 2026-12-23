@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shopkeeper Sign In — StyleStock</title>
+    <title>Shopkeeper Sign In — Syed &amp; Sons</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -100,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <i class="bi bi-bag-check-fill"></i>
                 </span>
                 <span class="brand-title-main fs-6">
-                    Style<span class="brand-title-accent">Stock</span>
+                    Syed <span class="brand-title-accent">&amp; Sons</span>
                 </span>
             </a>
             <a href="store.php" class="top-utility-link">
@@ -117,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <i class="bi bi-shield-lock" aria-hidden="true"></i>
                         Shopkeeper Access
                     </span>
-                    <h1 class="h4 fw-bold mb-1">Sign In to StyleStock</h1>
+                    <h1 class="h4 fw-bold mb-1">Sign In to Syed &amp; Sons</h1>
                     <p class="small mb-0 opacity-75">
                         Manage your clothing inventory, stock levels, and daily sales.
                     </p>

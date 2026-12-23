@@ -10,7 +10,7 @@ requireShopkeeperAuth();
 
 require_once __DIR__ . '/config/db.php';
 
-$page_title  = 'Reports & Exports — StyleStock';
+$page_title  = 'Reports & Exports — Syed & Sons';
 $active_page = 'reports';
 
 $low_stock_threshold = getLowStockThreshold($conn);
@@ -179,7 +179,7 @@ include __DIR__ . '/includes/sidebar.php';
         <!-- Print-Only Clean Report Masthead -->
         <div class="report-print-header d-none d-print-flex justify-content-between align-items-end border-bottom pb-3 mb-4">
             <div>
-                <h1 class="h4 fw-bold mb-1">StyleStock — Inventory &amp; Sales Report</h1>
+                <h1 class="h4 fw-bold mb-1">Syed &amp; Sons — Inventory &amp; Sales Report</h1>
                 <p class="small text-muted mb-0">
                     Sales Period: <?= htmlspecialchars($range_labels[$range], ENT_QUOTES, 'UTF-8') ?>
                     &middot;

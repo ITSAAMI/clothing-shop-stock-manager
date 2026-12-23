@@ -13,7 +13,7 @@ requireShopkeeperAuth();
 
 require_once __DIR__ . '/config/db.php';
 
-$page_title  = 'Sales & Profit Analytics — StyleStock';
+$page_title  = 'Sales & Profit Analytics — Syed & Sons';
 $active_page = 'sales';
 
 if (empty($_SESSION['csrf_token'])) {
